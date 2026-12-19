@@ -59,7 +59,6 @@ export default class EditorSave {
           : input.parentNode.parentNode.parentNode.getAttribute(
               'data-precontrib-templates'
             )
-      var maxlength = input.getAttribute('data-maxlength')
       let value = input.value
 
       if (input.type === 'file') return
@@ -162,7 +161,6 @@ export default class EditorSave {
             delete this._json.data[obj][index]
             if (this._json.data[obj].length == 1) delete this._json.data[obj]
           } else if (
-            typeof input.getAttribute('data-size') !== null &&
             input.getAttribute('data-size') !== null
           ) {
             var sizes = input.getAttribute('data-size').split(',')

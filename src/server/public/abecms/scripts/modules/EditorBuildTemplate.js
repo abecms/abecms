@@ -18,9 +18,8 @@ export default class EditorBuildTemplate {
     this.rebind()
   }
 
-  nameAlreadyExist(name) {
-    var res = false
-    return false //res
+  nameAlreadyExist() {
+    return false
   }
 
   addError(val, fullTest = true) {

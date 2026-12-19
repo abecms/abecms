@@ -46,4 +46,18 @@ export default [
       ],
     },
   },
+  {
+    // Editor front end: runs in the browser, with a few page-level globals
+    // set by the editor views and vendor scripts.
+    files: ['src/server/public/**/*.js', 'src/cli/cms/templates/handlebars/translate-front.js'],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        moment: 'readonly',
+        Pikaday: 'readonly',
+        workflow: 'readonly',
+        json: 'writable',
+      },
+    },
+  },
 ]

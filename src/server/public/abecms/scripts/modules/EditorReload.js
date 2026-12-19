@@ -3,7 +3,6 @@
 import Nanoajax from 'nanoajax'
 import qs from 'qs'
 import Json from '../modules/EditorJson'
-import {IframeDocument} from '../utils/iframe'
 let singleton = Symbol()
 let singletonEnforcer = Symbol()
 
@@ -55,10 +54,6 @@ export default class Reload {
     var sibling = currentIframe.nextElementSibling
     var parent = sibling.parentNode
     var iframe = document.createElement('iframe')
-    var scrollTop = IframeDocument('#page-template').body
-      ? IframeDocument('#page-template').body.scrollTop
-      : 0
-
     parent.classList.add('reloading')
 
     iframe.id = 'page-template'
