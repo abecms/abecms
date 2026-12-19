@@ -34,17 +34,17 @@
   </button>
   <ul class="c-header-nav mx-auto">
     <li class="c-header-nav-item px-3">
-      <a href="javascript:iframeResize('page-template', 320)">
+      <a href="#" data-iframe-width="320">
         <span class="fa fa-mobile"></span>
       </a>
     </li>
     <li class="c-header-nav-item px-3">
-      <a href="javascript:iframeResize('page-template', 768)">
+      <a href="#" data-iframe-width="768">
         <span class="fa fa-tablet"></span>
       </a>
     </li>
     <li class="c-header-nav-item px-3">
-      <a href="javascript:iframeReset('page-template')">
+      <a href="#" data-iframe-width="100%">
         <span class="fa fa-desktop"></span>
       </a>
     </li>
@@ -82,7 +82,7 @@
     <span class="c-header-toggler-icon"></span>
   </button>
 </header>
-<script type="text/javascript">
+<script nonce="{{cspNonce}}" type="text/javascript">
   function iframeResize(frameId, width) {
     document.querySelector("#" + frameId).style.width = width + "px";
   }
@@ -124,4 +124,14 @@
     circleLetter.style.background =
       colors[circleLetter.textContent.trim().toLowerCase()];
   });
+
+  // responsive preview buttons
+  document.addEventListener('click', function (e) {
+    var button = e.target.closest('[data-iframe-width]')
+    if (button == null) return
+    e.preventDefault()
+    var width = button.getAttribute('data-iframe-width')
+    if (width === '100%') iframeReset('page-template')
+    else iframeResize('page-template', width)
+  })
 </script>

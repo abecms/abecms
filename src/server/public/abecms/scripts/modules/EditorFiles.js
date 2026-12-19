@@ -1,5 +1,6 @@
 /*global document, FormData, CONFIG, XMLHttpRequest */
 
+import {csrfToken} from '../utils/ajax.js'
 import EditorUtils from '../modules/EditorUtils.js'
 import {IframeNode} from '../utils/iframe.js'
 import on from 'on'
@@ -60,13 +61,14 @@ export default class EditorFiles {
     xhr.open(
       'post',
       '/abe/upload/?baseUrl=' +
-        window.CONFIG.FILEPATH +
+        encodeURIComponent(window.CONFIG.FILEPATH) +
         '&input=' +
-        target.outerHTML +
+        encodeURIComponent(target.outerHTML) +
         '&keepName=' +
-        keepName,
+        encodeURIComponent(keepName),
       true,
     )
+    xhr.setRequestHeader('X-CSRF-Token', csrfToken())
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) {
         var percentage = (e.loaded / e.total) * 100

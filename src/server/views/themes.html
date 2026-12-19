@@ -90,9 +90,9 @@
   {{/content}}
 
   {{#content "bottom-scripts" mode="append"}}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/masonry/3.3.1/masonry.pkgd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.imagesloaded/3.2.0/imagesloaded.pkgd.min.js"></script>
-    <script>
+    <script nonce="{{cspNonce}}" src="https://cdnjs.cloudflare.com/ajax/libs/masonry/3.3.1/masonry.pkgd.min.js"></script>
+    <script nonce="{{cspNonce}}" src="https://cdnjs.cloudflare.com/ajax/libs/jquery.imagesloaded/3.2.0/imagesloaded.pkgd.min.js"></script>
+    <script nonce="{{cspNonce}}">
       function getImages(arg1, arg2) {
         var elems = $('.grid').masonry('getItemElements');
         $.each(elems, function(index,elem) {

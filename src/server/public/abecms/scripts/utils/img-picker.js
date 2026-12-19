@@ -1,3 +1,4 @@
+import {csrfToken} from './ajax.js'
 import on from 'on'
 import Popup from './popup.js'
 
@@ -47,11 +48,12 @@ window.ImagePickerUpload = {
       xhr.open(
         'post',
         '/abe/upload/?baseUrl=' +
-          window.CONFIG.FILEPATH +
+          encodeURIComponent(window.CONFIG.FILEPATH) +
           '&input=' +
-          target.outerHTML,
+          encodeURIComponent(target.outerHTML),
         true,
       )
+      xhr.setRequestHeader('X-CSRF-Token', csrfToken())
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable) {
           var percentage = (e.loaded / e.total) * 100

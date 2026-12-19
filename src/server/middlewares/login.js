@@ -6,7 +6,10 @@ var middleware = function (req, res, next) {
         var body = string instanceof Buffer ? string.toString() : string
         body = body.replace(/<\/body>/g, function (w) {
           return (
-            "<script src='/abecms/scripts/user-login-compiled.js'></script>" + w
+            "<script nonce='" +
+            res.locals.cspNonce +
+            "' src='/abecms/scripts/user-login-compiled.js'></script>" +
+            w
           )
         })
         body = body.replace(/<\/form>/g, function (w) {

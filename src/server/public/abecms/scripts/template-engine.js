@@ -14,7 +14,7 @@ import EditorReferences from './modules/EditorReferences.js'
 import TaskRepublish from './modules/TaskRepublish.js'
 import EditorThemes from './modules/EditorThemes.js'
 import EditorBuildTemplate from './modules/EditorBuildTemplate.js'
-import Nanoajax from 'nanoajax'
+import Nanoajax from './utils/ajax.js'
 
 var htmlTag = document.querySelector('html')
 window.CONFIG = JSON.parse(htmlTag.getAttribute('data-config'))
@@ -299,51 +299,94 @@ window.abe = {
   editorReload: EditorReload,
 }
 
+// a saved search: one button to run it, one to remove it, built with the DOM
+// so that the title and the search stay text
+function savedSearchButtons(id, search, title) {
+  var group = document.createElement('div')
+  group.className = 'btn-group btn-group-sm'
+  group.setAttribute('role', 'group')
+  group.setAttribute('aria-label', 'Small button group')
+  group.style.marginRight = '20px'
+  ;[
+    ['btn btn-secondary savedSearches', title],
+    ['btn btn-danger removeSearches', 'X'],
+  ].forEach(([className, text]) => {
+    var button = document.createElement('button')
+    button.type = 'button'
+    button.className = className
+    button.dataset.id = id
+    button.dataset.search = search
+    button.dataset.title = title
+    button.textContent = text
+    group.appendChild(button)
+  })
+  return group
+}
+
 document.addEventListener('DOMContentLoaded', function () {
   if (document.querySelector('#page-template')) engine.inject()
-  $('#abeSearch').on('keyup', function () {
-    engine.table.search(this.value).draw()
+  var searchInput = document.querySelector('#abeSearch')
+  if (searchInput != null) {
+    searchInput.addEventListener('keyup', function () {
+      engine.table.search(this.value).draw()
+    })
+  }
+  document.addEventListener('click', function (e) {
+    var run = e.target.closest('.savedSearches')
+    if (run != null && searchInput != null) {
+      searchInput.value = run.dataset.search
+      engine.table.search(searchInput.value).draw()
+    }
   })
-  $(document).on('click', '.savedSearches', function () {
-    $('#abeSearch').val($(this).data('search'))
-    engine.table.search($('#abeSearch').val()).draw()
-  })
-  $('#save-search').on('submit', function (e) {
-    e.preventDefault()
-    $('#saveSearchValue').val($('#abeSearch').val())
-    Nanoajax.ajax(
-      {
-        url: $(this).attr('action'),
-        body: $(this).serialize(),
-        cors: true,
-        method: $(this).attr('method'),
-      },
-      (code, responseText) => {
-        var res = JSON.parse(responseText)
-        if (res && res.success) {
-          var $newEl =
-            $(`<div class="btn-group btn-group-sm" role="group" aria-label="Small button group" style="margin-right: 20px;">
-          <button type="button" data-id="${$('#saveSearchId').val()}" data-search="${$('#saveSearchValue').val()}" data-title="${$('#saveSearchTitle').val()}" class="btn btn-secondary savedSearches">${$('#saveSearchTitle').val()}</button>
-          <button type="button" data-id="${$('#saveSearchId').val()}" data-search="${$('#saveSearchValue').val()}" data-title="${$('#saveSearchTitle').val()}" class="btn btn-danger removeSearches">X</button>
-        </div>`)
-          $('.jsSavedSearches').append($newEl)
-        }
-      },
-    )
-  })
-  $(document).on('click', '.removeSearches', function (e) {
+  var saveForm = document.querySelector('#save-search')
+  if (saveForm != null) {
+    saveForm.addEventListener('submit', function (e) {
+      e.preventDefault()
+      var value = document.querySelector('#saveSearchValue')
+      value.value = searchInput != null ? searchInput.value : ''
+      Nanoajax.ajax(
+        {
+          url: saveForm.getAttribute('action'),
+          body: new URLSearchParams(new FormData(saveForm)).toString(),
+          cors: true,
+          method: saveForm.getAttribute('method'),
+        },
+        (code, responseText) => {
+          var res = JSON.parse(responseText)
+          if (res && res.success) {
+            document
+              .querySelector('.jsSavedSearches')
+              .appendChild(
+                savedSearchButtons(
+                  document.querySelector('#saveSearchId').value,
+                  value.value,
+                  document.querySelector('#saveSearchTitle').value,
+                ),
+              )
+          }
+        },
+      )
+    })
+  }
+  document.addEventListener('click', function (e) {
+    var remove = e.target.closest('.removeSearches')
+    if (remove == null) return
     e.preventDefault()
     Nanoajax.ajax(
       {
         url: '/abe/users/remove-search',
-        body: `title=${$(this).data('title')}&id=${$(this).data('id')}&search=${$(this).data('search')}`,
+        body: new URLSearchParams({
+          title: remove.dataset.title,
+          id: remove.dataset.id,
+          search: remove.dataset.search,
+        }).toString(),
         cors: true,
         method: 'POST',
       },
       (code, responseText) => {
         var res = JSON.parse(responseText)
         if (res && res.success) {
-          $(this).parent().remove()
+          remove.parentNode.remove()
         }
       },
     )

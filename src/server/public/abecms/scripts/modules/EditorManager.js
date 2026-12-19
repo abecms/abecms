@@ -1,6 +1,6 @@
 /*global document, top, $, location, confirm, alert */
 
-import Nanoajax from 'nanoajax'
+import Nanoajax from '../utils/ajax.js'
 import extend from 'extend'
 import on from 'on'
 
@@ -32,8 +32,11 @@ export default class EditorManager {
       }
     }
 
-    $('a[data-toggle="tab"]').on('click', function (e) {
-      return (location.hash = $(e.target).attr('data-target').substr(1))
+    // remember the open tab in the address
+    document.querySelectorAll('a[data-toggle="tab"]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        location.hash = tab.getAttribute('data-target').substr(1)
+      })
     })
 
     this.rebind()

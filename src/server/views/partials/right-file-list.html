@@ -61,7 +61,7 @@
       </tbody>
     </table>
   </div>
-  <script>
+  <script nonce="{{cspNonce}}">
     var workflow = []
     {{#each @root.config.users.workflow}}
       workflow.push("{{this}}")

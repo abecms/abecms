@@ -48,6 +48,9 @@ export async function getAllWithKeys(withKeys) {
   await Promise.all(
     files.map(async (pathFile) => {
       const json = await cmsData.revision.getDoc(pathFile)
+      // other JSON files of the data folder (the old activity log...) are
+      // not posts
+      if (json == null || json.abe_meta == null) return
       let fileObject = cmsData.file.getFileObject(pathFile, json)
       fileObject = cmsData.file.getAbeMeta(fileObject, json)
       Array.prototype.forEach.call(withKeys, (key) => {

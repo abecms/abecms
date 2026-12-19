@@ -1,5 +1,5 @@
 /*global document, top, $, location, confirm, alert */
-import Nanoajax from 'nanoajax'
+import Nanoajax from '../utils/ajax.js'
 
 export default class TaskRepublish {
   constructor() {

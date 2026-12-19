@@ -47,6 +47,7 @@ import {
 } from './middlewares/index.js'
 import {doubleCsrfProtection, attachCsrfToken} from './middlewares/csrf.js'
 import {SharedSessionStore} from './middlewares/sessionStore.js'
+import csp, {cspNonce} from './middlewares/csp.js'
 
 import getHome from './routes/get-main.js'
 import {ensureSecrets, SECRETS_FILE} from '../cli/core/config/secrets.js'
@@ -85,6 +86,7 @@ var html = createHandlebars({
     ifIn: ifIn,
     ifCond: ifCond,
     isAuthorized: isAuthorized,
+    cspNonce: cspNonce,
   },
   partialsDir: partialsDir,
 })
@@ -93,6 +95,8 @@ var handlebars = html.handlebars
 
 // I register the layout plugin
 handlebars.registerHelper(layouts(handlebars))
+// for the templates the routes compile themselves
+handlebars.registerHelper('cspNonce', cspNonce)
 
 // I load the partials in Handlebars for the layout plugin
 var partials = path.join(import.meta.dirname, 'views/partials/')
@@ -191,6 +195,9 @@ if (config.security === true) {
     }),
   )
 }
+
+// after helmet: the back office policy replaces helmet's on /abe
+app.use(csp)
 
 var port = abePort !== null ? abePort : 3000
 port = abeExtend.hooks.instance.trigger('beforeExpress', port)
