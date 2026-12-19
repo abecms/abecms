@@ -116,7 +116,7 @@
   "siteUrl": false,
   "sitePort": false,
   "users": {
-    "enable": false,
+    "enable": true,
     "path": "data/users/users.json",
     "secret": null,
     "forgotExpire": 60,

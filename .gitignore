@@ -36,3 +36,5 @@ plugins/
 
 #ide
 .vscode
+# AbeCMS secrets generated for local runs
+.abe-secrets.json
