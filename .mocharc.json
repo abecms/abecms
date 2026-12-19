@@ -1,0 +1,8 @@
+{
+  "require": [
+    "@babel/register",
+    "./tests/babel-setup.js"
+  ],
+  "recursive": true,
+  "exit": true
+}
