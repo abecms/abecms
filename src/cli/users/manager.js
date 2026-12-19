@@ -2,6 +2,7 @@ import fs from 'fs-extra'
 import path from 'path'
 import crypto from 'crypto'
 import clc from 'cli-color'
+import {DatabaseSync} from 'node:sqlite'
 
 import {config, coreUtils, User} from '../../cli'
 
@@ -29,11 +30,44 @@ function firstAdmin() {
   return admin
 }
 
+// Columns kept outside the JSON document, for lookups and uniqueness.
+const SCHEMA = `
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY,
+    username TEXT NOT NULL,
+    email TEXT,
+    reset_token TEXT,
+    data TEXT NOT NULL
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS users_username ON users (username);
+  CREATE INDEX IF NOT EXISTS users_email ON users (email);
+  CREATE INDEX IF NOT EXISTS users_reset_token ON users (reset_token);
+  CREATE TABLE IF NOT EXISTS revoked_tokens (
+    jti TEXT PRIMARY KEY,
+    exp INTEGER NOT NULL
+  );
+`
+
+function toUser(row) {
+  return Object.assign(JSON.parse(row.data), {id: row.id})
+}
+
+/**
+ * Users of the back office, stored in SQLite (node:sqlite). Every read goes
+ * to the database, so several processes serving one site see the same
+ * users. The first open imports a legacy users.json once.
+ */
 class Manager {
   constructor(enforcer) {
     if (enforcer != singletonEnforcer) throw 'Cannot construct Json singleton'
 
-    this._file = path.join(config.root, config.users.path)
+    // relative to the site root, unless absolute
+    this._dbFile = path.resolve(
+      config.root,
+      config.users.database || 'data/users/users.sqlite',
+    )
+    this._legacyFile = path.join(config.root, config.users.path)
+    this._db = null
   }
 
   static get instance() {
@@ -43,89 +77,137 @@ class Manager {
     return this[singleton]
   }
 
-  /** TODO MONGO */
+  db() {
+    if (this._db != null) return this._db
+    fs.mkdirSync(path.dirname(this._dbFile), {recursive: true})
+    const db = new DatabaseSync(this._dbFile)
+    db.exec('PRAGMA journal_mode = WAL')
+    db.exec('PRAGMA busy_timeout = 5000')
+    db.exec(SCHEMA)
+    try {
+      fs.chmodSync(this._dbFile, 0o600)
+    } catch {
+      // not every file system has permissions
+    }
+    this._db = db
+
+    const {count} = db.prepare('SELECT COUNT(*) AS count FROM users').get()
+    if (count === 0 && coreUtils.file.exist(this._legacyFile)) {
+      this.write(JSON.parse(fs.readFileSync(this._legacyFile, 'utf8')))
+      fs.renameSync(this._legacyFile, this._legacyFile + '.migrated')
+      console.log(
+        clc.yellow('[ abe ]'),
+        `users imported from ${this._legacyFile} into ${this._dbFile}`,
+      )
+    } else if (count === 0) {
+      var admin = User.operations.add(firstAdmin())
+      User.operations.activate(admin.user.id)
+    }
+    return db
+  }
+
+  close() {
+    if (this._db != null) this._db.close()
+    this._db = null
+  }
+
   read() {
-    if (this.isActive()) {
-      if (coreUtils.file.exist(this._file)) {
-        return JSON.parse(fs.readFileSync(this._file, 'utf8'))
-      } else {
-        this._users = []
-        var admin = User.operations.add(firstAdmin())
-        this.save()
-        User.operations.activate(admin.user.id)
-        return JSON.parse(fs.readFileSync(this._file, 'utf8'))
-      }
-    }
-    return []
+    if (!this.isActive()) return []
+    return this.db()
+      .prepare('SELECT id, data FROM users ORDER BY id')
+      .all()
+      .map(toUser)
   }
 
-  /** TODO MONGO */
+  // Replaces every user in one transaction.
+  write(users) {
+    const db = this.db()
+    const insert = db.prepare(
+      'INSERT INTO users (id, username, email, reset_token, data) VALUES (?, ?, ?, ?, ?)',
+    )
+    db.exec('BEGIN IMMEDIATE')
+    try {
+      db.exec('DELETE FROM users')
+      users.forEach((user) => {
+        insert.run(
+          parseInt(user.id),
+          String(user.username),
+          user.email == null ? null : String(user.email),
+          user.resetPasswordToken || null,
+          JSON.stringify(user),
+        )
+      })
+      db.exec('COMMIT')
+    } catch (e) {
+      db.exec('ROLLBACK')
+      throw e
+    }
+  }
+
   save() {
-    if (this.isActive()) {
-      fs.mkdirSync(path.dirname(this._file), {recursive: true})
-      fs.writeJsonSync(this._file, this._users, {space: 2, encoding: 'utf-8'})
-    }
+    if (this.isActive() && this._users != null) this.write(this._users)
   }
 
-  /**
-   * TODO MONGO
-   */
   get() {
-    if (this._users == null) {
-      this._users = this.read()
-    }
-    return this._users
+    return this.read()
   }
 
   findById(id) {
-    var bdd = this.get()
-    id = parseInt(id)
-    for (var i = 0, len = bdd.length; i < len; i++) {
-      var user = bdd[i]
-      if (parseInt(user.id) === id) {
-        return user
-      }
-    }
-
-    return false
+    if (!this.isActive()) return false
+    const row = this.db()
+      .prepare('SELECT id, data FROM users WHERE id = ?')
+      .get(parseInt(id))
+    return row ? toUser(row) : false
   }
 
   findByEmail(email) {
-    var bdd = this.get()
-    for (var i = 0, len = bdd.length; i < len; i++) {
-      var user = bdd[i]
-      if (user.email === email) {
-        return user
-      }
-    }
-
-    return false
+    if (!this.isActive() || email == null) return false
+    const row = this.db()
+      .prepare('SELECT id, data FROM users WHERE email = ? ORDER BY id')
+      .get(String(email))
+    return row ? toUser(row) : false
   }
 
   findByResetPasswordToken(resetPasswordToken) {
-    var bdd = this.get()
-    for (var i = 0, len = bdd.length; i < len; i++) {
-      var user = bdd[i]
-      if (user.resetPasswordToken === resetPasswordToken) {
-        return user
-      }
-    }
-
-    return false
+    if (!this.isActive() || !resetPasswordToken) return false
+    const row = this.db()
+      .prepare('SELECT id, data FROM users WHERE reset_token = ?')
+      .get(String(resetPasswordToken))
+    return row ? toUser(row) : false
   }
 
-  /**
-   * TODO MONGO
-   * @param {*} json
-   */
   update(json) {
     if (this.isActive()) {
       this._users = json
       this.save()
+      this._users = null
       return true
     }
 
     return false
+  }
+
+  /**
+   * Revokes one token (logout) until it would have expired anyway.
+   */
+  revokeToken(jti, exp) {
+    if (!this.isActive() || !jti) return
+    const db = this.db()
+    db.prepare('DELETE FROM revoked_tokens WHERE exp < ?').run(
+      Math.floor(Date.now() / 1000),
+    )
+    db.prepare(
+      'INSERT OR REPLACE INTO revoked_tokens (jti, exp) VALUES (?, ?)',
+    ).run(String(jti), parseInt(exp) || 0)
+  }
+
+  isTokenRevoked(jti) {
+    if (!this.isActive() || !jti) return false
+    return (
+      this.db()
+        .prepare('SELECT 1 FROM revoked_tokens WHERE jti = ?')
+        .get(String(jti)) != null
+    )
   }
 
   isActive() {

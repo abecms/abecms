@@ -1,3 +1,4 @@
+import crypto from 'crypto'
 import path from 'path'
 import fse from 'fs-extra'
 import owasp from 'owasp-password-strength-test'
@@ -121,14 +122,7 @@ export function getUserRoutes(workflow) {
 }
 
 export function findSync(id) {
-  var bdd = User.manager.instance.get()
-  for (var i = 0, len = bdd.length; i < len; i++) {
-    var user = bdd[i]
-    if (parseInt(user.id) === parseInt(id)) {
-      return user
-    }
-  }
-  return null
+  return User.manager.instance.findById(id) || null
 }
 
 export function find(id, done) {
@@ -196,6 +190,10 @@ export function createToken(user) {
     {
       iss: user.id,
       exp: Math.floor(Date.now() / 1000) + TOKEN_LIFETIME_SECONDS,
+      // revocation: one token (jti, on logout) or every token of the user
+      // (ver, bumped on password, role or status changes)
+      jti: crypto.randomBytes(16).toString('base64url'),
+      ver: user.tokenVersion || 0,
       username: user.username,
       name: user.name,
       email: user.email,
@@ -246,6 +244,31 @@ export function getRequestToken(req, res) {
     (req.headers && req.headers['x-access-token']) ||
     null
   )
+}
+
+/**
+ * The active user a verified token belongs to, or null when the token was
+ * revoked, the user is gone or deactivated, or the user's tokens were
+ * invalidated since it was issued.
+ */
+export function userFromToken(decoded) {
+  if (decoded == null || decoded.iss == null) return null
+  var user = findSync(decoded.iss)
+  if (!user || user.actif !== 1) return null
+  if ((user.tokenVersion || 0) !== (decoded.ver || 0)) return null
+  if (User.manager.instance.isTokenRevoked(decoded.jti)) return null
+  return user
+}
+
+/**
+ * Logs the request's token out: it is refused from now on, even if a copy
+ * of it is still around.
+ */
+export function revokeRequestToken(req, res) {
+  var decoded = verifyToken(getRequestToken(req, res))
+  if (decoded && decoded.jti) {
+    User.manager.instance.revokeToken(decoded.jti, decoded.exp)
+  }
 }
 
 export function decodeUser(req, res) {

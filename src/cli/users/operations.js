@@ -1,5 +1,10 @@
 import {coreUtils, User} from '../../cli'
 
+// Every token issued to the user before this call stops working.
+function invalidateTokens(user) {
+  user.tokenVersion = (user.tokenVersion || 0) + 1
+}
+
 /**
  * TODO MONGO
  * @param {*} newUser
@@ -56,6 +61,7 @@ export function deactivate(id) {
     var user = bdd[i]
     if (parseInt(user.id) === id) {
       bdd[i].actif = 0
+      invalidateTokens(bdd[i])
     }
   }
   User.manager.instance.update(bdd)
@@ -107,9 +113,14 @@ export function update(data) {
   for (var i = 0, len = bdd.length; i < len; i++) {
     var user = bdd[i]
     if (parseInt(user.id) === id) {
+      var rightsChanged =
+        ('role' in data &&
+          JSON.stringify(data.role) !== JSON.stringify(user.role)) ||
+        ('actif' in data && parseInt(data.actif) !== parseInt(user.actif))
       Array.prototype.forEach.call(Object.keys(data), function (key) {
-        user[key] = data[key]
+        if (key !== 'tokenVersion') user[key] = data[key]
       })
+      if (rightsChanged) invalidateTokens(user)
     }
   }
   bdd = User.manager.instance.update(bdd)
@@ -132,6 +143,8 @@ export function updatePassword(data, password) {
     var user = bdd[i]
     if (parseInt(user.id) === id) {
       user.password = User.utils.encryptPassword(10, password)
+      invalidateTokens(user)
+      data.tokenVersion = user.tokenVersion
     }
   }
 

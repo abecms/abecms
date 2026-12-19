@@ -38,6 +38,13 @@ var route = function (req, res) {
         req.flash('error', resultUpdatePassword.message)
         return res.redirect('/abe/users/profile')
       }
+      // the password change logs out every other session; this one gets a
+      // fresh token
+      User.utils.setTokenCookie(
+        req,
+        res,
+        User.utils.createToken(User.utils.findSync(user.id)),
+      )
     }
   }
 
