@@ -1,13 +1,10 @@
-var chai = require('chai')
+import chai from 'chai'
 var expect = chai.expect
-var fs = require('fs')
-var path = require('path')
-
-var cmsTemplates = require('../../../../src/cli').cmsTemplates
-var Page = require('../../../../src/cli').Page
-
-var golden = require('./golden-utils')
-
+import fs from 'fs'
+import path from 'path'
+import {cmsTemplates} from '../../../../src/cli/index.js'
+import {Page} from '../../../../src/cli/index.js'
+import * as golden from './golden-utils.js'
 var templates = fs
   .readdirSync(path.join(golden.GOLDEN_DIR, 'templates'))
   .filter(function (f) {

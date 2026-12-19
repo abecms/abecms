@@ -1,22 +1,20 @@
-var chai = require('chai')
-var sinonChai = require('sinon-chai')
+import chai from 'chai'
+import sinonChai from 'sinon-chai'
 var expect = chai.expect
 chai.use(sinonChai)
-var sinon = require('sinon')
-var path = require('path')
-var child_process = require('child_process')
-var events = require('events')
+import sinon from 'sinon'
+import path from 'path'
+import child_process from 'child_process'
+import events from 'events'
 import which from 'which'
 const npm = which.sync('npm')
 
-var config = require('../../../src/cli').config
-config.set({root: path.join(__dirname, '../fixtures')})
+import {config} from '../../../src/cli/index.js'
+config.set({root: path.join(import.meta.dirname, '../fixtures')})
 
-var abeExtend = require('../../../src/cli').abeExtend
-var Plugins = require('../../../src/cli').Plugins
-var Manager = require('../../../src/cli').Manager
-var fse = require('fs-extra')
-
+import {abeExtend} from '../../../src/cli/index.js'
+import {Manager} from '../../../src/cli/index.js'
+import fse from 'fs-extra'
 describe('Plugin', function () {
   let fixture
   before(async () => {

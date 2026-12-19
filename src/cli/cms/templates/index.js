@@ -1,34 +1,42 @@
 import Handlebars from 'handlebars'
 import handlebarsHelperSlugify from 'handlebars-helper-slugify'
 import {marked} from 'marked'
-import {registerIntlHelpers} from './intl-helpers'
+import {registerIntlHelpers} from './intl-helpers.js'
 
 /* Handlebar utilities */
-import attrAbe from './handlebars/attrAbe'
-import className from './handlebars/className'
-import cleanTab from './handlebars/cleanTab'
-import ifCond from './handlebars/ifCond'
-import ifIn from './handlebars/ifIn'
-import isTrue from './handlebars/isTrue'
-import eachGroup from './handlebars/eachGroup'
-import math from './handlebars/math'
-import moduloIf from './handlebars/moduloIf'
-import notEmpty from './handlebars/notEmpty'
-import printJson from './handlebars/printJson'
-import translate from './handlebars/translate'
-import times from './handlebars/times'
-import lowercase from './handlebars/lowercase'
-import uppercase from './handlebars/uppercase'
-import setVariable from './handlebars/setVariable'
-import isAuthorized from './handlebars/isAuthorized'
-import concat from './handlebars/concat'
-import getCurrentuserRole from './handlebars/getCurrentuserRole'
+import attrAbe from './handlebars/attrAbe.js'
+import className from './handlebars/className.js'
+import cleanTab from './handlebars/cleanTab.js'
+import ifCond from './handlebars/ifCond.js'
+import ifIn from './handlebars/ifIn.js'
+import isTrue from './handlebars/isTrue.js'
+import eachGroup from './handlebars/eachGroup.js'
+import math from './handlebars/math.js'
+import moduloIf from './handlebars/moduloIf.js'
+import notEmpty from './handlebars/notEmpty.js'
+import printJson from './handlebars/printJson.js'
+import translate from './handlebars/translate.js'
+import times from './handlebars/times.js'
+import lowercase from './handlebars/lowercase.js'
+import uppercase from './handlebars/uppercase.js'
+import setVariable from './handlebars/setVariable.js'
+import isAuthorized from './handlebars/isAuthorized.js'
+import concat from './handlebars/concat.js'
+import getCurrentuserRole from './handlebars/getCurrentuserRole.js'
 
-import * as template from './template'
-import * as assets from './assets'
-import * as astPrepare from './astPrepare'
-import encodeAbeTagAsComment from './encodeAbeTagAsComment'
-import insertDebugtoolUtilities from './insertDebugtoolUtilities'
+import * as templateModule from './template.js'
+import * as assetsModule from './assets.js'
+import * as astPrepareModule from './astPrepare.js'
+import encodeAbeTagAsComment from './encodeAbeTagAsComment.js'
+import insertDebugtoolUtilities from './insertDebugtoolUtilities.js'
+import {createRequire} from 'module'
+
+// plain objects, not frozen module namespaces: plugins and tests can
+// replace one of their functions
+const template = {...templateModule}
+const assets = {...assetsModule}
+const astPrepare = {...astPrepareModule}
+const require = createRequire(import.meta.url)
 
 /* Register utilities */
 require('handlebars-helpers')({

@@ -1,10 +1,10 @@
 /*global document, window, json, alert */
 
-import {IframeNode} from '../utils/iframe'
-import EditorUtils from './EditorUtils'
-import Json from '../modules/EditorJson'
+import {IframeNode} from '../utils/iframe.js'
+import EditorUtils from './EditorUtils.js'
+import Json from '../modules/EditorJson.js'
 import on from 'on'
-import {setObjByString} from '../utils/jsonObject'
+import {setObjByString} from '../utils/jsonObject.js'
 
 export default class EditorSave {
   constructor() {

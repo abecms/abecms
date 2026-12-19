@@ -1,7 +1,7 @@
 /*global document, FormData, CONFIG, XMLHttpRequest */
 
-import EditorUtils from '../modules/EditorUtils'
-import {IframeNode} from '../utils/iframe'
+import EditorUtils from '../modules/EditorUtils.js'
+import {IframeNode} from '../utils/iframe.js'
 import on from 'on'
 
 export default class EditorFiles {

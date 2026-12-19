@@ -1,6 +1,6 @@
 import path from 'path'
 
-import {abeExtend, config, Manager} from '../../cli'
+import {abeExtend, config, Manager} from '../../cli/index.js'
 
 var eventOnGeneratePost = function (data) {
   this.write('data: {\n')

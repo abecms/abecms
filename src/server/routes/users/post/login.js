@@ -1,7 +1,7 @@
 import Strategy from 'passport-local'
 import passport from 'passport'
 
-import {Manager, User} from '../../../../cli'
+import {Manager, User} from '../../../../cli/index.js'
 
 /**
  * Strategy

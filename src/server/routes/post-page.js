@@ -1,6 +1,6 @@
-import {abeExtend} from '../../cli'
+import {abeExtend} from '../../cli/index.js'
 
-import pageHelper from '../helpers/page'
+import pageHelper from '../helpers/page.js'
 
 var route = function (req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)

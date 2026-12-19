@@ -1,5 +1,5 @@
 import Handlebars from 'handlebars'
-import {math, abeExtend, config} from '../../../'
+import {math, abeExtend, config} from '../../../index.js'
 
 // "YYYY-MM-DD HH:mm:ss" in UTC
 function utcDate(date) {

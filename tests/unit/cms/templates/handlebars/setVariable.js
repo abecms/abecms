@@ -1,7 +1,6 @@
-var chai = require('chai')
+import chai from 'chai'
 var expect = chai.expect
-var hbs = require('../../../../../src/cli').Handlebars
-
+import {Handlebars as hbs} from '../../../../../src/cli/index.js'
 describe('setVariable 1', function () {
   it('should setVariable name=ok', function () {
     var fn = hbs.compile('{{setVariable val1 val2}}{{name}}')

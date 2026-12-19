@@ -1,4 +1,4 @@
-import {cmsMedia} from '../../cli'
+import {cmsMedia} from '../../cli/index.js'
 
 /**
  * This route returns all the images associated with a name. JSON format

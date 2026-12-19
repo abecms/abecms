@@ -8,7 +8,7 @@ import {
   abeExtend,
   cmsTemplates,
   cmsOperations,
-} from '../../'
+} from '../../index.js'
 
 export function getTemplatesAndPartials(templatesPath, partialsPath) {
   let allFiles = []

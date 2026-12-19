@@ -1,7 +1,6 @@
-var chai = require('chai')
+import chai from 'chai'
 var expect = chai.expect
-var hbs = require('../../../../../src/cli').Handlebars
-
+import {Handlebars as hbs} from '../../../../../src/cli/index.js'
 describe('printConfig with json', function () {
   it('print config recursively', function () {
     var fn = hbs.compile('{{printConfig v1}}')

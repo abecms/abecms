@@ -1,13 +1,15 @@
-import pkg from '../../../../../package'
+import pkg from '../../../../../package.json' with {type: 'json'}
 import fs from 'fs-extra'
 import path from 'path'
 
-import {coreUtils, config, Handlebars, User} from '../../../../cli'
+import {coreUtils, config, Handlebars, User} from '../../../../cli/index.js'
 
 var route = function route(req, res) {
   var resHtml = ''
 
-  var page = path.join(__dirname + '/../../../views/users/users-list.html')
+  var page = path.join(
+    import.meta.dirname + '/../../../views/users/users-list.html',
+  )
   if (coreUtils.file.exist(page)) {
     resHtml = fs.readFileSync(page, 'utf8')
   }

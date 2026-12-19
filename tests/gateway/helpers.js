@@ -1,5 +1,5 @@
-const {createApp} = require('../../src/demo/app')
-const {resolveAuthConfig} = require('../../src/demo/auth')
+import {createApp} from '../../src/demo/app.js'
+import {resolveAuthConfig} from '../../src/demo/auth.js'
 
 /**
  * Fixture token. Not a real secret: it only ever exists in this test suite and
@@ -77,4 +77,4 @@ function post(base, payload, extra = {}) {
   )
 }
 
-module.exports = {start, call, post, TEST_TOKEN, TEST_AUTH}
+export {start, call, post, TEST_TOKEN, TEST_AUTH}

@@ -1,18 +1,19 @@
-var chai = require('chai')
-var path = require('path')
-var fse = require('fs-extra')
-
-var sourceAttr = require('../../../../../src/cli/cms/editor/handlebars/sourceAttr')
-
+import chai from 'chai'
+import path from 'path'
+import fse from 'fs-extra'
+import * as sourceAttr from '../../../../../src/cli/cms/editor/handlebars/sourceAttr.js'
 describe('cmsEditor.handlebars.sourceAttr', function () {
   before(function () {
     this.fixture = {
       gmapsElement: fse.readJsonSync(
-        path.join(__dirname, '../../../fixtures/editor/gmaps-element.json'),
+        path.join(
+          import.meta.dirname,
+          '../../../fixtures/editor/gmaps-element.json',
+        ),
         'utf8',
       ),
       colors: fse.readJsonSync(
-        path.join(__dirname, '../../../fixtures/editor/colors.json'),
+        path.join(import.meta.dirname, '../../../fixtures/editor/colors.json'),
         'utf8',
       ),
     }

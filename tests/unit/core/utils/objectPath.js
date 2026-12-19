@@ -1,6 +1,6 @@
 import chai from 'chai'
 
-import {coreUtils} from '../../../../src/cli'
+import {coreUtils} from '../../../../src/cli/index.js'
 
 const {expect} = chai
 const op = coreUtils.objectPath

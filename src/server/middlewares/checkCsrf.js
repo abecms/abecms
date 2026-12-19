@@ -1,5 +1,5 @@
-import {invalidCsrfTokenError} from './csrf'
-import {User} from '../../cli'
+import {invalidCsrfTokenError} from './csrf.js'
+import {User} from '../../cli/index.js'
 
 /**
  * A request may skip the CSRF check only when it cannot ride on a browser

@@ -1,9 +1,9 @@
-import pkg from '../../../../../package'
+import pkg from '../../../../../package.json' with {type: 'json'}
 import fs from 'fs-extra'
 import path from 'path'
 
-import {coreUtils, config, Handlebars} from '../../../../cli'
-import {PROFILE_FIELDS} from '../post/profile'
+import {coreUtils, config, Handlebars} from '../../../../cli/index.js'
+import {PROFILE_FIELDS} from '../post/profile.js'
 
 var route = function route(req, res) {
   // without user management there is no profile to show
@@ -13,7 +13,9 @@ var route = function route(req, res) {
 
   var resHtml = ''
 
-  var page = path.join(__dirname + '/../../../views/users/profile.html')
+  var page = path.join(
+    import.meta.dirname + '/../../../views/users/profile.html',
+  )
   if (coreUtils.file.exist(page)) {
     resHtml = fs.readFileSync(page, 'utf8')
   }

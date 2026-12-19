@@ -1,4 +1,4 @@
-import {config} from '../../'
+import {config} from '../../index.js'
 
 export function add(json, type, date = null, user = null) {
   const meta = config.meta.name

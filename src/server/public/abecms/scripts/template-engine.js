@@ -1,19 +1,19 @@
 /*global document, window, $, Event */
 
-import {Devtool} from './devtool/Devtool'
+import {Devtool} from './devtool/Devtool.js'
 
-import EditorInputs from './modules/EditorInputs'
-import EditorBlock from './modules/EditorBlock'
-import EditorFiles from './modules/EditorFiles'
-import EditorSave from './modules/EditorSave'
-import EditorJson from './modules/EditorJson'
-import EditorManager from './modules/EditorManager'
-import EditorAutocomplete from './modules/EditorAutocomplete'
-import EditorReload from './modules/EditorReload'
-import EditorReferences from './modules/EditorReferences'
-import TaskRepublish from './modules/TaskRepublish'
-import EditorThemes from './modules/EditorThemes'
-import EditorBuildTemplate from './modules/EditorBuildTemplate'
+import EditorInputs from './modules/EditorInputs.js'
+import EditorBlock from './modules/EditorBlock.js'
+import EditorFiles from './modules/EditorFiles.js'
+import EditorSave from './modules/EditorSave.js'
+import EditorJson from './modules/EditorJson.js'
+import EditorManager from './modules/EditorManager.js'
+import EditorAutocomplete from './modules/EditorAutocomplete.js'
+import EditorReload from './modules/EditorReload.js'
+import EditorReferences from './modules/EditorReferences.js'
+import TaskRepublish from './modules/TaskRepublish.js'
+import EditorThemes from './modules/EditorThemes.js'
+import EditorBuildTemplate from './modules/EditorBuildTemplate.js'
 import Nanoajax from 'nanoajax'
 
 var htmlTag = document.querySelector('html')

@@ -1,6 +1,6 @@
-import sourceAutocomplete from './sourceAutocomplete'
-import sourceOption from './sourceOption'
-import {abeExtend, User, cmsData} from '../../../'
+import sourceAutocomplete from './sourceAutocomplete.js'
+import sourceOption from './sourceOption.js'
+import {abeExtend, User, cmsData} from '../../../index.js'
 
 export function getAttributes(params) {
   var attributes = ''

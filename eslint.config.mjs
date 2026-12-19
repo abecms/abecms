@@ -17,7 +17,7 @@ export default [
   prettier,
   {
     languageOptions: {
-      ecmaVersion: 2022,
+      ecmaVersion: 'latest',
       sourceType: 'module',
       globals: globals.node,
     },

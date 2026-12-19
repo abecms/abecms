@@ -1,7 +1,6 @@
-var chai = require('chai')
+import chai from 'chai'
 var expect = chai.expect
-var hbs = require('../../../../../src/cli').Handlebars
-
+import {Handlebars as hbs} from '../../../../../src/cli/index.js'
 describe('notEmpty 1', function () {
   it('should be empty', function () {
     var fn = hbs.compile('{{#notEmpty value}}1{{else}}0{{/notEmpty}}')

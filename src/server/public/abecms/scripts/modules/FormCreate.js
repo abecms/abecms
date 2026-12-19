@@ -4,8 +4,8 @@ import slugify from 'slugify'
 import Nanoajax from 'nanoajax'
 import Handlebars from 'handlebars'
 import qs from 'qs'
-import FolderSelect from './FolderSelect'
-import {setObjByString} from '../utils/jsonObject'
+import FolderSelect from './FolderSelect.js'
+import {setObjByString} from '../utils/jsonObject.js'
 
 export default class FormCreate {
   constructor(parentForm) {

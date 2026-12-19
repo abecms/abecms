@@ -1,7 +1,7 @@
 import fse from 'fs-extra'
 import path from 'path'
 
-import {config, coreUtils} from '../../'
+import {config, coreUtils} from '../../index.js'
 
 let singleton = Symbol()
 let singletonEnforcer = Symbol()

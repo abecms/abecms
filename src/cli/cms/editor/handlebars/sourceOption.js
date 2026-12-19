@@ -1,4 +1,4 @@
-import sourceAttr from './sourceAttr'
+import sourceAttr from './sourceAttr.js'
 
 export default function sourceOption(val, params) {
   var attr = sourceAttr(val, params)

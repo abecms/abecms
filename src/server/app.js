@@ -13,13 +13,14 @@ import flash from 'connect-flash'
 import cookieParser from 'cookie-parser'
 import passport from 'passport'
 import layouts from 'handlebars-layouts'
+import {EventEmitter} from 'events'
+import {Server as SocketServer} from 'socket.io'
 
 import {
   config,
   coreUtils,
   printInput,
   abeImport,
-  testObj,
   math,
   notEmpty,
   printJson,
@@ -35,7 +36,7 @@ import {
   printConfig,
   abeExtend,
   Manager,
-} from '../cli'
+} from '../cli/index.js'
 
 import {
   middleWebsite,
@@ -43,14 +44,13 @@ import {
   middleCheckCsrf,
   middleIsAuthorized,
   middleLiveReload,
-} from './middlewares'
-import {doubleCsrfProtection, attachCsrfToken} from './middlewares/csrf'
+} from './middlewares/index.js'
+import {doubleCsrfProtection, attachCsrfToken} from './middlewares/csrf.js'
 
-//import getHome from './routes/get-home'
-import getHome from './routes/get-main'
-import {ensureSecrets, SECRETS_FILE} from '../cli/core/config/secrets'
+import getHome from './routes/get-main.js'
+import {ensureSecrets, SECRETS_FILE} from '../cli/core/config/secrets.js'
 
-require('events').EventEmitter.defaultMaxListeners = 100
+EventEmitter.defaultMaxListeners = 100
 
 var abePort = null
 
@@ -58,7 +58,7 @@ if (config.port) abePort = config.port
 if (process.env.PORT) abePort = process.env.PORT
 
 var partialsDir = [
-  path.join(__dirname, 'views/partials/'),
+  path.join(import.meta.dirname, 'views/partials/'),
   path.join(config.root, config.custom),
 ]
 var pluginsPartialsDir = abeExtend.plugins.instance.getPartials()
@@ -75,7 +75,6 @@ var html = createHandlebars({
     printInput: printInput,
     abeImport: abeImport,
     moduloIf: moduloIf,
-    testObj: testObj,
     notEmpty: notEmpty,
     printJson: printJson,
     className: className,
@@ -95,7 +94,7 @@ var handlebars = html.handlebars
 handlebars.registerHelper(layouts(handlebars))
 
 // I load the partials in Handlebars for the layout plugin
-var partials = path.join(__dirname, 'views/partials/')
+var partials = path.join(import.meta.dirname, 'views/partials/')
 partialsDir.forEach(function (pathDir) {
   fs.readdirSync(partials).forEach(function (file) {
     var source = fs.readFileSync(partials + file, 'utf8')
@@ -189,7 +188,7 @@ if (config.security === true) {
 var port = abePort !== null ? abePort : 3000
 port = abeExtend.hooks.instance.trigger('beforeExpress', port)
 
-app.set('views', path.join(__dirname, '/views'))
+app.set('views', path.join(import.meta.dirname, '/views'))
 app.engine('.html', html.engine)
 app.set('view engine', '.html')
 
@@ -210,7 +209,7 @@ if (process.env.NODE_ENV === 'development') {
   app.use(middleLiveReload)
 }
 
-app.use(express.static(__dirname + '/public'))
+app.use(express.static(import.meta.dirname + '/public'))
 
 app.use(function (req, res, next) {
   res.header('Access-Control-Allow-Origin', '*')
@@ -239,7 +238,7 @@ Array.prototype.forEach.call(pluginsPartials, (pluginPartials) => {
   app.use(express.static(pluginPartials))
 })
 
-app.use(express.static(__dirname + '/node_modules/handlebars/dist'))
+app.use(express.static(import.meta.dirname + '/node_modules/handlebars/dist'))
 app.use(
   busboy({
     limits: {
@@ -250,9 +249,9 @@ app.use(
 
 abeExtend.hooks.instance.trigger('afterExpress', app, express)
 
-// important : require here so config.root is defined
-var routes = require('./routes')
-app.use(routes.default)
+// loaded here, once config.root and the plugins are set up
+const {default: routes} = await import('./routes/index.js')
+app.use(routes)
 
 // This static path is mandatory for relative path to statics in templates
 app.use('/abe/editor', express.static(publish))
@@ -313,7 +312,7 @@ function startServer() {
   }
 
   if (config.websocket.active === true) {
-    const io = require('socket.io')(server)
+    const io = new SocketServer(server)
     app.use(function (request, response, next) {
       request.io = io
       next()

@@ -3,7 +3,7 @@ import fsCompare from 'fs-compare'
 import {compareSync} from 'dir-compare'
 import path from 'path'
 
-import {config, Manager} from '../../'
+import {config, Manager} from '../../index.js'
 
 export function copy() {
   let dest = Manager.instance.pathPublish

@@ -1,7 +1,6 @@
-var sass = require('sass')
-var fs = require('fs')
-var clc = require('cli-color')
-
+import sass from 'sass'
+import fs from 'fs'
+import clc from 'cli-color'
 var output = './src/server/public/abecms/css/styles.css'
 
 try {

@@ -1,7 +1,7 @@
 import path from 'path'
-import {abeExtend, config} from '../../cli'
+import {abeExtend, config} from '../../cli/index.js'
 
-import pageHelper from '../helpers/page'
+import pageHelper from '../helpers/page.js'
 
 /**
  * This route returns the post as draft in HTML format

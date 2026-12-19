@@ -156,7 +156,7 @@ ROOT=/you/absolute/path/to/an/abe/website node src/tasks/nodemon.js
 
 To launch the Abe command line from source (ie. launch the init command):
 ```
-./node_modules/.bin/babel-node --presets @babel/preset-env src/index.js init
+node src/index.js init
 ```
 
 # Roadmap

@@ -3,9 +3,15 @@
 import fs from 'fs'
 import path from 'path'
 
-import {Page} from '../../../../src/cli'
+import {Page} from '../../../../src/cli/index.js'
 
-export const GOLDEN_DIR = path.join(__dirname, '..', '..', 'fixtures', 'golden')
+export const GOLDEN_DIR = path.join(
+  import.meta.dirname,
+  '..',
+  '..',
+  'fixtures',
+  'golden',
+)
 export const MODES = ['html', 'editor']
 
 const data = JSON.parse(

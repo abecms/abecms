@@ -7,7 +7,12 @@ import path from 'path'
 import fse from 'fs-extra'
 import events from 'events'
 import fs from 'fs'
-import {config, cmsMedia, coreUtils, abeExtend} from '../../../../src/cli'
+import {
+  config,
+  cmsMedia,
+  coreUtils,
+  abeExtend,
+} from '../../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
 describe('image', function () {

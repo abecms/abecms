@@ -1,7 +1,7 @@
 import {parse} from 'node-sqlparser'
 import path from 'path'
 import _ from 'lodash'
-import {coreUtils, Manager, cmsData} from '../../'
+import {coreUtils, Manager, cmsData} from '../../index.js'
 
 /**
  * take a string and json to escape sql character and convert to sql like syntax

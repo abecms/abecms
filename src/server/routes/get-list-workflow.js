@@ -1,8 +1,8 @@
-import pkg from '../../../package'
+import pkg from '../../../package.json' with {type: 'json'}
 import path from 'path'
 import fs from 'fs'
 import Handlebars from 'handlebars'
-import {abeExtend, coreUtils, config} from '../../cli'
+import {abeExtend, coreUtils, config} from '../../cli/index.js'
 
 /**
  * this route returns the workflow list in HTML format
@@ -26,7 +26,7 @@ var route = function (router, req, res, next) {
     })
   })
 
-  var page = path.join(__dirname + '/../views/list-workflow.html')
+  var page = path.join(import.meta.dirname + '/../views/list-workflow.html')
   if (coreUtils.file.exist(page)) {
     html = fs.readFileSync(page, 'utf8')
   }

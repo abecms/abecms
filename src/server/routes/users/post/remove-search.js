@@ -1,4 +1,4 @@
-import {User} from '../../../../cli'
+import {User} from '../../../../cli/index.js'
 
 var route = function (req, res) {
   //console.log('resultat', req.body)

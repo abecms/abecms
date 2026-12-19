@@ -104,7 +104,7 @@ Unauthenticated.
     "name": "abecms",
     "version": "5.12.0",
     "renderer": "abecms.Page",
-    "module": "dist/cli/cms/Page.js",
+    "module": "src/cli/cms/Page.js",
     "template": "themes/default/templates/demo.html",
     "templateEngine": "handlebars"
   },

@@ -1,4 +1,4 @@
-import {coreUtils, cmsOperations, abeExtend, cmsData} from '../../'
+import {coreUtils, cmsOperations, abeExtend, cmsData} from '../../index.js'
 
 var create = async function create(template, postUrl, forceJson = {}, user) {
   abeExtend.hooks.instance.trigger('beforeCreate', forceJson, postUrl, template)

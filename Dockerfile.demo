@@ -9,7 +9,7 @@
 # No token is ever baked into the image.
 
 # ---------------------------------------------------------------------------
-# Stage 1 — build the ABECMS distribution (src/ -> dist/)
+# Stage 1 — install dependencies and build the editor front end
 # ---------------------------------------------------------------------------
 FROM node:22-bookworm-slim AS build
 
@@ -22,7 +22,6 @@ RUN apt-get update \
 COPY package.json package-lock.json ./
 # postinstall runs the front-end build, which needs the sources.
 COPY src ./src
-COPY .babelrc ./
 
 RUN npm ci --no-audit --no-fund
 
@@ -30,7 +29,7 @@ COPY demo ./demo
 
 RUN npm run distribute \
     && npm prune --omit=dev \
-    && rm -rf src /root/.npm /root/.cache
+    && rm -rf /root/.npm /root/.cache
 
 # ---------------------------------------------------------------------------
 # Stage 2 — runtime
@@ -45,7 +44,7 @@ ENV NODE_ENV=production \
 WORKDIR /app
 
 COPY --from=build --chown=node:node /build/node_modules ./node_modules
-COPY --from=build --chown=node:node /build/dist ./dist
+COPY --from=build --chown=node:node /build/src ./src
 COPY --from=build --chown=node:node /build/demo ./demo
 COPY --from=build --chown=node:node /build/package.json ./package.json
 
@@ -58,4 +57,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD node -e "fetch('http://127.0.0.1:'+(process.env.ABE_DEMO_PORT||8080)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-CMD ["node", "dist/demo/index.js"]
+CMD ["node", "src/demo/index.js"]

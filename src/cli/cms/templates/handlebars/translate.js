@@ -1,4 +1,4 @@
-import {coreUtils} from '../../../'
+import {coreUtils} from '../../../index.js'
 import Handlebars from 'handlebars'
 
 function getVariable(variable, json, options) {

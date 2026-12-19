@@ -1,6 +1,6 @@
 import slug from 'slugify'
 
-import {config} from '../../'
+import {config} from '../../index.js'
 
 export function clean(str) {
   if (typeof str === 'undefined' || str === null) return null

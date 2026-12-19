@@ -4,10 +4,10 @@ import sinonChai from 'sinon-chai'
 chai.use(sinonChai)
 import sinon from 'sinon'
 
-import {cmsEditor, abeExtend, config} from '../../../../../src/cli'
+import {cmsEditor, abeExtend, config} from '../../../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
-import data from '../../../fixtures/editor/index'
+import data from '../../../fixtures/editor/index.json' with {type: 'json'}
 
 var classAttr = 'form-control form-abe'
 

@@ -2,12 +2,12 @@ import fse from 'fs-extra'
 import extend from 'extend'
 import path from 'path'
 
-import {config} from '../../cli'
+import {config} from '../../cli/index.js'
 
 var result = {}
 
 var pathToLocale = path.join(
-  __dirname,
+  import.meta.dirname,
   '../' + config.localeFolder,
   config.intlData.locales,
 )

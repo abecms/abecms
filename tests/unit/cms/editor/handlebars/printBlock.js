@@ -1,9 +1,9 @@
-var chai = require('chai')
+import chai from 'chai'
 var expect = chai.expect
-var hbs = require('../../../../../src/cli').Handlebars
-var data = require('../../../fixtures/editor/index')
+import {Handlebars as hbs} from '../../../../../src/cli/index.js'
+import data from '../../../fixtures/editor/index.json' with {type: 'json'}
 var classAttr = 'form-control form-abe'
-import {cmsEditor, abeExtend, config} from '../../../../../src/cli'
+import {cmsEditor, abeExtend, config} from '../../../../../src/cli/index.js'
 
 describe('printBlock', function () {
   it('printBlock 1', function () {

@@ -1,6 +1,6 @@
 import on from 'on'
-import Popup from './popup'
-import SmileyData from './smileys' // @Source: http://apps.timwhitlock.info/emoji/tables/unicode
+import Popup from './popup.js'
+import SmileyData from './smileys.json' with {type: 'json'} // @Source: http://apps.timwhitlock.info/emoji/tables/unicode
 
 export default class SmileyPicker {
   constructor(wrapper) {

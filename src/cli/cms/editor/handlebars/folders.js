@@ -1,5 +1,5 @@
 import path from 'path'
-import recursiveFolder from './recursiveFolder'
+import recursiveFolder from './recursiveFolder.js'
 
 export default function folders(obj, index, link, translate) {
   var res

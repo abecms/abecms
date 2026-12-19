@@ -1,4 +1,4 @@
-import {cmsData} from '../../'
+import {cmsData} from '../../index.js'
 
 function recurseDeleteKey(currentLevel, arrayKeyAttr) {
   var currentArray = arrayKeyAttr.slice(0)

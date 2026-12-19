@@ -1,6 +1,6 @@
 import path from 'path'
 
-import {config, cmsStructure, coreUtils} from '../../cli'
+import {config, cmsStructure, coreUtils} from '../../cli/index.js'
 
 const TYPES = new Set(['add', 'rename', 'remove'])
 

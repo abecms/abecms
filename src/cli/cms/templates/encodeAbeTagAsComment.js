@@ -1,4 +1,4 @@
-import {cmsData} from '../../'
+import {cmsData} from '../../index.js'
 
 /**
  * Encode / Escape && add data-abe attributs

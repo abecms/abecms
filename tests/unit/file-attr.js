@@ -1,13 +1,11 @@
-var chai = require('chai')
-var path = require('path')
+import chai from 'chai'
+import path from 'path'
+import {config} from '../../src/cli/index.js'
+config.set({root: path.join(import.meta.dirname, 'fixtures')})
 
-var config = require('../../src/cli').config
-config.set({root: path.join(__dirname, 'fixtures')})
-
-var cmsData = require('../../src/cli').cmsData
-var Manager = require('../../src/cli').Manager
-var fse = require('fs-extra')
-
+import {cmsData} from '../../src/cli/index.js'
+import {Manager} from '../../src/cli/index.js'
+import fse from 'fs-extra'
 describe('fileAttr', function () {
   let fixture
   before(async () => {
@@ -17,7 +15,8 @@ describe('fileAttr', function () {
 
     fixture = {
       jsonDraft: fse.readJsonSync(
-        __dirname + '/fixtures/data/article-1-abe-d20160919T125255138Z.json',
+        import.meta.dirname +
+          '/fixtures/data/article-1-abe-d20160919T125255138Z.json',
       ),
     }
   })

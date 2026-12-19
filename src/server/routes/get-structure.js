@@ -1,6 +1,6 @@
-import pkg from '../../../package'
+import pkg from '../../../package.json' with {type: 'json'}
 
-import {Manager, cmsStructure, coreUtils, config} from '../../cli'
+import {Manager, cmsStructure, coreUtils, config} from '../../cli/index.js'
 
 /**
  * This route returns the structure as HTML

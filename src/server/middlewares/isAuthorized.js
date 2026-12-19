@@ -1,4 +1,4 @@
-import {config, User} from '../../cli'
+import {config, User} from '../../cli/index.js'
 
 function deny(req, res) {
   if (/text\/html/.test(req.get('accept') || '')) {

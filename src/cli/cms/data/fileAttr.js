@@ -1,8 +1,8 @@
 import path from 'path'
 import fs from 'fs'
-import attr from './attr'
+import attr from './attr.js'
 
-import {cmsData} from '../../'
+import {cmsData} from '../../index.js'
 
 /**
  * Class FileAttr

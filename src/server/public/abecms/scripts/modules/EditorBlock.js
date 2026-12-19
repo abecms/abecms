@@ -1,14 +1,14 @@
 /*global document, abe, $, jQuery */
 
-import {IframeNode, IframeCommentNode} from '../utils/iframe'
-import {nextSibling} from '../utils/dom'
-import Color from '../utils/color-picker'
-import Link from '../utils/link-picker'
-import image from '../utils/img-picker'
-import smiley from '../utils/smiley-picker'
-import RichText from '../utils/rich-textarea'
-import Json from './EditorJson'
-import EditorUtils from './EditorUtils'
+import {IframeNode, IframeCommentNode} from '../utils/iframe.js'
+import {nextSibling} from '../utils/dom.js'
+import Color from '../utils/color-picker.js'
+import Link from '../utils/link-picker.js'
+import image from '../utils/img-picker.js'
+import smiley from '../utils/smiley-picker.js'
+import RichText from '../utils/rich-textarea.js'
+import Json from './EditorJson.js'
+import EditorUtils from './EditorUtils.js'
 import on from 'on'
 import dragula from 'dragula'
 

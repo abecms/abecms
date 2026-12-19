@@ -1,4 +1,4 @@
-import {Manager} from '../../cli'
+import {Manager} from '../../cli/index.js'
 
 /**
  * This route returns the list of uploaded images in JSON format

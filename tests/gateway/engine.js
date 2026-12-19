@@ -1,14 +1,13 @@
+import Page from '../../src/cli/cms/Page.js'
 /**
  * Evidence that the demo gateway renders through the real ABECMS product code
  * and not a lookalike reimplementation.
  */
-const chai = require('chai')
-const fs = require('fs')
-
-const abe = require('../../src/cli')
-const renderer = require('../../src/demo/renderer')
-const pkg = require('../../package.json')
-
+import chai from 'chai'
+import fs from 'fs'
+import * as abe from '../../src/cli/index.js'
+import * as renderer from '../../src/demo/renderer.js'
+import pkg from '../../package.json' with {type: 'json'}
 describe('Demo gateway / ABECMS engine binding', function () {
   before(function () {
     renderer.initRenderer()
@@ -16,9 +15,7 @@ describe('Demo gateway / ABECMS engine binding', function () {
 
   it('uses the Page class exported by the ABECMS product entrypoint', function () {
     chai.expect(renderer.Page).to.equal(abe.Page)
-    chai
-      .expect(renderer.Page)
-      .to.equal(require('../../src/cli/cms/Page').default)
+    chai.expect(renderer.Page).to.equal(Page)
   })
 
   it('reports the real product name, version and renderer', function () {

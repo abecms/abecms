@@ -1,7 +1,6 @@
-var chai = require('chai')
+import chai from 'chai'
 var expect = chai.expect
-var hbs = require('../../../../../src/cli').Handlebars
-
+import {Handlebars as hbs} from '../../../../../src/cli/index.js'
 describe('isTrue', function () {
   it('!= false', function () {
     var fn = hbs.compile('{{isTrue v1 operator v2}}')

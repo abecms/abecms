@@ -1,18 +1,16 @@
-var chai = require('chai')
-var path = require('path')
+import chai from 'chai'
+import path from 'path'
 import sinonChai from 'sinon-chai'
 chai.use(sinonChai)
 import sinon from 'sinon'
 
-var Manager = require('../../../../src/cli').Manager
-var config = require('../../../../src/cli').config
-var cmsOperations = require('../../../../src/cli').cmsOperations
+import {Manager} from '../../../../src/cli/index.js'
+import {config} from '../../../../src/cli/index.js'
+import {cmsOperations} from '../../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
-var cmsData = require('../../../../src/cli').cmsData
-var Manager = require('../../../../src/cli').Manager
-var fse = require('fs-extra')
-
+import {cmsData} from '../../../../src/cli/index.js'
+import fse from 'fs-extra'
 describe('Manager', function () {
   let fixture
   before(async () => {

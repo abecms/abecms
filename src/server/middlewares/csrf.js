@@ -1,6 +1,6 @@
 import {doubleCsrf} from 'csrf-csrf'
 
-import {config} from '../../cli'
+import {config} from '../../cli/index.js'
 
 const {invalidCsrfTokenError, generateCsrfToken, doubleCsrfProtection} =
   doubleCsrf({

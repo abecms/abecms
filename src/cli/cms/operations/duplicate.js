@@ -8,7 +8,7 @@ import {
   cmsData,
   cmsTemplates,
   cmsOperations,
-} from '../../'
+} from '../../index.js'
 
 async function duplicate(
   oldPostUrl,

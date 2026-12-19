@@ -4,7 +4,7 @@ import path from 'path'
 import fse from 'fs-extra'
 import _ from 'lodash'
 
-import {config, coreUtils, cmsData} from '../../'
+import {config, coreUtils, cmsData} from '../../index.js'
 
 export function requestList(obj, match, jsonPage) {
   const p = new Promise((resolve, reject) => {

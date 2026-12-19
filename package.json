@@ -20,9 +20,9 @@
     "test": "mocha tests/unit tests/gateway",
     "test:unit": "mocha tests/unit",
     "test:demo": "mocha tests/gateway",
-    "start:demo": "node dist/demo/index.js",
-    "dev:demo": "node -r @babel/register src/demo/index.js",
-    "test-cov": "nyc mocha tests/unit tests/gateway",
+    "start:demo": "node src/demo/index.js",
+    "dev:demo": "node src/demo/index.js",
+    "test-cov": "c8 mocha tests/unit tests/gateway",
     "test-e2e": "playwright test",
     "pretest-e2e": "npm run distribute",
     "postinstall": "npm run build:front",
@@ -32,9 +32,7 @@
     "watch:sass": "chokidar 'src/server/sass/**/*' -c 'npm run sass' --initial",
     "build:front": "node ./src/tasks/esbuild-front.js && npm run sass",
     "sass": "node ./src/tasks/sass.js",
-    "mvasset": "mkdir -p dist/server/public/abecms dist/cli/core/config && cp -r src/server/locale dist/server && cp -r src/server/views dist/server && cp -r src/server/public/abecms/css dist/server/public/abecms && cp -r src/server/public/abecms/libs dist/server/public/abecms && cp -r src/server/public/abecms/vendors dist/server/public/abecms && cp -r src/server/public/abecms/fonts dist/server/public/abecms && cp -r src/server/public/abecms/image dist/server/public/abecms && cp -r src/server/public/abecms/scripts dist/server/public/abecms && cp -r src/cli/core/config/config.json dist/cli/core/config/config.json",
-    "compile": "./node_modules/.bin/babel -d dist/ src/",
-    "distribute": "npm run build:front && npm run compile && npm run mvasset",
+    "distribute": "npm run build:front",
     "dev": "npm run build:front && concurrently -k \"node src/tasks/nodemon.js\" \"npm run watch\""
   },
   "author": "gregorybesson<bessong@gmail.com>",
@@ -60,7 +58,7 @@
   ],
   "preferGlobal": true,
   "bin": {
-    "abe": "dist/index.js"
+    "abe": "src/index.js"
   },
   "overrides": {
     "axios": "^1.16.1",
@@ -96,7 +94,6 @@
     "xml2js": "^0.6.2"
   },
   "dependencies": {
-    "@babel/runtime": "^7.26.0",
     "bcryptjs": "^2.4.3",
     "body-parser": "^1.20.3",
     "chokidar": "^4.0.3",
@@ -143,24 +140,19 @@
     "socket.io": "^4.8.1",
     "striptags": "^3.2.0",
     "surge": "^0.59.0",
+    "test": "^3.3.0",
     "tiny-lr": "^2.0.0",
     "which": "^5.0.0",
     "xss": "^1.0.15",
     "yauzl": "^3.4.0"
   },
   "devDependencies": {
-    "@babel/cli": "^7.26.4",
-    "@babel/core": "^7.26.0",
-    "@babel/node": "^7.26.0",
-    "@babel/plugin-transform-runtime": "^7.26.0",
-    "@babel/preset-env": "^7.26.0",
-    "@babel/register": "^7.25.9",
     "@eslint/js": "^9.17.0",
     "@playwright/test": "^1.49.1",
+    "c8": "^12.0.0",
     "chai": "^4.5.0",
     "chokidar-cli": "^3.0.0",
     "concurrently": "^9.1.2",
-    "core-js": "^3.39.0",
     "esbuild": "^0.25.0",
     "eslint": "^9.17.0",
     "eslint-config-prettier": "^10.1.8",
@@ -168,11 +160,10 @@
     "globals": "^15.14.0",
     "mocha": "^11.0.1",
     "nodemon": "^3.1.9",
-    "nyc": "^17.1.0",
     "prettier": "^3.4.2",
-    "regenerator-runtime": "^0.14.1",
     "sass": "^1.83.0",
     "sinon": "^21.0.0",
     "sinon-chai": "^3.7.0"
-  }
+  },
+  "type": "module"
 }

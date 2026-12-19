@@ -1,4 +1,4 @@
-import {User} from '../../../'
+import {User} from '../../../index.js'
 
 /**
  * Handlebars helper, to print className and escape it string

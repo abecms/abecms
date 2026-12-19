@@ -1,4 +1,4 @@
-import {config} from '../../cli'
+import {config} from '../../cli/index.js'
 
 var route = function (req, res) {
   var authorizations = req.body

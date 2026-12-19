@@ -14,7 +14,7 @@ import {
   ifIn,
   ifCond,
   isAuthorized,
-} from './cms/templates/index'
+} from './cms/templates/index.js'
 
 import {
   abeImport,
@@ -25,25 +25,25 @@ import {
   compileAbe,
   folders,
   printConfig,
-} from './cms/editor/index'
+} from './cms/editor/index.js'
 
-import Manager from './core/manager/Manager'
-import Page from './cms/Page'
+import Manager from './core/manager/Manager.js'
+import Page from './cms/Page.js'
 
-import config from './core/config/config'
-import * as mongo from './core/database/mongo'
+import config from './core/config/config.js'
+import * as mongo from './core/database/mongo.js'
 
-import * as cmsData from './cms/data'
-import * as cmsEditor from './cms/editor'
-import * as cmsOperations from './cms/operations'
-import * as cmsTemplates from './cms/templates'
-import * as cmsReference from './cms/reference'
-import * as cmsStructure from './cms/structure'
-import * as cmsThemes from './cms/themes'
-import * as cmsMedia from './cms/media'
-import * as coreUtils from './core/utils'
-import * as abeExtend from './extend'
-import * as User from './users'
+import * as cmsData from './cms/data/index.js'
+import * as cmsEditor from './cms/editor/index.js'
+import * as cmsOperations from './cms/operations/index.js'
+import * as cmsTemplates from './cms/templates/index.js'
+import * as cmsReference from './cms/reference/index.js'
+import * as cmsStructure from './cms/structure/index.js'
+import * as cmsThemes from './cms/themes/index.js'
+import * as cmsMedia from './cms/media/index.js'
+import * as coreUtils from './core/utils/index.js'
+import * as abeExtend from './extend/index.js'
+import * as User from './users/index.js'
 
 // Kept for plugins that used the mkdirp package through the abe API.
 const mkdirp = Object.assign(

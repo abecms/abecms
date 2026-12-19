@@ -1,4 +1,4 @@
-import {cmsData, config, Page, cmsTemplates} from '../../cli'
+import {cmsData, config, Page, cmsTemplates} from '../../cli/index.js'
 
 var page = async function (req, res) {
   var html = req.query.html ? true : false

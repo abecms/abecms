@@ -4,7 +4,7 @@ import crypto from 'crypto'
 import clc from 'cli-color'
 import {DatabaseSync} from 'node:sqlite'
 
-import {config, coreUtils, User} from '../../cli'
+import {config, coreUtils, User} from '../../cli/index.js'
 
 let singleton = Symbol()
 let singletonEnforcer = Symbol()

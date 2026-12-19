@@ -1,4 +1,4 @@
-import {abeEngine, cmsTemplates, config, abeExtend} from '../'
+import {abeEngine, cmsTemplates, config, abeExtend} from '../index.js'
 
 /**
  * Page class

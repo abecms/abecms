@@ -1,4 +1,4 @@
-import {Manager, cmsOperations, abeExtend} from '../../../../cli'
+import {Manager, cmsOperations, abeExtend} from '../../../../cli/index.js'
 
 var route = async function (req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)

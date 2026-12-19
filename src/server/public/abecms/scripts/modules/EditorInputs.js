@@ -1,14 +1,14 @@
 /*global document */
 
-import EditorUtils from '../modules/EditorUtils'
-import Json from '../modules/EditorJson'
-import {IframeCommentNode} from '../utils/iframe'
+import EditorUtils from '../modules/EditorUtils.js'
+import Json from '../modules/EditorJson.js'
+import {IframeCommentNode} from '../utils/iframe.js'
 import Handlebars from 'handlebars'
-import RichText from '../utils/rich-textarea'
-import Color from '../utils/color-picker'
-import Link from '../utils/link-picker'
-import image from '../utils/img-picker'
-import smiley from '../utils/smiley-picker'
+import RichText from '../utils/rich-textarea.js'
+import Color from '../utils/color-picker.js'
+import Link from '../utils/link-picker.js'
+import image from '../utils/img-picker.js'
+import smiley from '../utils/smiley-picker.js'
 import on from 'on'
 
 export default class EditorInputs {

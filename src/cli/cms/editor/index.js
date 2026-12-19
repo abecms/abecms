@@ -1,22 +1,22 @@
 import Handlebars from 'handlebars'
-import {registerIntlHelpers} from '../templates/intl-helpers'
-import form from './form'
-import * as editor from './editor'
+import {registerIntlHelpers} from '../templates/intl-helpers.js'
+import form from './form.js'
+import * as editorModule from './editor.js'
 
 /* Handlebar abe */
-import abeEngine from './handlebars/abeEngine'
-import abeImport from './handlebars/abeImport'
-import compileAbe from './handlebars/compileAbe'
-import folders from './handlebars/folders'
-import listPage from './handlebars/listPage'
-import printBlock from './handlebars/printBlock'
-import printConfig from './handlebars/printConfig'
-import recursiveFolder from './handlebars/recursiveFolder'
-import recursivePrintConfig from './handlebars/recursivePrintConfig'
-import sourceAttr from './handlebars/sourceAttr'
-import sourceAutocomplete from './handlebars/sourceAutocomplete'
-import sourceOption from './handlebars/sourceOption'
-import raw from './handlebars/raw'
+import abeEngine from './handlebars/abeEngine.js'
+import abeImport from './handlebars/abeImport.js'
+import compileAbe from './handlebars/compileAbe.js'
+import folders from './handlebars/folders.js'
+import listPage from './handlebars/listPage.js'
+import printBlock from './handlebars/printBlock.js'
+import printConfig from './handlebars/printConfig.js'
+import recursiveFolder from './handlebars/recursiveFolder.js'
+import recursivePrintConfig from './handlebars/recursivePrintConfig.js'
+import sourceAttr from './handlebars/sourceAttr.js'
+import sourceAutocomplete from './handlebars/sourceAutocomplete.js'
+import sourceOption from './handlebars/sourceOption.js'
+import raw from './handlebars/raw.js'
 import {
   printInput,
   getAttributes,
@@ -29,7 +29,11 @@ import {
   createInputLink,
   createInputImage,
   createInputText,
-} from './handlebars/printInput'
+} from './handlebars/printInput.js'
+
+// plain objects, not frozen module namespaces: plugins and tests can
+// replace one of their functions
+const editor = {...editorModule}
 
 Handlebars.registerHelper('abeImport', abeImport)
 Handlebars.registerHelper('abe', compileAbe)

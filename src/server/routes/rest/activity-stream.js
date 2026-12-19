@@ -1,4 +1,4 @@
-import {Manager} from '../../../cli'
+import {Manager} from '../../../cli/index.js'
 
 var eventOnActivity = function (data) {
   var activities = Manager.instance.getActivities()

@@ -1,18 +1,16 @@
-var chai = require('chai')
-var sinonChai = require('sinon-chai')
+import chai from 'chai'
+import sinonChai from 'sinon-chai'
 var expect = chai.expect
 chai.use(sinonChai)
-var sinon = require('sinon')
-var path = require('path')
-var fse = require('fs-extra')
-
-var config = require('../../../../src/cli').config
+import sinon from 'sinon'
+import path from 'path'
+import fse from 'fs-extra'
+import {config} from '../../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
-import data from '../../fixtures/editor/add.json'
-var cmsEditor = require('../../../../src/cli').cmsEditor
-var Manager = require('../../../../src/cli').Manager
-
+import data from '../../fixtures/editor/add.json' with {type: 'json'}
+import {cmsEditor} from '../../../../src/cli/index.js'
+import {Manager} from '../../../../src/cli/index.js'
 describe('editor', function () {
   before(function (done) {
     done()

@@ -1,6 +1,5 @@
-var chai = require('chai')
-var Handlebars = require('../../src/cli').Handlebars
-
+import chai from 'chai'
+import {Handlebars} from '../../src/cli/index.js'
 describe('Helpers', function () {
   describe('className', function () {
     it('properly lowercase string', function () {

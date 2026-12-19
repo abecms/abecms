@@ -1,14 +1,13 @@
-var chai = require('chai')
-var sinonChai = require('sinon-chai')
+import chai from 'chai'
+import sinonChai from 'sinon-chai'
 chai.use(sinonChai)
-var path = require('path')
-
-var config = require('../../../../../src/cli').config
+import path from 'path'
+import {config} from '../../../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
-import data from '../../../fixtures/editor/compileAbeData.json'
-import compileAbe from '../../../../../src/cli/cms/editor/handlebars/compileAbe'
-import abeEngine from '../../../../../src/cli/cms/editor/handlebars/abeEngine'
+import data from '../../../fixtures/editor/compileAbeData.json' with {type: 'json'}
+import compileAbe from '../../../../../src/cli/cms/editor/handlebars/compileAbe.js'
+import abeEngine from '../../../../../src/cli/cms/editor/handlebars/abeEngine.js'
 
 describe('compileAbe', function () {
   before(function (done) {

@@ -1,14 +1,12 @@
-var chai = require('chai')
-var path = require('path')
+import chai from 'chai'
+import path from 'path'
+import {config} from '../../src/cli/index.js'
+config.set({root: path.join(import.meta.dirname, 'fixtures')})
 
-var config = require('../../src/cli').config
-config.set({root: path.join(__dirname, 'fixtures')})
-
-var Page = require('../../src/cli').Page
-var Manager = require('../../src/cli').Manager
-var cmsData = require('../../src/cli').cmsData
-var fse = require('fs-extra')
-
+import {Page} from '../../src/cli/index.js'
+import {Manager} from '../../src/cli/index.js'
+import {cmsData} from '../../src/cli/index.js'
+import fse from 'fs-extra'
 describe('Cms', function () {
   let fixture
   before(async () => {
@@ -19,17 +17,20 @@ describe('Cms', function () {
     fixture = {
       templateArticleRequired: fse.readFileSync(
         path.join(
-          __dirname,
+          import.meta.dirname,
           'fixtures/themes/default/templates/article-required.html',
         ),
         'utf8',
       ),
       templateArticle: fse.readFileSync(
-        path.join(__dirname, 'fixtures/themes/default/templates/article.html'),
+        path.join(
+          import.meta.dirname,
+          'fixtures/themes/default/templates/article.html',
+        ),
         'utf8',
       ),
       jsonArticle: fse.readJsonSync(
-        path.join(__dirname, '/fixtures/files/article-4.json'),
+        path.join(import.meta.dirname, '/fixtures/files/article-4.json'),
       ),
     }
   })

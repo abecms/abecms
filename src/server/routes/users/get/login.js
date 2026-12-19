@@ -1,12 +1,12 @@
 import fs from 'fs-extra'
 import path from 'path'
 
-import {coreUtils, config, Handlebars} from '../../../../cli'
+import {coreUtils, config, Handlebars} from '../../../../cli/index.js'
 
 var route = function route(req, res) {
   var resHtml = ''
 
-  var page = path.join(__dirname + '/../../../views/users/login.html')
+  var page = path.join(import.meta.dirname + '/../../../views/users/login.html')
   if (coreUtils.file.exist(page)) {
     resHtml = fs.readFileSync(page, 'utf8')
   }

@@ -1,11 +1,10 @@
 import extend from 'extend'
 import debug from 'debug'
 
-var Manager = require('../../cli').Manager
-var Handlebars = require('../../cli').Handlebars
-var config = require('../../cli').config
-var abeExtend = require('../../cli').abeExtend
-
+import {Manager} from '../../cli/index.js'
+import {Handlebars} from '../../cli/index.js'
+import {config} from '../../cli/index.js'
+import {abeExtend} from '../../cli/index.js'
 export var log
 export var trace
 export var error

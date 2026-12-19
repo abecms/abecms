@@ -2,11 +2,13 @@ import fs from 'fs-extra'
 import crypto from 'crypto'
 import path from 'path'
 
-import {coreUtils, config, Handlebars, User} from '../../../../cli'
+import {coreUtils, config, Handlebars, User} from '../../../../cli/index.js'
 
 function showHtml(res, req, info) {
   var resHtml = ''
-  var page = path.join(__dirname + '/../../../views/users/forgot.html')
+  var page = path.join(
+    import.meta.dirname + '/../../../views/users/forgot.html',
+  )
   if (coreUtils.file.exist(page)) {
     resHtml = fs.readFileSync(page, 'utf8')
   }

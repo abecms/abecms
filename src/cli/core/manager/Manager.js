@@ -17,7 +17,7 @@ import {
   cmsOperations,
   abeExtend,
   User,
-} from '../../'
+} from '../../index.js'
 
 let singleton = Symbol()
 let singletonEnforcer = Symbol()

@@ -1,8 +1,6 @@
-var chai = require('chai')
-var path = require('path')
-
-var safePath = require('../../../../src/cli/core/utils/safePath')
-
+import chai from 'chai'
+import path from 'path'
+import * as safePath from '../../../../src/cli/core/utils/safePath.js'
 describe('safePath', function () {
   var base = path.resolve('/srv/site/public')
 

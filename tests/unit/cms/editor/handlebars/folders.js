@@ -1,6 +1,6 @@
 import chai from 'chai'
 import path from 'path'
-import {cmsEditor, config} from '../../../../../src/cli'
+import {cmsEditor, config} from '../../../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
 describe('cmsEditor.folders', function () {

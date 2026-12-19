@@ -1,8 +1,8 @@
-import pkg from '../../../package'
+import pkg from '../../../package.json' with {type: 'json'}
 import path from 'path'
 import fs from 'fs'
 import Handlebars from 'handlebars'
-import {abeExtend, coreUtils, config} from '../../cli'
+import {abeExtend, coreUtils, config} from '../../cli/index.js'
 
 /**
  * This route returns all the available routes in HTML format
@@ -32,7 +32,7 @@ var route = function (router, req, res, next) {
     })
   })
 
-  var page = path.join(__dirname + '/../views/list-url.html')
+  var page = path.join(import.meta.dirname + '/../views/list-url.html')
   if (coreUtils.file.exist(page)) {
     html = fs.readFileSync(page, 'utf8')
   }

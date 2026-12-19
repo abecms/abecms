@@ -1,4 +1,4 @@
-import {User} from '../../../'
+import {User} from '../../../index.js'
 
 export default function getCurrentuserRole(obj) {
   if (typeof obj.express !== 'undefined' && obj.express !== null) {

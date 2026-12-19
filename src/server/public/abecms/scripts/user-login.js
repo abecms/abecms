@@ -2,8 +2,8 @@
 let singleton = Symbol()
 let singletonEnforcer = Symbol()
 
-import usersList from './modules/UserList'
-import usersProfile from './modules/UserProfile'
+import usersList from './modules/UserList.js'
+import usersProfile from './modules/UserProfile.js'
 
 export default class UserLogin {
   constructor(enforcer) {

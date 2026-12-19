@@ -12,7 +12,7 @@ module.exports = defineConfig({
   },
   webServer: {
     command:
-      'ROOT=$PWD/tests/demo ./dist/index.js serve -p 3003 -e production',
+      'ROOT=$PWD/tests/demo node ./src/index.js serve -p 3003 -e production',
     url: 'http://localhost:3003/abe/editor/',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

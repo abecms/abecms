@@ -1,4 +1,4 @@
-import {cmsData} from '../../'
+import {cmsData} from '../../index.js'
 
 const captureAttr = '-abe-([a-z A-Z]{1}[0-9]{1}.+?)(?=.'
 /**

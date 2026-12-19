@@ -1,19 +1,17 @@
-var chai = require('chai')
-var sinonChai = require('sinon-chai')
+import chai from 'chai'
+import sinonChai from 'sinon-chai'
 var expect = chai.expect
 chai.use(sinonChai)
-var sinon = require('sinon')
-var path = require('path')
-var fs = require('fs')
-var http = require('http')
-var PassThrough = require('stream').PassThrough
-
-var config = require('../../../../src/cli').config
+import sinon from 'sinon'
+import path from 'path'
+import fs from 'fs'
+import http from 'http'
+import {PassThrough} from 'stream'
+import {config} from '../../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
-var cmsData = require('../../../../src/cli').cmsData
-var Manager = require('../../../../src/cli').Manager
-
+import {cmsData} from '../../../../src/cli/index.js'
+import {Manager} from '../../../../src/cli/index.js'
 describe('Source', function () {
   let fixture
   before(async () => {

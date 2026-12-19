@@ -1,5 +1,5 @@
-import hooks from './hooks'
-import plugins from './plugins'
-import process from './process'
+import hooks from './hooks.js'
+import plugins from './plugins.js'
+import process from './process.js'
 
 export {hooks, plugins, process}

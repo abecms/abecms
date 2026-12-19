@@ -1,20 +1,18 @@
-var chai = require('chai')
-var sinonChai = require('sinon-chai')
+import chai from 'chai'
+import sinonChai from 'sinon-chai'
 var expect = chai.expect
 chai.use(sinonChai)
-var sinon = require('sinon')
-var path = require('path')
-var fs = require('fs')
-
-var config = require('../../../../src/cli').config
+import sinon from 'sinon'
+import path from 'path'
+import fs from 'fs'
+import {config} from '../../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
-var abeExtend = require('../../../../src/cli').abeExtend
-var cmsData = require('../../../../src/cli').cmsData
-var cmsTemplates = require('../../../../src/cli').cmsTemplates
-var coreUtils = require('../../../../src/cli').coreUtils
-var Manager = require('../../../../src/cli').Manager
-
+import {abeExtend} from '../../../../src/cli/index.js'
+import {cmsData} from '../../../../src/cli/index.js'
+import {cmsTemplates} from '../../../../src/cli/index.js'
+import {coreUtils} from '../../../../src/cli/index.js'
+import {Manager} from '../../../../src/cli/index.js'
 describe('cmsTemplates', function () {
   let fixture
   before(async () => {

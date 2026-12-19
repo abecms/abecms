@@ -1,4 +1,4 @@
-import {cmsData, Page, cmsTemplates, abeExtend} from '../../'
+import {cmsData, Page, cmsTemplates, abeExtend} from '../../index.js'
 
 /**
  * This function takes a json and optionally a template (in HTML) and returns its abified version (HTML)

@@ -1,18 +1,16 @@
-var chai = require('chai')
-var sinonChai = require('sinon-chai')
+import chai from 'chai'
+import sinonChai from 'sinon-chai'
 var expect = chai.expect
 chai.use(sinonChai)
-var sinon = require('sinon')
-var path = require('path')
-var events = require('events')
-var child_process = require('child_process')
+import sinon from 'sinon'
+import path from 'path'
+import events from 'events'
+import child_process from 'child_process'
+import {config} from '../../src/cli/index.js'
+config.set({root: path.join(import.meta.dirname, 'fixtures')})
 
-var config = require('../../src/cli').config
-config.set({root: path.join(__dirname, 'fixtures')})
-
-var Manager = require('../../src/cli').Manager
-var abeExtend = require('../../src/cli').abeExtend
-
+import {Manager} from '../../src/cli/index.js'
+import {abeExtend} from '../../src/cli/index.js'
 describe('Process', function () {
   it('abeExtend.plugins.instance.getProcess()', function () {
     var file = abeExtend.plugins.instance.getProcess('test')

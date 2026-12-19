@@ -2,7 +2,7 @@ import Handlebars from 'handlebars'
 import fs from 'fs'
 import path from 'path'
 
-import {coreUtils, abeExtend} from '../../../'
+import {coreUtils, abeExtend} from '../../../index.js'
 
 export default function abeImport(file, config, ctx) {
   file = abeExtend.hooks.instance.trigger('beforeImport', file, config, ctx)
@@ -16,7 +16,7 @@ export default function abeImport(file, config, ctx) {
   let intlData = config.intlData
 
   // le path vers partials
-  var defaultPartials = `${__dirname.replace(
+  var defaultPartials = `${import.meta.dirname.replace(
     /\/$/,
     '',
   )}/${config.defaultPartials.replace(/\/$/, '')}`

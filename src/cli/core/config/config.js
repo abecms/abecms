@@ -2,7 +2,7 @@ import fse from 'fs-extra'
 import extend from 'extend'
 import path from 'path'
 
-import config from './config.json'
+import config from './config.json' with {type: 'json'}
 
 var result = config
 result.root = process.cwd()

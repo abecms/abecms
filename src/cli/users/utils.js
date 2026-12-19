@@ -4,9 +4,9 @@ import fse from 'fs-extra'
 import owasp from 'owasp-password-strength-test'
 import bcrypt from 'bcryptjs'
 import Cookies from 'cookies'
-import * as jwt from './jwt'
+import * as jwt from './jwt.js'
 
-import {User, config, coreUtils} from '../../cli'
+import {User, config, coreUtils} from '../../cli/index.js'
 
 export function checkSameEmail(data) {
   var emailAlreadyUsed = false
