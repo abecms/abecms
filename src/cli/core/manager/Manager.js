@@ -525,7 +525,7 @@ class Manager {
       // Does the publish version has been removed (in the case of unpublish) ?
       if (
         sortedResult[0]['publish'] &&
-        !cmsData.revision.exist(sortedResult[0]['publish']['path'])
+        !(await cmsData.revision.exist(sortedResult[0]['publish']['path']))
       ) {
         delete sortedResult[0]['publish']
       }
