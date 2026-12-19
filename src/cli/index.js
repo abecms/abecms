@@ -51,6 +51,12 @@ const mkdirp = Object.assign(
   {sync: (dir) => fs.mkdirSync(dir, {recursive: true})},
 )
 
+// Kept for plugins that used the mkdirp package through the abe API.
+const mkdirp = Object.assign(
+  (dir) => fs.promises.mkdir(dir, {recursive: true}),
+  {sync: (dir) => fs.mkdirSync(dir, {recursive: true})},
+)
+
 export {
   cmsData,
   cmsOperations,
