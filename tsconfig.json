@@ -1,0 +1,20 @@
+{
+  // Type checking only: the code stays JavaScript with JSDoc types and Node
+  // runs it as is. A file is checked once it starts with // @ts-check; add the
+  // comment to a file when you type it.
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.js"],
+  "exclude": ["src/server/public/**"]
+}

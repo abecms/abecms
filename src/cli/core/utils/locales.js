@@ -1,3 +1,4 @@
+// @ts-check
 import fse from 'fs-extra'
 import path from 'path'
 

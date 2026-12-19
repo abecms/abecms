@@ -1,3 +1,4 @@
+// @ts-check
 import crypto from 'crypto'
 import fse from 'fs-extra'
 import path from 'path'
@@ -26,6 +27,10 @@ function usable(value) {
   )
 }
 
+/**
+ * @param {string} file
+ * @returns {Record<string, string>}
+ */
 function readStore(file) {
   try {
     return fse.readJsonSync(file)
@@ -57,6 +62,7 @@ export function ensureSecrets(config, env = process.env) {
   }
 
   const origin = {}
+  /** @type {Record<string, string> | null} */
   let store = null
   let dirty = false
   for (const [name, s] of Object.entries(wanted)) {
@@ -67,12 +73,12 @@ export function ensureSecrets(config, env = process.env) {
       s.set(s.conf)
       origin[name] = 'config'
     } else {
-      store = store || readStore(file)
-      if (!usable(store[name]) || store[name].length < MIN_LENGTH) {
-        store[name] = crypto.randomBytes(48).toString('base64url')
+      const values = (store = store || readStore(file))
+      if (!usable(values[name]) || values[name].length < MIN_LENGTH) {
+        values[name] = crypto.randomBytes(48).toString('base64url')
         dirty = true
       }
-      s.set(store[name])
+      s.set(values[name])
       origin[name] = 'file'
     }
     if (origin[name] !== 'file' && s.conf && s.conf.length < MIN_LENGTH) {

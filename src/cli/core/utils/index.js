@@ -1,3 +1,4 @@
+// @ts-check
 import * as arrayModule from './array.js'
 import * as sortModule from './sort.js'
 import * as textModule from './text.js'

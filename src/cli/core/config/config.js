@@ -1,9 +1,12 @@
+// @ts-check
 import fse from 'fs-extra'
 import extend from 'extend'
 import path from 'path'
 
 import config from './config.json' with {type: 'json'}
 
+// the defaults, extended with the site's abe.json and the helpers below
+/** @type {Record<string, any>} */
 var result = config
 result.root = process.cwd()
 if (process.env.ROOT) {

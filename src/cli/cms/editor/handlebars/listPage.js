@@ -6,11 +6,6 @@ function utcDate(date) {
   return new Date(date).toISOString().slice(0, 19).replace('T', ' ')
 }
 
-// "YYYY-MM-DD HH:mm:ss" in UTC
-function utcDate(date) {
-  return new Date(date).toISOString().slice(0, 19).replace('T', ' ')
-}
-
 export default function listPage(file, index, text) {
   var res = ''
   file = abeExtend.hooks.instance.trigger('beforeListPage', file, index, text)

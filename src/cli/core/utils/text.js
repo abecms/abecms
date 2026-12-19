@@ -1,6 +1,11 @@
+// @ts-check
 import xss from 'xss'
 import crypto from 'crypto'
 
+/**
+ * @param {string} str
+ * @param {Record<string, string> | null} [additionnalChar]
+ */
 export function replaceUnwantedChar(str, additionnalChar = null) {
   var chars = {
     '’': '',
@@ -84,7 +89,7 @@ export function checkXss(newUser) {
   var testXSS = xss(
     newUserStr.replace(/[a-zA-Z0-9-]*?=\\[\"\'].*?[\"\']/g, ''),
     {
-      whiteList: [],
+      whiteList: {},
       stripIgnoreTag: true,
       // stripIgnoreTagBody: ['script']
     },
