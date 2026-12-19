@@ -13,7 +13,7 @@ export default class SmileyPicker {
                     <table cellpadding="0" cellspacing="0">
                         <tbody>
                           <tr>`
-      SmileyData[smileys].forEach(smiley => {
+      SmileyData[smileys].forEach((smiley) => {
         if (countSmiley > 9) {
           smileyHTML += '</tr><tr>'
           countSmiley = 0
@@ -33,7 +33,7 @@ export default class SmileyPicker {
 
   bindEvt() {
     this.onSmiley = on(this)
-    this.wrapper.addEventListener('click', e => {
+    this.wrapper.addEventListener('click', (e) => {
       var target = e.target
       if (target.getAttribute('data-smiley') != null) {
         this.onSmiley._fire(`&nbsp;${target.getAttribute('data-smiley')}&nbsp;`)

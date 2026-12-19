@@ -1,6 +1,6 @@
 import {Manager, cmsOperations, abeExtend} from '../../../../cli'
 
-var route = async function(req, res, next) {
+var route = async function (req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
 
   var filepath = req.originalUrl.replace('/abe/operations/duplicate/', '')
@@ -12,7 +12,7 @@ var route = async function(req, res, next) {
   delete req.body.oldFilePath
 
   var result = {
-    success: 0
+    success: 0,
   }
 
   var jsonDoc = await cmsOperations.duplicate(
@@ -22,20 +22,20 @@ var route = async function(req, res, next) {
     postName,
     req,
     false,
-    res.user
+    res.user,
   )
 
   if (jsonDoc) {
     result = {
       success: 1,
-      json: jsonDoc
+      json: jsonDoc,
     }
-  }     
+  }
 
   Manager.instance.events.activity.emit('activity', {
     operation: 'duplicate',
     post: jsonDoc.link,
-    user: res.user
+    user: res.user,
   })
 
   res.set('Content-Type', 'application/json')

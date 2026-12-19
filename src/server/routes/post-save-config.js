@@ -1,14 +1,22 @@
 import {config, abeExtend, User} from '../../cli'
 
 // Sections of abe.json the back office config form shows and may change.
-const EDITABLE = ['intlData', 'templates', 'structure', 'data', 'publish', 'files', 'upload']
+const EDITABLE = [
+  'intlData',
+  'templates',
+  'structure',
+  'data',
+  'publish',
+  'files',
+  'upload',
+]
 
 /**
  * Saves the editable sections of the site config (abe.json).
  * POST only (CSRF-protected), and reserved to the roles of
  * config.users.manage when user management is on.
  */
-var route = function(req, res, next) {
+var route = function (req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
   if (typeof res._header !== 'undefined' && res._header !== null) return
 

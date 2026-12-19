@@ -12,7 +12,7 @@ import {abeExtend, coreUtils, config} from '../../cli'
  * @param  {Function} next   [description]
  * @return {[type]}          [description]
  */
-var route = function(router, req, res, next) {
+var route = function (router, req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
   var routes = router.stack
   var urls = []
@@ -21,14 +21,14 @@ var route = function(router, req, res, next) {
   urls.push({
     url: '/abe',
     method: '/GET',
-    regex: '/abe$'
+    regex: '/abe$',
   })
 
-  Array.prototype.forEach.call(routes, function(route) {
+  Array.prototype.forEach.call(routes, function (route) {
     urls.push({
       url: route.route.path,
       method: Object.keys(route.route.methods)[0].toUpperCase(),
-      regex: route.route.path.replace(/\*$/, '') + '.*'
+      regex: route.route.path.replace(/\*$/, '') + '.*',
     })
   })
 
@@ -38,10 +38,10 @@ var route = function(router, req, res, next) {
   }
 
   var workflowUrl = {}
-  Array.prototype.forEach.call(config.users.workflow, flow => {
+  Array.prototype.forEach.call(config.users.workflow, (flow) => {
     workflowUrl[flow] = [
       {url: `/abe/operations/edit/${flow}`, action: 'edit', workflow: flow},
-      {url: `/abe/operations/delete/${flow}`, action: 'delete', workflow: flow}
+      {url: `/abe/operations/delete/${flow}`, action: 'delete', workflow: flow},
     ]
   })
   var template = Handlebars.compile(html)
@@ -55,9 +55,9 @@ var route = function(router, req, res, next) {
     workflowUrl: workflowUrl,
     isRoles: true,
     manager: {
-      config: JSON.stringify(config)
+      config: JSON.stringify(config),
     },
-    abeVersion: pkg.version
+    abeVersion: pkg.version,
   })
 
   res.cookie('csrf-token', res.locals.csrfToken)

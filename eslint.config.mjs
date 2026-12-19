@@ -36,14 +36,8 @@ export default [
       'valid-typeof': 'warn',
       'no-control-regex': 'warn',
       'no-useless-escape': 'warn',
-      'prettier/prettier': [
-        'error',
-        {
-          singleQuote: true,
-          bracketSpacing: false,
-          semi: false,
-        },
-      ],
+      // options live in .prettierrc.json, shared with the prettier CLI
+      'prettier/prettier': 'error',
     },
   },
   {

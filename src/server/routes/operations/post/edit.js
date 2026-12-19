@@ -1,6 +1,6 @@
 import {Manager, cmsOperations, abeExtend, cmsData} from '../../../../cli'
 
-var route = async function(req, res, next) {
+var route = async function (req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
   if (typeof res._header !== 'undefined' && res._header !== null) return
 
@@ -10,13 +10,13 @@ var route = async function(req, res, next) {
     operation.postUrl,
     req.body.json,
     operation.workflow,
-    res.user
+    res.user,
   )
 
   Manager.instance.events.activity.emit('activity', {
     operation: operation.workflow,
     post: operation.postUrl,
-    user: res.user
+    user: res.user,
   })
 
   res.set('Content-Type', 'application/json')

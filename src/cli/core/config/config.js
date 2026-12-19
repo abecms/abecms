@@ -10,8 +10,7 @@ if (process.env.ROOT) {
   result.root = process.env.ROOT.replace(/\/$/, '')
 }
 
-
-var loadLocalConfig = result => {
+var loadLocalConfig = (result) => {
   const abeConfigPath = path.join(result.root, 'abe.json')
   if (result.root !== '') {
     try {
@@ -40,7 +39,7 @@ result.exist = (conf, json) => {
   var c = conf.split('.')
   var current = json
   if (typeof current !== 'undefined' && current !== null) {
-    Array.prototype.forEach.call(c, c => {
+    Array.prototype.forEach.call(c, (c) => {
       if (
         current !== false &&
         typeof current[c] !== 'undefined' &&
@@ -88,26 +87,26 @@ result.getLocalConfig = () => {
   }
 }
 
-result.getDefault = conf => {
+result.getDefault = (conf) => {
   return result[conf]
 }
 
-result.get = conf => {
+result.get = (conf) => {
   return result.exist(conf, result)
 }
 
-result.set = json => {
+result.set = (json) => {
   extend(true, result, json)
   loadLocalConfig(result)
 }
 
-result.extend = json => {
+result.extend = (json) => {
   const localConf = result.getLocalConfig()
   extend(true, localConf, json)
   result.save(localConf)
 }
 
-result.save = json => {
+result.save = (json) => {
   const confPath = path.join(result.root, 'abe.json')
   fse.writeJsonSync(confPath, json, {space: 2, encoding: 'utf-8'})
   loadLocalConfig(result)
@@ -116,7 +115,7 @@ result.save = json => {
 result.getConfigByWebsite = () => {
   var defaultConfig = extend(true, {}, result)
   var configBySite = {
-    default: {}
+    default: {},
   }
 
   var localConfig = extend(true, {}, defaultConfig)
@@ -140,8 +139,8 @@ result.getConfigByWebsite = () => {
       case 'files':
         configBySite.default.files = {
           templates: {
-            extension: localConfig[item].templates.extension
-          }
+            extension: localConfig[item].templates.extension,
+          },
         }
         break
       case 'upload':

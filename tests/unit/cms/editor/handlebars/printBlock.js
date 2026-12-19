@@ -3,15 +3,11 @@ var expect = chai.expect
 var hbs = require('../../../../../src/cli').Handlebars
 var data = require('../../../fixtures/editor/index')
 var classAttr = 'form-control form-abe'
-import {
-  cmsEditor,
-  abeExtend,
-  config
-} from '../../../../../src/cli'
+import {cmsEditor, abeExtend, config} from '../../../../../src/cli'
 
-describe('printBlock', function() {
-  it('printBlock 1', function() {
-    var fn = hbs.compile("{{printBlock v1}}");
+describe('printBlock', function () {
+  it('printBlock 1', function () {
+    var fn = hbs.compile('{{printBlock v1}}')
 
     var arValues = [
       {
@@ -33,21 +29,22 @@ describe('printBlock', function() {
         type: 'text',
         value: 'blocktest',
         visible: 'false',
-        precontribTemplate: '/Users/grg/programmation/git/abetesttheme/themes/default/partials/partial1',
+        precontribTemplate:
+          '/Users/grg/programmation/git/abetesttheme/themes/default/partials/partial1',
         hint: '',
         'min-length': 0,
         file: '',
         sourceString: null,
-        status: 'publish'
-      }
+        status: 'publish',
+      },
     ]
 
     var res = fn({v1: arValues})
-    chai.expect(res).to.be.equal('test');
-  });
+    chai.expect(res).to.be.equal('test')
+  })
 
-  it('printBlock 2', function() {
-    var fn = hbs.compile("{{printBlock v1}}");
+  it('printBlock 2', function () {
+    var fn = hbs.compile('{{printBlock v1}}')
     var arValues = [
       {
         autocomplete: null,
@@ -75,9 +72,10 @@ describe('printBlock', function() {
         sourceString: null,
         keyArray: 'blocktest',
         realKey: 'key1',
-        status: 'publish'
+        status: 'publish',
       },
-      { autocomplete: null,
+      {
+        autocomplete: null,
         block: '',
         desc: 'description 1',
         display: null,
@@ -102,8 +100,10 @@ describe('printBlock', function() {
         sourceString: null,
         keyArray: 'blocktest',
         realKey: 'key1',
-        status: 'publish' },
-      { autocomplete: null,
+        status: 'publish',
+      },
+      {
+        autocomplete: null,
         block: '',
         desc: 'description 0',
         display: null,
@@ -128,8 +128,10 @@ describe('printBlock', function() {
         sourceString: null,
         keyArray: 'blocktest',
         realKey: 'key2',
-        status: 'publish' },
-      { autocomplete: null,
+        status: 'publish',
+      },
+      {
+        autocomplete: null,
         block: '',
         desc: 'description 1',
         display: null,
@@ -154,11 +156,15 @@ describe('printBlock', function() {
         sourceString: null,
         keyArray: 'blocktest',
         realKey: 'key2',
-        status: 'publish'
-      }
+        status: 'publish',
+      },
     ]
-    var res = fn({ v1: arValues })
+    var res = fn({v1: arValues})
 
-    chai.expect(res).to.be.equal('&lt;div class&#x3D;&quot;form-group&quot; data-precontrib-templates&#x3D;&quot;&quot;&gt;\n        &lt;div class&#x3D;&quot;card&quot;&gt;\n          &lt;h5 class&#x3D;&quot;card-header&quot;&gt;blocktest\n          &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;btn btn-success add-block&quot; title&#x3D;&quot;Add new block&quot; style&#x3D;&quot;float: right;&quot;&gt;\n            &lt;span class&#x3D;&quot;fa fa-plus&quot; aria-hidden&#x3D;&quot;true&quot;&gt;&lt;/span&gt;\n          &lt;/button&gt;&lt;/h5&gt;\n          &lt;div class&#x3D;&quot;single-block card-body bg-light&quot; data-block&#x3D;&quot;blocktest&quot;&gt;\n      &lt;div class&#x3D;&quot;list-block&quot; data-block&#x3D;&quot;blocktest0&quot; style&#x3D;&quot;display: none&quot;&gt;\n                &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;btn btn-info collapsed&quot; data-toggle&#x3D;&quot;collapse&quot; data-target&#x3D;&quot;#blocktest0&quot; &gt;\n                  Section &lt;span class&#x3D;&#x27;label-count&#x27;&gt;0&lt;/span&gt; :\n                  &lt;span class&#x3D;&quot;fa fa-chevron-down&quot; aria-hidden&#x3D;&quot;true&quot;&gt;&lt;/span&gt;\n                &lt;/button&gt;\n                &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;btn btn-danger remove-block&quot; title&#x3D;&quot;Delete block&quot; &gt;\n                  &lt;span class&#x3D;&quot;fa fa-trash&quot; aria-hidden&#x3D;&quot;true&quot;&gt;&lt;/span&gt;\n                &lt;/button&gt;\n                &lt;div id&#x3D;&quot;blocktest0&quot; class&#x3D;&quot;collapse&quot; &gt;\n                testtest&lt;/div&gt;&lt;/div&gt;&lt;div class&#x3D;&quot;list-block&quot; data-block&#x3D;&quot;blocktest1&quot; style&#x3D;&quot;display: none&quot;&gt;\n                &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;btn btn-info collapsed&quot; data-toggle&#x3D;&quot;collapse&quot; data-target&#x3D;&quot;#blocktest1&quot; &gt;\n                  Section &lt;span class&#x3D;&#x27;label-count&#x27;&gt;1&lt;/span&gt; :\n                  &lt;span class&#x3D;&quot;fa fa-chevron-down&quot; aria-hidden&#x3D;&quot;true&quot;&gt;&lt;/span&gt;\n                &lt;/button&gt;\n                &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;btn btn-danger remove-block&quot; title&#x3D;&quot;Delete block&quot; &gt;\n                  &lt;span class&#x3D;&quot;fa fa-trash&quot; aria-hidden&#x3D;&quot;true&quot;&gt;&lt;/span&gt;\n                &lt;/button&gt;\n                &lt;div id&#x3D;&quot;blocktest1&quot; class&#x3D;&quot;collapse&quot; &gt;\n                testtest&lt;/div&gt;&lt;/div&gt;\n            &lt;/div&gt;\n          &lt;/div&gt;\n        &lt;/div&gt;');
-  });
-});
+    chai
+      .expect(res)
+      .to.be.equal(
+        '&lt;div class&#x3D;&quot;form-group&quot; data-precontrib-templates&#x3D;&quot;&quot;&gt;\n        &lt;div class&#x3D;&quot;card&quot;&gt;\n          &lt;h5 class&#x3D;&quot;card-header&quot;&gt;blocktest\n          &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;btn btn-success add-block&quot; title&#x3D;&quot;Add new block&quot; style&#x3D;&quot;float: right;&quot;&gt;\n            &lt;span class&#x3D;&quot;fa fa-plus&quot; aria-hidden&#x3D;&quot;true&quot;&gt;&lt;/span&gt;\n          &lt;/button&gt;&lt;/h5&gt;\n          &lt;div class&#x3D;&quot;single-block card-body bg-light&quot; data-block&#x3D;&quot;blocktest&quot;&gt;\n      &lt;div class&#x3D;&quot;list-block&quot; data-block&#x3D;&quot;blocktest0&quot; style&#x3D;&quot;display: none&quot;&gt;\n                &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;btn btn-info collapsed&quot; data-toggle&#x3D;&quot;collapse&quot; data-target&#x3D;&quot;#blocktest0&quot; &gt;\n                  Section &lt;span class&#x3D;&#x27;label-count&#x27;&gt;0&lt;/span&gt; :\n                  &lt;span class&#x3D;&quot;fa fa-chevron-down&quot; aria-hidden&#x3D;&quot;true&quot;&gt;&lt;/span&gt;\n                &lt;/button&gt;\n                &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;btn btn-danger remove-block&quot; title&#x3D;&quot;Delete block&quot; &gt;\n                  &lt;span class&#x3D;&quot;fa fa-trash&quot; aria-hidden&#x3D;&quot;true&quot;&gt;&lt;/span&gt;\n                &lt;/button&gt;\n                &lt;div id&#x3D;&quot;blocktest0&quot; class&#x3D;&quot;collapse&quot; &gt;\n                testtest&lt;/div&gt;&lt;/div&gt;&lt;div class&#x3D;&quot;list-block&quot; data-block&#x3D;&quot;blocktest1&quot; style&#x3D;&quot;display: none&quot;&gt;\n                &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;btn btn-info collapsed&quot; data-toggle&#x3D;&quot;collapse&quot; data-target&#x3D;&quot;#blocktest1&quot; &gt;\n                  Section &lt;span class&#x3D;&#x27;label-count&#x27;&gt;1&lt;/span&gt; :\n                  &lt;span class&#x3D;&quot;fa fa-chevron-down&quot; aria-hidden&#x3D;&quot;true&quot;&gt;&lt;/span&gt;\n                &lt;/button&gt;\n                &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;btn btn-danger remove-block&quot; title&#x3D;&quot;Delete block&quot; &gt;\n                  &lt;span class&#x3D;&quot;fa fa-trash&quot; aria-hidden&#x3D;&quot;true&quot;&gt;&lt;/span&gt;\n                &lt;/button&gt;\n                &lt;div id&#x3D;&quot;blocktest1&quot; class&#x3D;&quot;collapse&quot; &gt;\n                testtest&lt;/div&gt;&lt;/div&gt;\n            &lt;/div&gt;\n          &lt;/div&gt;\n        &lt;/div&gt;',
+      )
+  })
+})

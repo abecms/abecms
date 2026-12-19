@@ -11,7 +11,7 @@ export function getFiles(name = '') {
     res[name] = coreUtils.file.getJson(path.join(pathToReferences, name))
   else {
     const files = coreUtils.file.getFilesSync(pathToReferences, true, '.json')
-    Array.prototype.forEach.call(files, pathFile => {
+    Array.prototype.forEach.call(files, (pathFile) => {
       const fileName = pathFile.split(path.sep)
       res[fileName[fileName.length - 1]] = coreUtils.file.getJson(pathFile)
     })
@@ -25,22 +25,21 @@ export function getFiles(name = '') {
  * @param {Object} json  parsed content
  */
 export function saveFile(url, json) {
-  fse.exists(path.join(config.root, config.reference.url), function(exists) {
+  fse.exists(path.join(config.root, config.reference.url), function (exists) {
     if (!exists) {
-      fse.mkdir(path.join(config.root, config.reference.url), function() {
-        fse.writeJson(
-          path.join(config.root, config.reference.url, url),
-          json,
-          { space: 2, encoding: "utf-8" }
-        )
+      fse.mkdir(path.join(config.root, config.reference.url), function () {
+        fse.writeJson(path.join(config.root, config.reference.url, url), json, {
+          space: 2,
+          encoding: 'utf-8',
+        })
       })
     } else {
       fse.writeJson(
         path.join(config.root, config.reference.url, url),
         json,
-        function(err) {
+        function (err) {
           if (err) console.log('saveFile reference error: ', err)
-        }
+        },
       )
     }
   })

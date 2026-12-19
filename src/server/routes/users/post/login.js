@@ -7,8 +7,8 @@ import {Manager, User} from '../../../../cli'
  * Strategy
  */
 passport.use(
-  new Strategy(function(username, password, done) {
-    User.utils.findByUsername(username, function(err, user) {
+  new Strategy(function (username, password, done) {
+    User.utils.findByUsername(username, function (err, user) {
       if (err) {
         return done(err)
       }
@@ -20,22 +20,22 @@ passport.use(
       }
       return done(null, user)
     })
-  })
+  }),
 )
 
-passport.serializeUser(function(user, done) {
+passport.serializeUser(function (user, done) {
   done(null, user.id)
 })
 
-passport.deserializeUser(function(id, done) {
-  User.utils.find(id, function(err, user) {
+passport.deserializeUser(function (id, done) {
+  User.utils.find(id, function (err, user) {
     done(err, user)
   })
 })
 
-var route = function(req, res, next) {
+var route = function (req, res, next) {
   var limitKey = User.utils.loginLimitKey(req)
-  User.utils.loginLimitTry(limitKey).then(limit => {
+  User.utils.loginLimitTry(limitKey).then((limit) => {
     if (limit != null) {
       // all good
       if (!limit.remaining) {
@@ -44,30 +44,34 @@ var route = function(req, res, next) {
       }
     }
 
-    passport.authenticate('local', {session: false}, function(err, user, info) {
-      if (err) {
-        return next(err)
-      }
+    passport.authenticate(
+      'local',
+      {session: false},
+      function (err, user, info) {
+        if (err) {
+          return next(err)
+        }
 
-      if (!user) {
-        req.flash('info', info.message)
-        return res.redirect('/abe/users/login')
-        // return res.status(401).json({ error: info });
-      }
-      User.utils.resetLoginLimit(limitKey)
-      User.utils.setTokenCookie(req, res, User.utils.createToken(user))
+        if (!user) {
+          req.flash('info', info.message)
+          return res.redirect('/abe/users/login')
+          // return res.status(401).json({ error: info });
+        }
+        User.utils.resetLoginLimit(limitKey)
+        User.utils.setTokenCookie(req, res, User.utils.createToken(user))
 
-      var username = ''
-      if (user && user.username) {
-        username = user.username
-      }
-      Manager.instance.events.activity.emit('activity', {
-        operation: 'connect',
-        post: '',
-        user: username
-      })
-      res.redirect('/abe/editor/')
-    })(req, res, next)
+        var username = ''
+        if (user && user.username) {
+          username = user.username
+        }
+        Manager.instance.events.activity.emit('activity', {
+          operation: 'connect',
+          post: '',
+          user: username,
+        })
+        res.redirect('/abe/editor/')
+      },
+    )(req, res, next)
   })
 }
 

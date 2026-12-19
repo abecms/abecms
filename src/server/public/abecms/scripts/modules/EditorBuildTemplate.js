@@ -7,14 +7,16 @@ export default class EditorBuildTemplate {
   constructor() {
     this._ajax = Nanoajax.ajax
     this.saveTemplate = document.querySelector('.save-template')
-    this.saveTemplateName = document.querySelector('.save-template input[name="name"]')
+    this.saveTemplateName = document.querySelector(
+      '.save-template input[name="name"]',
+    )
     if (
       typeof this.saveTemplateName === 'undefined' ||
       this.saveTemplateName === null
     )
       return
-    
-      this.nameError = this.saveTemplate.querySelector('.error-display')
+
+    this.nameError = this.saveTemplate.querySelector('.error-display')
     this.rebind()
   }
 
@@ -53,17 +55,17 @@ export default class EditorBuildTemplate {
   save() {
     var data = qs.stringify({
       name: this.saveTemplateName.value,
-      partials: document.querySelector('.save-template input[name="partials"]').value
+      partials: document.querySelector('.save-template input[name="partials"]')
+        .value,
     })
     this._ajax(
       {
         url: '/abe/build-template/',
         body: data,
         cors: true,
-        method: 'post'
+        method: 'post',
       },
-      () => {
-      }
+      () => {},
     )
   }
 }

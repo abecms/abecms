@@ -2,11 +2,11 @@ import path from 'path'
 
 import {abeExtend, config, Manager} from '../../cli'
 
-var eventOnGeneratePost = function(data) {
+var eventOnGeneratePost = function (data) {
   this.write('data: {\n')
   var i = 0
   var size = Object.keys(data).length
-  Array.prototype.forEach.call(Object.keys(data), key => {
+  Array.prototype.forEach.call(Object.keys(data), (key) => {
     i++
     if (size == i) {
       this.write('data: "' + key + '": "' + data[key] + '"\n')
@@ -17,7 +17,7 @@ var eventOnGeneratePost = function(data) {
   this.write('data: }\n\n')
 }
 
-var route = function(req, res) {
+var route = function (req, res) {
   // GET: progress stream only; starting a generation changes the site and
   // must be a POST (CSRF-protected)
   if (req.method === 'GET') {
@@ -29,7 +29,7 @@ var route = function(req, res) {
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
-      Connection: 'keep-alive'
+      Connection: 'keep-alive',
     })
 
     let evt = eventOnGeneratePost.bind(res)
@@ -43,10 +43,10 @@ var route = function(req, res) {
 
     req.connection.addListener(
       'close',
-      function() {
+      function () {
         res.app.removeListener('generate-posts', evt)
       },
-      false
+      false,
     )
   } else {
     // if get
@@ -55,23 +55,22 @@ var route = function(req, res) {
     generateArgs.push(
       `ABE_DESTINATION=${path.relative(
         config.root,
-        Manager.instance.pathPublish
-      )}`
+        Manager.instance.pathPublish,
+      )}`,
     )
-    var proc = abeExtend.process('generate-posts', generateArgs, data => {
+    var proc = abeExtend.process('generate-posts', generateArgs, (data) => {
       res.app.emit('generate-posts', data)
     })
     if (proc) {
       res.app.emit('generate-posts', {percent: 0, time: '00:00sec'})
       result = {
         success: 1,
-        msg: 'generate-posts is running'
+        msg: 'generate-posts is running',
       }
     } else {
       result = {
         success: 0,
-        msg:
-          'cannot run process generate-posts, because another one is already running'
+        msg: 'cannot run process generate-posts, because another one is already running',
       }
     }
     res.set('Content-Type', 'application/json')

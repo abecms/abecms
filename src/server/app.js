@@ -44,10 +44,7 @@ import {
   middleIsAuthorized,
   middleLiveReload,
 } from './middlewares'
-import {
-  doubleCsrfProtection,
-  attachCsrfToken,
-} from './middlewares/csrf'
+import {doubleCsrfProtection, attachCsrfToken} from './middlewares/csrf'
 
 //import getHome from './routes/get-home'
 import getHome from './routes/get-main'
@@ -59,7 +56,6 @@ var abePort = null
 
 if (config.port) abePort = config.port
 if (process.env.PORT) abePort = process.env.PORT
-
 
 var partialsDir = [
   path.join(__dirname, 'views/partials/'),

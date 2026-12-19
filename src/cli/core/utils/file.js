@@ -65,7 +65,7 @@ export function getContent(pathFile) {
 export function getFoldersSync(dirname, recursive = true) {
   let items = []
   try {
-    fse.readdirSync(dirname).map(function(fileName) {
+    fse.readdirSync(dirname).map(function (fileName) {
       let pathFile = path.join(dirname, fileName)
       let stat = fse.statSync(pathFile)
       if (stat.isDirectory()) {
@@ -94,16 +94,16 @@ export function getFoldersAsync(dirname, recursive = true) {
   let items = []
   return fse
     .readdirAsync(dirname)
-    .map(function(fileName) {
+    .map(function (fileName) {
       let pathFile = path.join(dirname, fileName)
-      return fse.statAsync(pathFile).then(function(stat) {
+      return fse.statAsync(pathFile).then(function (stat) {
         if (stat.isDirectory()) {
           let directory = {path: pathFile, folders: []}
 
           if (recursive) {
             return coreUtils.file
               .getFoldersAsync(pathFile, recursive)
-              .then(function(filesInDir) {
+              .then(function (filesInDir) {
                 directory.folders = filesInDir
                 items.push(directory)
               })
@@ -114,7 +114,7 @@ export function getFoldersAsync(dirname, recursive = true) {
         return
       })
     })
-    .then(function() {
+    .then(function () {
       return items
     })
 }
@@ -129,7 +129,7 @@ export function getFoldersAsync(dirname, recursive = true) {
 export function getFilesSync(dirname, recursive = true, filterExt = '') {
   let items = []
   try {
-    fse.readdirSync(dirname).map(function(fileName) {
+    fse.readdirSync(dirname).map(function (fileName) {
       let pathFile = path.join(dirname, fileName)
       let stat = fse.statSync(pathFile)
       if (stat.isFile()) {
@@ -142,7 +142,7 @@ export function getFilesSync(dirname, recursive = true, filterExt = '') {
         let filesInDir = coreUtils.file.getFilesSync(
           pathFile,
           recursive,
-          filterExt
+          filterExt,
         )
         items = items.concat(filesInDir)
       }
@@ -168,20 +168,26 @@ export async function getFiles(dirname, recursive = true, filterExt = '') {
     let stat = await fse.lstat(dirname)
     if (stat.isDirectory()) {
       let files = await fse.readdir(dirname)
-      await Promise.all(files.map(async fileName => {
-        let pathFile = path.join(dirname, fileName)
-        let statFile = await fse.stat(pathFile)
-        if (statFile.isFile()) {
-          let extFile = path.extname(fileName)
-          if (filterExt === '' || extFile === filterExt) {
-            items.push(pathFile)
+      await Promise.all(
+        files.map(async (fileName) => {
+          let pathFile = path.join(dirname, fileName)
+          let statFile = await fse.stat(pathFile)
+          if (statFile.isFile()) {
+            let extFile = path.extname(fileName)
+            if (filterExt === '' || extFile === filterExt) {
+              items.push(pathFile)
+            }
           }
-        }
-        if (recursive) {
-          let filesInDir = await coreUtils.file.getFiles(pathFile, recursive, filterExt)
-          items = items.concat(filesInDir)
-        }
-      }));
+          if (recursive) {
+            let filesInDir = await coreUtils.file.getFiles(
+              pathFile,
+              recursive,
+              filterExt,
+            )
+            items = items.concat(filesInDir)
+          }
+        }),
+      )
     }
   } catch (e) {
     // We don't throw no error. the directory or file doesn't exist
@@ -197,7 +203,10 @@ export function addFolder(folderPath) {
 }
 
 export function renameFolder(oldFolderPath, folderPath) {
-  fse.renameSync(path.join(config.root, oldFolderPath), path.join(config.root, folderPath))
+  fse.renameSync(
+    path.join(config.root, oldFolderPath),
+    path.join(config.root, folderPath),
+  )
 
   return folderPath
 }

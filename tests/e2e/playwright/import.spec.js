@@ -20,9 +20,7 @@ test.describe('import', () => {
     await page.goto('/abe/editor/import.html')
     await page.locator('#language').selectOption({index: 1})
     await page
-      .locator(
-        "div.toolbar div.btns button.btn.btn-info.btn-save.btn-draft",
-      )
+      .locator('div.toolbar div.btns button.btn.btn-info.btn-save.btn-draft')
       .click()
     await expect(page).toHaveURL('http://localhost:3003/abe/editor/import.html')
   })
@@ -37,8 +35,8 @@ test.describe('import', () => {
   test('The import post is deleted in the manager', async ({page}) => {
     await page.goto('/abe/editor')
     await page.waitForTimeout(1000)
-    page.once('dialog', dialog => dialog.accept())
-    await page.locator("#navigation-list span.fa.fa-trash").first().click()
+    page.once('dialog', (dialog) => dialog.accept())
+    await page.locator('#navigation-list span.fa.fa-trash').first().click()
     await page.waitForTimeout(2000)
     await expect(
       page.locator('#navigation-list tbody tr').first().locator('td').nth(1),

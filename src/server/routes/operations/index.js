@@ -15,5 +15,5 @@ export {
   postEdit,
   postReject,
   getUnpublish,
-  getDelete
+  getDelete,
 }

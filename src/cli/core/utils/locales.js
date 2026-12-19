@@ -30,7 +30,7 @@ class Locales {
     const extension = '.json'
     const localesFolder = path.join(config.root, 'locales')
     const files = coreUtils.file.getFilesSync(localesFolder, true, extension)
-    Array.prototype.forEach.call(files, file => {
+    Array.prototype.forEach.call(files, (file) => {
       const name = path.basename(file, extension)
       loc[name] = fse.readJsonSync(file)
     })

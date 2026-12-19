@@ -9,14 +9,14 @@ export function add(newUser) {
   if (xss.success === 0) {
     return {
       xssError: 1,
-      success: 0
+      success: 0,
     }
   }
   var sameEmail = User.utils.checkSameEmail(newUser)
   if (sameEmail.success === 0) {
     return {
       emailTaken: 1,
-      success: 0
+      success: 0,
     }
   }
 
@@ -41,7 +41,7 @@ export function add(newUser) {
 
   return {
     success: 1,
-    user: newUser
+    user: newUser,
   }
 }
 
@@ -107,7 +107,7 @@ export function update(data) {
   for (var i = 0, len = bdd.length; i < len; i++) {
     var user = bdd[i]
     if (parseInt(user.id) === id) {
-      Array.prototype.forEach.call(Object.keys(data), function(key) {
+      Array.prototype.forEach.call(Object.keys(data), function (key) {
         user[key] = data[key]
       })
     }
@@ -116,7 +116,7 @@ export function update(data) {
 
   return {
     success: 1,
-    user: data
+    user: data,
   }
 }
 
@@ -139,7 +139,7 @@ export function updatePassword(data, password) {
 
   return {
     success: 1,
-    user: data
+    user: data,
   }
 }
 
@@ -166,9 +166,9 @@ export function removeSearch(id, data) {
     var user = bdd[i]
     if (parseInt(user.id) === id) {
       var savedSearches = bdd[i].savedSearches || []
-      savedSearches.forEach(function(search, index) {
+      savedSearches.forEach(function (search, index) {
         if (search.title === data.title) {
-          savedSearches.splice(index, 1);
+          savedSearches.splice(index, 1)
         }
       })
       bdd[i].savedSearches = savedSearches

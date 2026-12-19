@@ -18,9 +18,9 @@ var route = function route(req, res) {
     config: JSON.stringify(config),
     express: {
       req: req,
-      res: res
+      res: res,
     },
-    info: req.flash('info')
+    info: req.flash('info'),
   })
 
   return res.send(tmp)

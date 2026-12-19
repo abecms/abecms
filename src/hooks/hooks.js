@@ -69,7 +69,7 @@ var hooks = {
     name,
     req,
     deleteFiles,
-    abe
+    abe,
   ) => {
     // if deleteFiles this is an update not a duplicate
     return oldFilePath
@@ -82,7 +82,7 @@ var hooks = {
     name,
     req,
     deleteFiles,
-    abe
+    abe,
   ) => {
     return json
   },
@@ -96,7 +96,7 @@ var hooks = {
     name,
     req,
     deleteFiles,
-    abe
+    abe,
   ) => {
     return json
   },
@@ -203,7 +203,7 @@ var hooks = {
 
   beforePageJson: (json, abe) => {
     return json
-  }
+  },
 }
 
 export default hooks

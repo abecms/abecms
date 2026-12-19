@@ -15,7 +15,7 @@ import {
   attrAbe,
   ifIn,
   ifCond,
-  isAuthorized
+  isAuthorized,
 } from './cms/templates/index'
 
 import {
@@ -26,7 +26,7 @@ import {
   abeEngine,
   compileAbe,
   folders,
-  printConfig
+  printConfig,
 } from './cms/editor/index'
 
 import Manager from './core/manager/Manager'
@@ -85,7 +85,7 @@ export {
   mongo,
   Manager,
   Page,
-  User
+  User,
 }
 
 export {compileAbe}

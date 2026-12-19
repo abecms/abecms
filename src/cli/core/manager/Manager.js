@@ -16,7 +16,7 @@ import {
   cmsMedia,
   cmsOperations,
   abeExtend,
-  User
+  User,
 } from '../../'
 
 let singleton = Symbol()
@@ -43,7 +43,7 @@ class Manager {
     if (process.env.ABE_TEMPLATES_PATH) {
       this.pathTemplates = path.join(
         config.root,
-        process.env.ABE_TEMPLATES_PATH
+        process.env.ABE_TEMPLATES_PATH,
       )
       this.pathPartials = path.join(this.pathTemplates, 'partials')
     } else if (
@@ -53,21 +53,21 @@ class Manager {
           config.root,
           config.themes.path,
           config.themes.name,
-          config.themes.templates.path
-        )
+          config.themes.templates.path,
+        ),
       )
     ) {
       this.pathTemplates = path.join(
         config.root,
         config.themes.path,
         config.themes.name,
-        config.themes.templates.path
+        config.themes.templates.path,
       )
       this.pathPartials = path.join(
         config.root,
         config.themes.path,
         config.themes.name,
-        config.themes.partials.path
+        config.themes.partials.path,
       )
     } else {
       // did the users of the versions < 3.2 overriden the default templates path or partials path ?
@@ -91,7 +91,7 @@ class Manager {
     if (process.env.ABE_DESTINATION_PATH) {
       this.pathPublish = path.join(
         config.root,
-        process.env.ABE_DESTINATION_PATH
+        process.env.ABE_DESTINATION_PATH,
       )
     }
 
@@ -119,13 +119,15 @@ class Manager {
 
     this.connections = []
 
-    this.activities =  User.utils.getActivity()
+    this.activities = User.utils.getActivity()
 
     this._watcherActivity()
 
     this.updateStructureAndTemplates()
 
-    cmsTemplates.template.autoCreatePostFromTemplates(this._structureAndTemplates.templates)
+    cmsTemplates.template.autoCreatePostFromTemplates(
+      this._structureAndTemplates.templates,
+    )
 
     await this.getKeysFromSelect()
   }
@@ -133,7 +135,7 @@ class Manager {
   initDev() {
     console.log(`You are in ${process.env.NODE_ENV} mode`)
     console.log(
-      'which means every change in your themes (templates, partials and assets), reference and structure folders will dynamically update your site'
+      'which means every change in your themes (templates, partials and assets), reference and structure folders will dynamically update your site',
     )
     console.log("In production, this mode shouldn't be used.")
 
@@ -147,14 +149,14 @@ class Manager {
       .use(bodyParser.json())
       .use(bodyParser.urlencoded({extended: true}))
       .use(tinylr.middleware({app: this.lserver}))
-      .listen(lport, function() {
+      .listen(lport, function () {
         console.log('Livereload listening on %d', lport)
       })
-      .on('error', function(err) {
+      .on('error', function (err) {
         if (err.code == 'EADDRINUSE') {
           console.error(
             clc.red("can't start the Abe's watch server\n"),
-            `This watch server has tried to listen on the port ${lport} but this server is already in use by another process...`
+            `This watch server has tried to listen on the port ${lport} but this server is already in use by another process...`,
           )
         } else {
           console.error(err)
@@ -173,7 +175,7 @@ class Manager {
       try {
         this.lserver.close(() => {
           console.log(
-            'SIGTERM:Livereload server has been gracefully terminated'
+            'SIGTERM:Livereload server has been gracefully terminated',
           )
           process.exit(0)
         })
@@ -189,7 +191,7 @@ class Manager {
 
     this.events.activity.on(
       'activity',
-      function(data) {
+      function (data) {
         data.time = new Date().toISOString()
         if (data.user && data.user.username) {
           data.user = data.user.username
@@ -198,7 +200,7 @@ class Manager {
         }
         this.addActivity(data)
         this.events.activity.emit('activity-stream', data)
-      }.bind(this)
+      }.bind(this),
     )
   }
 
@@ -215,7 +217,7 @@ class Manager {
 
     const templateExtension = `.${config.files.templates.extension}`
 
-    const handleTemplateFile = f => {
+    const handleTemplateFile = (f) => {
       if (f.indexOf(templateExtension) < 0) {
         cmsTemplates.assets.copy()
         if (typeof this.lserver != 'undefined') {
@@ -244,7 +246,7 @@ class Manager {
       console.log('the directory ' + this.pathTemplates + ' does not exist')
     }
 
-    const handlePartialFile = f => {
+    const handlePartialFile = (f) => {
       this.getKeysFromSelect()
       this.updateStructureAndTemplates()
       if (typeof this.lserver != 'undefined') {
@@ -282,7 +284,7 @@ class Manager {
       console.log('the directory ' + this.pathStructure + ' does not exist')
     }
 
-    const handleReferenceFile = f => {
+    const handleReferenceFile = (f) => {
       this.updateReferences(f)
       if (typeof this.lserver != 'undefined') {
         tinylr.changed(f)
@@ -290,7 +292,7 @@ class Manager {
       this.events.reference.emit('update')
     }
 
-    const handleReferenceRemove = f => {
+    const handleReferenceRemove = (f) => {
       this.updateReferences()
       if (typeof this.lserver != 'undefined') {
         tinylr.changed(f)
@@ -310,7 +312,7 @@ class Manager {
       console.log('the directory ' + this.pathReference + ' does not exist')
     }
 
-    const handleLocaleFile = f => {
+    const handleLocaleFile = (f) => {
       coreUtils.locales.instance.reloadLocales()
       if (typeof this.lserver != 'undefined') {
         tinylr.changed(f)
@@ -350,53 +352,55 @@ class Manager {
 
   getKeysFromSelect() {
     this._whereKeys = []
-    var p = new Promise(resolve => {
+    var p = new Promise((resolve) => {
       cmsTemplates.template
         .getTemplatesAndPartials(this.pathTemplates, this.pathPartials)
         .then(
-          templatesList => {
+          (templatesList) => {
             return cmsTemplates.template
               .getTemplatesTexts(templatesList)
               .then(
-                templatesText => {
+                (templatesText) => {
                   return cmsTemplates.template
                     .getAbeRequestWhereKeysFromTemplates(templatesText)
                     .then(
-                      async whereKeys => {
+                      async (whereKeys) => {
                         this._whereKeys = whereKeys
-                        this._slugs = cmsTemplates.template.getAbeSlugFromTemplates(
-                          templatesText
-                        )
-                        this._precontribution = cmsTemplates.template.getAbePrecontribFromTemplates(
-                          templatesText
-                        )
+                        this._slugs =
+                          cmsTemplates.template.getAbeSlugFromTemplates(
+                            templatesText,
+                          )
+                        this._precontribution =
+                          cmsTemplates.template.getAbePrecontribFromTemplates(
+                            templatesText,
+                          )
                         await this.updateList()
                         resolve()
                       },
-                      e => {
+                      (e) => {
                         console.log(
                           'Reject: Manager.findRequestColumns',
-                          e.stack
+                          e.stack,
                         )
-                      }
+                      },
                     )
-                    .catch(e => {
+                    .catch((e) => {
                       console.log('Error: Manager.findRequestColumns', e.stack)
                     })
                 },
-                e => {
+                (e) => {
                   console.log('Reject: Manager.getTemplatesTexts', e.stack)
-                }
+                },
               )
-              .catch(e => {
+              .catch((e) => {
                 console.log('Error: Manager.getTemplatesTexts', e.stack)
               })
           },
-          e => {
+          (e) => {
             console.log('Manager.getKeysFromSelect', e.stack)
-          }
+          },
         )
-        .catch(e => {
+        .catch((e) => {
           console.log('Manager.getKeysFromSelect', e.stack)
         })
     })
@@ -409,7 +413,8 @@ class Manager {
   }
 
   updateStructureAndTemplates() {
-    this._structureAndTemplates = cmsTemplates.template.getStructureAndTemplates()
+    this._structureAndTemplates =
+      cmsTemplates.template.getStructureAndTemplates()
   }
 
   getThumbsList() {
@@ -453,11 +458,11 @@ class Manager {
     let list = []
     const subPathFull = `${subPath.replace(/^\/|\/$/g, '')}/`
 
-    Array.prototype.forEach.call(this._list, file => {
+    Array.prototype.forEach.call(this._list, (file) => {
       if (
         typeof file[status] !== 'undefined' &&
         file[status] !== null &&
-        ( subPath === '' || file.path.startsWith(subPathFull))
+        (subPath === '' || file.path.startsWith(subPathFull))
       ) {
         list.push(file)
       }
@@ -501,7 +506,7 @@ class Manager {
     let merged = {}
     let revision = cmsData.revision.getFileObject(revisionPath, json)
     revision = cmsData.file.getAbeMeta(revision, json)
-    Array.prototype.forEach.call(this._whereKeys, key => {
+    Array.prototype.forEach.call(this._whereKeys, (key) => {
       var keyFirst = key.split('.')[0]
       revision[keyFirst] = json[keyFirst]
     })
@@ -517,7 +522,7 @@ class Manager {
             if (revision.abe_meta.status === 'publish') {
               merged[docPath].revisions.splice(revIndex, 1)
             }
-          }
+          },
         )
       }
       merged[docPath].revisions.push(JSON.parse(JSON.stringify(revision)))
@@ -569,7 +574,7 @@ class Manager {
             } else if (arStatus.indexOf(revision.abe_meta.status) < 0) {
               arStatus.push(revision.abe_meta.status)
             }
-          }
+          },
         )
       }
     }
@@ -601,7 +606,7 @@ class Manager {
     sortField = 'date',
     sortDir = -1,
     search = '',
-    searchFields = ['abe_meta.link', 'abe_meta.template', 'name']
+    searchFields = ['abe_meta.link', 'abe_meta.template', 'name'],
   ) {
     if (!this._list) {
       return {
@@ -633,7 +638,7 @@ class Manager {
     return {
       recordsTotal: total,
       recordsFiltered: totalFiltered,
-      data: list
+      data: list,
     }
   }
 

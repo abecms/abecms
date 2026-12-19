@@ -19,7 +19,7 @@ export default function sourceAttr(obj, params) {
   }
 
   if (params.multiple != 'multiple') {
-    Array.prototype.forEach.call(values, pValue => {
+    Array.prototype.forEach.call(values, (pValue) => {
       if (isSelected(pValue, displayName, str)) {
         selected = 'selected'
       }
@@ -32,7 +32,7 @@ export default function sourceAttr(obj, params) {
         ? JSON.stringify(obj).replace(/\'/g, '&quote;')
         : obj,
     selected: selected,
-    val: displayName
+    val: displayName,
   }
 }
 
@@ -46,7 +46,7 @@ export function get(obj, path) {
   if (path == null) {
     return obj
   }
-  return path.split('.').reduce(function(prev, curr) {
+  return path.split('.').reduce(function (prev, curr) {
     return prev ? prev[curr] : undefined
   }, obj || this)
 }
@@ -60,7 +60,7 @@ export function get(obj, path) {
  */
 export function prepareDisplay(obj, str = null) {
   var keys = getKeys(str)
-  Array.prototype.forEach.call(keys, key => {
+  Array.prototype.forEach.call(keys, (key) => {
     var val = get(obj, key)
 
     var pattern = new RegExp('{{' + key + '}}|' + key, 'g')

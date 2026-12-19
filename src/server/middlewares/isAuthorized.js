@@ -8,7 +8,7 @@ function deny(req, res) {
   }
 }
 
-var middleware = function(req, res, next) {
+var middleware = function (req, res, next) {
   res.user = null
   if (!config.users.enable) {
     if (User.utils.normalizeRoute(req.path) === '/abe/users/login') {
@@ -38,7 +38,10 @@ var middleware = function(req, res, next) {
     return
   }
 
-  if (user != null && User.utils.isUserAllowedOnRoute(user.role.workflow, req.path)) {
+  if (
+    user != null &&
+    User.utils.isUserAllowedOnRoute(user.role.workflow, req.path)
+  ) {
     next()
   } else {
     deny(req, res)

@@ -55,7 +55,7 @@ export default class Form {
       type: 'text',
       value: null,
       visible: true,
-      precontribTemplate: ''
+      precontribTemplate: '',
     }
 
     obj = extend(true, defaultValues, obj)
@@ -113,7 +113,7 @@ export default class Form {
       return 0
     })
 
-    Array.prototype.forEach.call(arKeysTabs, arKeysTab => {
+    Array.prototype.forEach.call(arKeysTabs, (arKeysTab) => {
       if (arKeysTab !== 'slug')
         formTabsOrdered[arKeysTab] = formBlock[arKeysTab]
     })
@@ -134,7 +134,7 @@ export default class Form {
     items.sort(coreUtils.sort.predicatBy('order'))
 
     // grouping each group of elements and remembering there index in the finalOrder
-    Array.prototype.forEach.call(items, item => {
+    Array.prototype.forEach.call(items, (item) => {
       if (item.group != null && (item.block === '' || item.block == null)) {
         if (
           typeof groups[item.group] === 'undefined' ||

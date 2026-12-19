@@ -20,10 +20,9 @@ export default class EditorSave {
     this._handleSubmitClick = this._submitClick.bind(this)
 
     this._btnSaves = document.querySelectorAll('.btn-save')
-    Array.prototype.forEach.call(this._btnSaves, btnSave => {
+    Array.prototype.forEach.call(this._btnSaves, (btnSave) => {
       btnSave.addEventListener('click', this._handleSubmitClick)
     })
-
 
     if (typeof this._abeForm !== 'undefined' && this._abeForm !== null) {
       this._formSubmit()
@@ -48,30 +47,28 @@ export default class EditorSave {
     inputs = inputs.concat(textareas)
 
     this._json.data = json
-    Array.prototype.forEach.call(inputs, input => {
+    Array.prototype.forEach.call(inputs, (input) => {
       var dataId = input.getAttribute('data-id')
       var precontrib =
         input.parentNode.parentNode.getAttribute('data-precontrib-templates') !=
         null
           ? input.parentNode.parentNode.getAttribute(
-              'data-precontrib-templates'
+              'data-precontrib-templates',
             )
           : input.parentNode.parentNode.parentNode.getAttribute(
-              'data-precontrib-templates'
+              'data-precontrib-templates',
             )
       let value = input.value
 
       if (input.type === 'file') return
 
       if (input.type === 'checkbox' || input.type === 'radio') {
-        var elts = input.parentNode.querySelectorAll(
-          '.form-abe'
-        )
+        var elts = input.parentNode.querySelectorAll('.form-abe')
         let found = false
         value = ''
-        Array.prototype.forEach.call(elts, elt => {
+        Array.prototype.forEach.call(elts, (elt) => {
           if (elt.checked) {
-            value += (value == '') ? `${elt.value}` : `, ${elt.value}`
+            value += value == '' ? `${elt.value}` : `, ${elt.value}`
             found = true
           }
         })
@@ -106,10 +103,10 @@ export default class EditorSave {
           var keyJson = key.replace(/.*?\[[0-9].*?\]\./, '')
           if (input.getAttribute('data-autocomplete') === 'true') {
             var results = input.parentNode.querySelectorAll(
-              '.autocomplete-result-wrapper .autocomplete-result'
+              '.autocomplete-result-wrapper .autocomplete-result',
             )
             value = []
-            Array.prototype.forEach.call(results, result => {
+            Array.prototype.forEach.call(results, (result) => {
               var val = result.getAttribute('value')
               if (val !== '') {
                 if (val.indexOf('{') > -1 || val.indexOf('[') > -1) {
@@ -140,11 +137,11 @@ export default class EditorSave {
             input.getAttribute('data-size')
           ) {
             var sizes = input.getAttribute('data-size').split(',')
-            Array.prototype.forEach.call(sizes, size => {
+            Array.prototype.forEach.call(sizes, (size) => {
               setObjByString(
                 this._json.data[obj][index],
                 `${keyJson}_${size}`,
-                value.replace(/\.(jpg|jpeg|png|gif|svg)/, `_${size}.$1`)
+                value.replace(/\.(jpg|jpeg|png|gif|svg)/, `_${size}.$1`),
               )
             })
           }
@@ -160,19 +157,17 @@ export default class EditorSave {
           if (emptyObject === 0) {
             delete this._json.data[obj][index]
             if (this._json.data[obj].length == 1) delete this._json.data[obj]
-          } else if (
-            input.getAttribute('data-size') !== null
-          ) {
+          } else if (input.getAttribute('data-size') !== null) {
             var sizes = input.getAttribute('data-size').split(',')
             for (var i = 0; i < sizes.length; i++) {
               var sizeValue = value.replace(
                 /\.(jpg|jpeg|png|gif|svg)/,
-                '_' + sizes[i] + '.$1'
+                '_' + sizes[i] + '.$1',
               )
               setObjByString(
                 this._json.data[obj][index],
                 `${keyJson}_${sizes[i]}`,
-                sizeValue
+                sizeValue,
               )
             }
           }
@@ -182,10 +177,10 @@ export default class EditorSave {
             input.getAttribute('data-multiple') === 'multiple'
           ) {
             var results = input.parentNode.querySelectorAll(
-              '.autocomplete-result-wrapper .autocomplete-result'
+              '.autocomplete-result-wrapper .autocomplete-result',
             )
             value = []
-            Array.prototype.forEach.call(results, result => {
+            Array.prototype.forEach.call(results, (result) => {
               var val = result.getAttribute('value')
               if (val !== '') {
                 if (val.indexOf('{') > -1 || val.indexOf('[') > -1) {
@@ -221,7 +216,7 @@ export default class EditorSave {
 
     this._json
       .save(this._saveType, url)
-      .then(result => {
+      .then((result) => {
         target.classList.add('done')
         // this._populateFromJson(this._json.data)
 
@@ -235,14 +230,14 @@ export default class EditorSave {
           window.json = result.json
         }
         var formWrapper = document.querySelector('#abeForm')
-        Array.prototype.forEach.call(formWrapper.classList, classStr => {
+        Array.prototype.forEach.call(formWrapper.classList, (classStr) => {
           if (classStr.indexOf('status-') > -1)
             formWrapper.classList.remove(classStr)
         })
         formWrapper.classList.add('status-' + result.json.abe_meta.status)
         this.onFileSaved._fire()
       })
-      .catch(function(e) {
+      .catch(function (e) {
         console.error(e)
       })
   }
@@ -252,7 +247,7 @@ export default class EditorSave {
    * @return {void}
    */
   _formSubmit() {
-    this._abeForm.addEventListener('submit', e => {
+    this._abeForm.addEventListener('submit', (e) => {
       e.preventDefault()
       this.savePage(this._saveType)
     })
@@ -270,11 +265,11 @@ export default class EditorSave {
 
   _abeFormRequired() {
     var formGroups = [].slice.call(
-      document.getElementById('abeForm').querySelectorAll('.form-group')
+      document.getElementById('abeForm').querySelectorAll('.form-group'),
     )
     var valid = true
 
-    Array.prototype.forEach.call(formGroups, formGroup => {
+    Array.prototype.forEach.call(formGroups, (formGroup) => {
       var input = formGroup.querySelector('[data-required=true]')
       if (typeof input !== 'undefined' && input !== null) {
         var required = input.getAttribute('data-required')
@@ -296,7 +291,7 @@ export default class EditorSave {
           (multiple != null && multiple == 'multiple')
         ) {
           var countValue = input.parentNode.querySelectorAll(
-            '.autocomplete-result'
+            '.autocomplete-result',
           )
           if (countValue.length <= 0) {
             formGroup.classList.add('has-error')
@@ -335,7 +330,7 @@ export default class EditorSave {
   _populateFromJson(json) {
     this._json.data = json
     var forms = document.querySelectorAll('.form-abe')
-    Array.prototype.forEach.call(forms, form => {
+    Array.prototype.forEach.call(forms, (form) => {
       var id = form.getAttribute('data-id')
       if (
         typeof id != 'undefined' &&
@@ -359,7 +354,7 @@ export default class EditorSave {
 
         var node = IframeNode(
           '#page-template',
-          '[data-abe-' + id.replace(/\[([0-9]*)\]/g, '$1') + ']'
+          '[data-abe-' + id.replace(/\[([0-9]*)\]/g, '$1') + ']',
         )[0]
         EditorUtils.formToHtml(node, form)
       }

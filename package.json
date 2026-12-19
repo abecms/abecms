@@ -13,7 +13,10 @@
   },
   "scripts": {
     "opencv": "github:peterbraden/node-opencv",
-    "lint": "eslint --fix --quiet src/",
+    "lint": "eslint src/",
+    "lint:fix": "eslint --fix src/",
+    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
+    "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\"",
     "test": "mocha --recursive --require @babel/register --require ./tests/babel-setup.js --exit tests/unit",
     "test:demo": "mocha --recursive --require @babel/register --require ./tests/babel-setup.js --exit tests/gateway",
     "start:demo": "node dist/demo/index.js",

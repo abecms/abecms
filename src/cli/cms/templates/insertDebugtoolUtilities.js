@@ -13,7 +13,7 @@ export default function insertDebugtoolUtilities(text, onlyHTML) {
           body .display-attr:before { position: absolute; display: block; z-index: 555; font-size: 10px; background-color: rgba(255, 255, 255, 0.75); padding: 2px 5px; color: #5D5D5D; }
           .hidden-abe{ display: none!important; width: 0px !important; height: 0px!important; position: absolute; left: -10000px; top: -10000px; visibility: hidden;}
         </style>
-      </body>`
+      </body>`,
     )
   }
   return text

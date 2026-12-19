@@ -15,23 +15,23 @@ export default class EditorFiles {
   rebind() {
     let files = [].slice.call(
       document.querySelectorAll(
-        '.img-upload input[type="file"], .file-upload input[type="file"]'
-      )
+        '.img-upload input[type="file"], .file-upload input[type="file"]',
+      ),
     )
 
-    Array.prototype.forEach.call(files, file => {
+    Array.prototype.forEach.call(files, (file) => {
       file.removeEventListener('change', this._handleChangeFiles)
       file.addEventListener('change', this._handleChangeFiles)
     })
 
-    window.addEventListener('paste', e => {
-      var activeElement = document.activeElement;
+    window.addEventListener('paste', (e) => {
+      var activeElement = document.activeElement
       if (activeElement.classList.contains('file-input')) {
         var target = activeElement.parentNode.querySelector('input.file-picker')
-        target.files = e.clipboardData.files;
+        target.files = e.clipboardData.files
         this._uploadFile(target)
       }
-    });
+    })
   }
 
   _changeFiles(e) {
@@ -59,18 +59,23 @@ export default class EditorFiles {
     var xhr = new XMLHttpRequest()
     xhr.open(
       'post',
-      '/abe/upload/?baseUrl=' + window.CONFIG.FILEPATH + '&input=' + target.outerHTML + '&keepName=' + keepName,
-      true
+      '/abe/upload/?baseUrl=' +
+        window.CONFIG.FILEPATH +
+        '&input=' +
+        target.outerHTML +
+        '&keepName=' +
+        keepName,
+      true,
     )
-    xhr.upload.onprogress = e => {
+    xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) {
-        var percentage = e.loaded / e.total * 100
+        var percentage = (e.loaded / e.total) * 100
         percent.textContent = percentage.toFixed(0) + '%'
       }
     }
     xhr.onerror = () => {
       console.log(
-        'An error occurred while submitting the form. Maybe your file is too big'
+        'An error occurred while submitting the form. Maybe your file is too big',
       )
     }
     xhr.onload = () => {
@@ -86,7 +91,7 @@ export default class EditorFiles {
       if (resp.thumbs) {
         var parent = input.parentNode
         var id = input.id
-        Array.prototype.forEach.call(resp.thumbs, thumb => {
+        Array.prototype.forEach.call(resp.thumbs, (thumb) => {
           var thumdID = `${id}_${thumb.size}`
           var inputThumbs = parent.querySelector(`[data-id="${thumdID}"]`)
           if (inputThumbs != null) inputThumbs.value = thumb.name
@@ -108,13 +113,13 @@ export default class EditorFiles {
 
       var nodes = IframeNode(
         '#page-template',
-        '[data-abe-' + input.id.replace(/\./g, '-') + ']'
+        '[data-abe-' + input.id.replace(/\./g, '-') + ']',
       )
-      Array.prototype.forEach.call(nodes, node => {
+      Array.prototype.forEach.call(nodes, (node) => {
         EditorUtils.formToHtml(node, input)
       })
       this.onUpload._fire(target, input.value)
-      setTimeout(function() {
+      setTimeout(function () {
         percent.innerHTML = percentHtml
       }, 1000)
     }

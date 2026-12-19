@@ -9,7 +9,7 @@ function prepend(value, array) {
   return newArray
 }
 
-var abeProcess = function(name, args = [], callback) {
+var abeProcess = function (name, args = [], callback) {
   args = prepend(`ABE_WEBSITE=${config.root}`, args)
   args = prepend(`ABECMS_PATH=${__dirname}/../../../dist`, args)
 
@@ -36,13 +36,13 @@ var abeProcess = function(name, args = [], callback) {
     } catch (err) {
       Manager.instance.removeProcess(name)
       console.log(
-        `Manager.instance.addProcess : process fork failed on ${__dirname}/../../cli/process/${name}.js`
+        `Manager.instance.addProcess : process fork failed on ${__dirname}/../../cli/process/${name}.js`,
       )
     }
   }
 
   if (typeof proc !== 'undefined' && proc !== null) {
-    proc.on('message', function(data) {
+    proc.on('message', function (data) {
       var data = JSON.parse(data)
       callback(data)
       if (data.msg == 'exit') {

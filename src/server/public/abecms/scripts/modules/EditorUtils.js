@@ -21,11 +21,11 @@ export default class EditorUtils {
 
     if (typeof nodes === 'undefined' || nodes === null || nodes.length === 0) {
       var nodesComment = [].slice.call(
-        IframeCommentNode('#page-template', id.split('[')[0])
+        IframeCommentNode('#page-template', id.split('[')[0]),
       )
 
       if (typeof nodesComment !== 'undefined' && nodesComment !== null) {
-        Array.prototype.forEach.call(nodesComment, nodeComment => {
+        Array.prototype.forEach.call(nodesComment, (nodeComment) => {
           var attrId = target
             .getAttribute('data-id')
             .replace(/\./g, '-')
@@ -47,7 +47,7 @@ export default class EditorUtils {
                 w.scrollY +
                   bounds.top +
                   bounds.height * 0.5 -
-                  window.innerHeight * 0.5
+                  window.innerHeight * 0.5,
               )
             }
           }
@@ -56,7 +56,7 @@ export default class EditorUtils {
 
       nodes = IframeNode('#page-template', '[data-abe-' + id + ']')
     } else {
-      Array.prototype.forEach.call(nodes, node => {
+      Array.prototype.forEach.call(nodes, (node) => {
         if (node.nodeType === 8) {
           var attrId = target
             .getAttribute('data-id')
@@ -79,7 +79,7 @@ export default class EditorUtils {
                 w.scrollY +
                   bounds.top +
                   bounds.height * 0.5 -
-                  window.innerHeight * 0.5
+                  window.innerHeight * 0.5,
               )
             }
           }
@@ -94,7 +94,7 @@ export default class EditorUtils {
               w.scrollY +
                 bounds.top +
                 bounds.height * 0.5 -
-                window.innerHeight * 0.5
+                window.innerHeight * 0.5,
             )
           }
         }
@@ -107,7 +107,7 @@ export default class EditorUtils {
 
     return {
       abe: 'data-abe-' + id.replace(/\[([0-9]*)\]/g, '$1'),
-      id: id
+      id: id,
     }
   }
 
@@ -117,20 +117,20 @@ export default class EditorUtils {
     if (typeof nodes === 'undefined' || nodes === null) {
       var blockContent = IframeNode(
         '#page-template',
-        '.insert-' + attr.id.split('[')[0]
+        '.insert-' + attr.id.split('[')[0],
       )[0]
       var blockHtml = unescape(blockContent.innerHTML).replace(
         /\[0\]\./g,
-        attr.id.split('[')[0] + '[0]-'
+        attr.id.split('[')[0] + '[0]-',
       )
       blockContent.insertBefore(blockHtml, blockContent)
       nodes = IframeNode(
         '#page-template',
-        '[' + attr.abe + '="' + attr.id + '"]'
+        '[' + attr.abe + '="' + attr.id + '"]',
       )
     }
 
-    Array.prototype.forEach.call(nodes, node => {
+    Array.prototype.forEach.call(nodes, (node) => {
       if (node.nodeType === 8) {
         node.parentNode.classList.add('select-border')
       } else node.classList.add('select-border')
@@ -163,19 +163,17 @@ export default class EditorUtils {
     var dataAbeAttr
     switch (input.nodeName.toLowerCase()) {
       case 'input':
-        if (
-          (input.type == 'checkbox') ||
-          (input.type == 'radio')
-        ) {
-          const checkedOptions = input.parentNode.querySelectorAll('input:checked')
+        if (input.type == 'checkbox' || input.type == 'radio') {
+          const checkedOptions =
+            input.parentNode.querySelectorAll('input:checked')
           val = ''
-          for(var i = 0; i< checkedOptions.length; i++){
+          for (var i = 0; i < checkedOptions.length; i++) {
             val = `${val} ${checkedOptions[i].value}`
           }
 
           if (node.nodeType !== 8) {
             dataAbeAttr = node.getAttribute(
-              'data-abe-attr-' + id.replace(/\[([0-9]*)\]/g, '$1')
+              'data-abe-attr-' + id.replace(/\[([0-9]*)\]/g, '$1'),
             )
             if (typeof dataAbeAttr !== 'undefined' && dataAbeAttr !== null) {
               node.setAttribute(dataAbeAttr, val)
@@ -186,12 +184,12 @@ export default class EditorUtils {
             }
           } else {
             var commentPattern = new RegExp(
-              '(<!--' + node.data + '-->)([\\s\\S]+?)(<!--\\/ABE--->)'
+              '(<!--' + node.data + '-->)([\\s\\S]+?)(<!--\\/ABE--->)',
             )
             var res = commentPattern.exec(node.parentNode.innerHTML)
             var repl = node.parentNode.innerHTML.replace(
               res[0],
-              `<!--${node.data}-->${val}<!--/ABE--->`
+              `<!--${node.data}-->${val}<!--/ABE--->`,
             )
 
             node.parentNode.innerHTML = repl
@@ -199,7 +197,7 @@ export default class EditorUtils {
         } else {
           if (node.nodeType !== 8) {
             dataAbeAttr = node.getAttribute(
-              'data-abe-attr-' + id.replace(/\[([0-9]*)\]/g, '$1')
+              'data-abe-attr-' + id.replace(/\[([0-9]*)\]/g, '$1'),
             )
             if (typeof dataAbeAttr !== 'undefined' && dataAbeAttr !== null) {
               node.setAttribute(dataAbeAttr, val)
@@ -210,12 +208,12 @@ export default class EditorUtils {
             }
           } else {
             var commentPattern = new RegExp(
-              '(<!--' + node.data + '-->[\\s\\S]+?\\/ABE--->)'
+              '(<!--' + node.data + '-->[\\s\\S]+?\\/ABE--->)',
             )
             var res = commentPattern.exec(node.parentNode.innerHTML)
             var repl = node.parentNode.innerHTML.replace(
               res[0],
-              '<!--' + node.data + '-->' + val + '<!--/ABE--->'
+              '<!--' + node.data + '-->' + val + '<!--/ABE--->',
             )
 
             node.parentNode.innerHTML = repl
@@ -226,7 +224,7 @@ export default class EditorUtils {
       case 'textarea':
         if (node.nodeType === 8) {
           var commentPattern = new RegExp(
-            '(<!--' + node.data + '-->[\\s\\S]+?\\/ABE--->)'
+            '(<!--' + node.data + '-->[\\s\\S]+?\\/ABE--->)',
           )
           var res = commentPattern.exec(node.parentNode.innerHTML)
           var repl = node.parentNode.innerHTML
@@ -274,10 +272,10 @@ export default class EditorUtils {
       case 'select':
         var key = node.getAttribute('data-abe-' + id)
         dataAbeAttr = node.getAttribute(
-          'data-abe-attr-' + id.replace(/\[([0-9]*)\]/g, '$1')
+          'data-abe-attr-' + id.replace(/\[([0-9]*)\]/g, '$1'),
         )
         var dataAbeAttrEscaped = unescape(
-          node.getAttribute('data-abe-attr-escaped')
+          node.getAttribute('data-abe-attr-escaped'),
         )
         var option = input.querySelector('option:checked')
         if (typeof option !== 'undefined' && option !== null) {
@@ -285,7 +283,7 @@ export default class EditorUtils {
           if (typeof dataAbeAttr !== 'undefined' && dataAbeAttr !== null) {
             try {
               var template = Handlebars.compile(dataAbeAttrEscaped, {
-                noEscape: true
+                noEscape: true,
               })
               var json = {}
               json[key] = val

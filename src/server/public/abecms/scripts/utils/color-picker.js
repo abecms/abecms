@@ -31,7 +31,7 @@ export default class ColorPicker {
         'ffdff7',
         'ffdfef',
         'ffdfe7',
-        'ffffff'
+        'ffffff',
       ],
       [
         'ffbfbf',
@@ -58,7 +58,7 @@ export default class ColorPicker {
         'ffbfef',
         'ffbfdf',
         'ffbfcf',
-        'ebebeb'
+        'ebebeb',
       ],
       [
         'ff9f9f',
@@ -85,7 +85,7 @@ export default class ColorPicker {
         'ff9fe7',
         'ff9fcf',
         'ff9fb7',
-        'd7d7d7'
+        'd7d7d7',
       ],
       [
         'ff7f7f',
@@ -112,7 +112,7 @@ export default class ColorPicker {
         'ff7fdf',
         'ff7fbf',
         'ff7f9f',
-        'c4c4c4'
+        'c4c4c4',
       ],
       [
         'ff5f5f',
@@ -139,7 +139,7 @@ export default class ColorPicker {
         'ff5fd7',
         'ff5faf',
         'ff5f87',
-        'b0b0b0'
+        'b0b0b0',
       ],
       [
         'ff3f3f',
@@ -166,7 +166,7 @@ export default class ColorPicker {
         'ff3fcf',
         'ff3f9f',
         'ff3f6f',
-        '9c9c9c'
+        '9c9c9c',
       ],
       [
         'ff1f1f',
@@ -193,7 +193,7 @@ export default class ColorPicker {
         'ff1fc7',
         'ff1f8f',
         'ff1f57',
-        '898989'
+        '898989',
       ],
       [
         'ff0000',
@@ -220,7 +220,7 @@ export default class ColorPicker {
         'ff00bf',
         'ff007f',
         'ff003f',
-        '757575'
+        '757575',
       ],
       [
         'df0000',
@@ -247,7 +247,7 @@ export default class ColorPicker {
         'df00a7',
         'df006f',
         'df0037',
-        '626262'
+        '626262',
       ],
       [
         'bf0000',
@@ -274,7 +274,7 @@ export default class ColorPicker {
         'bf008f',
         'bf005f',
         'bf002f',
-        '4e4e4e'
+        '4e4e4e',
       ],
       [
         '9f0000',
@@ -301,7 +301,7 @@ export default class ColorPicker {
         '9f0077',
         '9f004f',
         '9f0027',
-        '3a3a3a'
+        '3a3a3a',
       ],
       [
         '7f0000',
@@ -328,7 +328,7 @@ export default class ColorPicker {
         '7f005f',
         '7f003f',
         '7f001f',
-        '272727'
+        '272727',
       ],
       [
         '5f0000',
@@ -355,7 +355,7 @@ export default class ColorPicker {
         '5f0047',
         '5f002f',
         '5f0017',
-        '131313'
+        '131313',
       ],
       [
         '3f0000',
@@ -382,16 +382,16 @@ export default class ColorPicker {
         '3f002f',
         '3f001f',
         '3f000f',
-        '000000'
-      ]
+        '000000',
+      ],
     ]
 
     var colorHTML = `<table cellpadding="0" cellspacing="0">
                       <tbody>`
 
-    this.colors.forEach(color => {
+    this.colors.forEach((color) => {
       colorHTML += '<tr>'
-      color.forEach(color => {
+      color.forEach((color) => {
         colorHTML += `<td class="wysiwyg-toolbar-color" title="#${color}" style="background-color:#${color};"></td>`
       })
       colorHTML += '</tr>'
@@ -406,7 +406,7 @@ export default class ColorPicker {
 
   bindEvt() {
     this.onColor = on(this)
-    this.wrapper.addEventListener('click', e => {
+    this.wrapper.addEventListener('click', (e) => {
       var target = e.target
       if (target.classList.contains('wysiwyg-toolbar-color')) {
         this.onColor._fire(target.getAttribute('title'))

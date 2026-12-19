@@ -18,18 +18,18 @@ export default class FormCreate {
 
       // constantes variables DOM elements
       this._previewPostPath = this._form.querySelector(
-        '[data-post-path-preview]'
+        '[data-post-path-preview]',
       )
 
       this._formInputs = [].slice.call(
-        this._form.querySelectorAll('input, select')
+        this._form.querySelectorAll('input, select'),
       )
       this._precontribTemplate = [].slice.call(
-        this._form.querySelectorAll('[data-precontrib-templates]')
+        this._form.querySelectorAll('[data-precontrib-templates]'),
       )
 
       this._selectTemplate = this._form.querySelector(
-        '[data-id="abe_meta.template"]'
+        '[data-id="abe_meta.template"]',
       )
       this._showHideSelect(this._selectTemplate)
       this._handleBtnSelectTemplate = this._btnSelectTemplate.bind(this)
@@ -38,9 +38,8 @@ export default class FormCreate {
       this._btnCreate = this._form.querySelector('[data-abe-create]')
       this._btnUpdate = this._form.querySelector('[data-abe-update]')
       this._btnDuplicate = this._form.querySelector('[data-abe-duplicate]')
-      this._handleBtnDuplicateManagerClick = this._btnDuplicateManagerClick.bind(
-        this
-      )
+      this._handleBtnDuplicateManagerClick =
+        this._btnDuplicateManagerClick.bind(this)
       this._handleBtnUpdateManagerClick = this._btnUpdateManagerClick.bind(this)
       this._handleBtnCreateManagerClick = this._btnCreateManagerClick.bind(this)
       this._handleBlurEvent = this._blurEvent.bind(this)
@@ -64,14 +63,14 @@ export default class FormCreate {
 
   _updateBlocks() {
     this._formInputs = [].slice.call(
-      this._form.querySelectorAll('input, select')
+      this._form.querySelectorAll('input, select'),
     )
     Array.prototype.forEach.call(
       this._formInputs,
-      function(input) {
+      function (input) {
         input.removeEventListener('blur', this._handleBlurEvent)
         input.addEventListener('blur', this._handleBlurEvent)
-      }.bind(this)
+      }.bind(this),
     )
     this._setSlug(false)
   }
@@ -80,13 +79,13 @@ export default class FormCreate {
     if (typeof this._btnUpdate !== 'undefined' && this._btnUpdate !== null) {
       this._btnUpdate.addEventListener(
         'click',
-        this._handleBtnUpdateManagerClick
+        this._handleBtnUpdateManagerClick,
       ) // click update metadata
     }
     if (typeof this._btnCreate !== 'undefined' && this._btnCreate !== null) {
       this._btnCreate.addEventListener(
         'click',
-        this._handleBtnCreateManagerClick
+        this._handleBtnCreateManagerClick,
       ) // click update metadata
     }
     if (
@@ -95,7 +94,7 @@ export default class FormCreate {
     ) {
       this._btnDuplicate.addEventListener(
         'click',
-        this._handleBtnDuplicateManagerClick
+        this._handleBtnDuplicateManagerClick,
       ) // click duplicate content
     }
     if (typeof this._form !== 'undefined' && this._form !== null) {
@@ -107,15 +106,15 @@ export default class FormCreate {
     ) {
       this._selectTemplate.addEventListener(
         'change',
-        this._handleBtnSelectTemplate
+        this._handleBtnSelectTemplate,
       )
     }
 
     Array.prototype.forEach.call(
       this._formInputs,
-      function(input) {
+      function (input) {
         input.addEventListener('blur', this._handleBlurEvent)
-      }.bind(this)
+      }.bind(this),
     )
   }
 
@@ -127,18 +126,18 @@ export default class FormCreate {
     this._selectedTemplate = target.value
     Array.prototype.forEach.call(
       this._precontribTemplate,
-      function(input) {
+      function (input) {
         var linkedTpl = input
           .getAttribute('data-precontrib-templates')
           .split(',')
         var found = false
         Array.prototype.forEach.call(
           linkedTpl,
-          function(tpl) {
+          function (tpl) {
             if (tpl === this._selectedTemplate) {
               found = true
             }
-          }.bind(this)
+          }.bind(this),
         )
 
         if (found) {
@@ -146,7 +145,7 @@ export default class FormCreate {
         } else {
           input.style.display = 'none'
         }
-      }.bind(this)
+      }.bind(this),
     )
   }
 
@@ -161,7 +160,7 @@ export default class FormCreate {
     if (this._selectedTemplate != null && this._selectedTemplate != '') {
       Array.prototype.forEach.call(
         this._formInputs,
-        function(input) {
+        function (input) {
           if (input.getAttribute('data-slug-type') == 'path') {
             if (input.parentNode.classList.contains('hidden')) {
               return
@@ -202,7 +201,7 @@ export default class FormCreate {
               if (input.nodeName === 'SELECT' && maxlength != '1') {
                 var checked = input.querySelectorAll('option:checked')
                 value = []
-                Array.prototype.forEach.call(checked, check => {
+                Array.prototype.forEach.call(checked, (check) => {
                   if (check.value !== '') {
                     if (
                       check.value.indexOf('{') > -1 ||
@@ -217,13 +216,13 @@ export default class FormCreate {
                 setObjByString(addTo, id, value)
               } else if (autocomplete) {
                 var results = input.parentNode.querySelectorAll(
-                  '.autocomplete-result'
+                  '.autocomplete-result',
                 )
                 addTo[id] = []
                 var mergedValues = []
                 Array.prototype.forEach.call(
                   results,
-                  function(result) {
+                  function (result) {
                     var resultValue = result.getAttribute('value')
                     if (resultValue.indexOf('{') > -1) {
                       try {
@@ -233,7 +232,7 @@ export default class FormCreate {
                         mergedValues.push(value)
                       }
                     }
-                  }.bind(this)
+                  }.bind(this),
                 )
                 setObjByString(addTo, id, mergedValues)
                 if (required && addTo[id].length == 0) {
@@ -263,32 +262,33 @@ export default class FormCreate {
               }
             }
           }
-        }.bind(this)
+        }.bind(this),
       )
 
       var slug = slugs[this._selectedTemplate]
       var template = Handlebars.compile(slug)
       slug = template(values)
-      slug = slug.replace(/\//g, '__abe_escape_slash__')
-            .replace(/&#x27;/gi,'')
-            .replace(/&quot;/gi,'')
-            .replace(/&#x60;/gi,'')
-            .replace(/&#x3D;/gi,'')
-            .replace(/&amp;/gi,'')
-            .replace(/&lt;/gi,'')
-            .replace(/&gt;/gi,'')
+      slug = slug
+        .replace(/\//g, '__abe_escape_slash__')
+        .replace(/&#x27;/gi, '')
+        .replace(/&quot;/gi, '')
+        .replace(/&#x60;/gi, '')
+        .replace(/&#x3D;/gi, '')
+        .replace(/&amp;/gi, '')
+        .replace(/&lt;/gi, '')
+        .replace(/&gt;/gi, '')
       slug = slugify(slug, {remove: /[$*+~.()'"!\:@§^,;]/g})
       slug = slug.replace(/__abe_escape_slash__/g, '/')
 
       var slugPaths = this._form.querySelectorAll('[data-slug-type=path]')
-      Array.prototype.forEach.call(slugPaths, function(slugPath) {
+      Array.prototype.forEach.call(slugPaths, function (slugPath) {
         var isStructureFolder =
           slugPath.parentNode.getAttribute('data-shown') != null
         if (
           slugPath.value != null &&
           slugPath.value != '' &&
-          (isStructureFolder &&
-            !slugPath.parentNode.classList.contains('hidden'))
+          isStructureFolder &&
+          !slugPath.parentNode.classList.contains('hidden')
         ) {
           postPath += slugPath.value + '/'
         }
@@ -300,18 +300,18 @@ export default class FormCreate {
 
     var breadcrumbs = postPath.split('/')
     var breadcrumbsHtml = ''
-    Array.prototype.forEach.call(breadcrumbs, function(breadcrumb) {
+    Array.prototype.forEach.call(breadcrumbs, function (breadcrumb) {
       var breadcrumbNames = breadcrumb.split('-')
       breadcrumbsHtml += '<li>'
       Array.prototype.forEach.call(
         breadcrumbNames,
-        function(breadcrumbName) {
+        function (breadcrumbName) {
           if (breadcrumbName == '' && showErrors) {
             breadcrumbsHtml += '<span class="btn-danger">...</span>-'
           } else {
             breadcrumbsHtml += '<span>' + breadcrumbName + '</span>-'
           }
-        }.bind(this)
+        }.bind(this),
       )
       breadcrumbsHtml = breadcrumbsHtml.replace(/-$/, '')
       breadcrumbsHtml += '</li>'
@@ -322,7 +322,7 @@ export default class FormCreate {
     return {
       isValid: isValid,
       postPath: postPath,
-      values: values
+      values: values,
     }
   }
 
@@ -342,7 +342,7 @@ export default class FormCreate {
             res.postPath,
           body: toSave,
           headers: {},
-          method: 'post'
+          method: 'post',
         },
         (code, responseText) => {
           this._isSaving = false
@@ -360,7 +360,7 @@ export default class FormCreate {
             console.log(responseText)
             alert('error')
           }
-        }
+        },
       )
     }
   }

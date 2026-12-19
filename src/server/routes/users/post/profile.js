@@ -3,7 +3,7 @@ import {User} from '../../../../cli'
 // The only fields a user may change on their own profile.
 export const PROFILE_FIELDS = ['name', 'email']
 
-var route = function(req, res) {
+var route = function (req, res) {
   var user = res.user
   if (user == null) return res.redirect('/abe/users/login')
   var body = req.body
@@ -28,11 +28,11 @@ var route = function(req, res) {
       var toUpdate = {
         id: user.id,
         password: body.password,
-        username: user.username
+        username: user.username,
       }
       var resultUpdatePassword = User.operations.updatePassword(
         toUpdate,
-        toUpdate.password
+        toUpdate.password,
       )
       if (resultUpdatePassword.success === 0) {
         req.flash('error', resultUpdatePassword.message)

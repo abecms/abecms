@@ -30,7 +30,7 @@ export function filter(arr, attr, value) {
  */
 export function facet(arr, attrs, value) {
   let searches = []
-  Array.prototype.forEach.call(attrs, attr => {
+  Array.prototype.forEach.call(attrs, (attr) => {
     let attrPath = attr.split('.')
     searches.push(attrPath)
   })
@@ -42,7 +42,7 @@ export function facet(arr, attrs, value) {
   for (; i < len; i += 1) {
     let elt = arr[i]
     let found = false
-    Array.prototype.forEach.call(searches, search => {
+    Array.prototype.forEach.call(searches, (search) => {
       let j = 0
       let a = arr[i]
       while (j < search.length) {
@@ -97,8 +97,9 @@ export function removeByAttr(arr, attr, value) {
   while (i--) {
     if (
       arr[i] &&
-      arr[i].hasOwnProperty(attr) &&
-      (arguments.length > 2 && arr[i][attr] === value)
+      Object.hasOwn(arr[i], attr) &&
+      arguments.length > 2 &&
+      arr[i][attr] === value
     ) {
       arr.splice(i, 1)
     }

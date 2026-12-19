@@ -22,9 +22,9 @@ var route = function route(req, res) {
     roles: roles,
     isMembers: true,
     manager: {
-      config: JSON.stringify(config)
+      config: JSON.stringify(config),
     },
-    abeVersion: pkg.version
+    abeVersion: pkg.version,
   })
 
   return res.send(tmp)

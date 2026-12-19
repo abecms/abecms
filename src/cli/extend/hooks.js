@@ -41,7 +41,7 @@ class Hooks {
 
       args[0] = abeExtend.plugins.instance.hooks.apply(
         abeExtend.plugins.instance,
-        [fn].concat(args)
+        [fn].concat(args),
       )
     } else {
       args = ['']

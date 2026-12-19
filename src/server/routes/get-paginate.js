@@ -7,7 +7,7 @@ import {config, abeExtend, Manager} from '../../cli'
  * @param  {Function} next [description]
  * @return {[type]}        [description]
  */
-var route = function(req, res, next) {
+var route = function (req, res, next) {
   var start = 0
   var length = 25
   var sortField = 'date'
@@ -16,7 +16,7 @@ var route = function(req, res, next) {
 
   var values = ['date', 'abe_meta.link', 'abe_meta.template', 'date']
   var i = 4
-  Array.prototype.forEach.call(config.users.workflow, flow => {
+  Array.prototype.forEach.call(config.users.workflow, (flow) => {
     values[i] = 'abe_meta.' + flow
     ++i
   })
@@ -49,7 +49,7 @@ var route = function(req, res, next) {
     length,
     sortField,
     sortOrder,
-    search
+    search,
   )
 
   if (typeof req.query.draw !== 'undefined') {

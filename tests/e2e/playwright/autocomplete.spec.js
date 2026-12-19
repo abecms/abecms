@@ -22,9 +22,9 @@ test.describe('autocomplete', () => {
     await expect(page.locator('#colors\\.single')).toContainText('vert')
     await page.locator('#colors\\.multiple').selectOption({index: 1})
     await page.locator('[data-parent-id="colors.multiple"]').waitFor()
-    await expect(page.locator('[data-parent-id="colors.multiple"]')).toContainText(
-      'rouge',
-    )
+    await expect(
+      page.locator('[data-parent-id="colors.multiple"]'),
+    ).toContainText('rouge')
     await page.locator('[data-parent-id="colors.multiple"] span').click()
     await expect(
       page.locator('[data-parent-id="colors.multiple"]'),
@@ -70,9 +70,11 @@ test.describe('autocomplete', () => {
       page.locator('[data-parent-id="reference.multiple"]'),
     ).toContainText('test 2')
     await page.locator('#reference\\.autocomplete').click()
-    await page.locator('#reference\\.autocomplete').pressSequentially('test 2', {
-      delay: 100,
-    })
+    await page
+      .locator('#reference\\.autocomplete')
+      .pressSequentially('test 2', {
+        delay: 100,
+      })
     const refResult = page
       .locator('#reference .autocomplete-result-wrapper .autocomplete-result')
       .filter({hasText: 'test 2'})
@@ -80,9 +82,7 @@ test.describe('autocomplete', () => {
     try {
       await refResult.waitFor({state: 'visible', timeout: 5000})
       await refResult.click()
-      await page
-        .locator('[data-parent-id="reference.autocomplete"]')
-        .waitFor()
+      await page.locator('[data-parent-id="reference.autocomplete"]').waitFor()
       await expect(
         page.locator('[data-parent-id="reference.autocomplete"]'),
       ).toContainText('test 2')
@@ -100,7 +100,7 @@ test.describe('autocomplete', () => {
   test('The autocomplete article is deleted in the manager', async ({page}) => {
     await page.goto('/abe/editor')
     await page.waitForTimeout(1000)
-    page.once('dialog', dialog => dialog.accept())
+    page.once('dialog', (dialog) => dialog.accept())
     await page
       .locator('#navigation-list tbody tr')
       .first()

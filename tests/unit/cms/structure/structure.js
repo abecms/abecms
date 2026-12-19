@@ -1,33 +1,27 @@
 import chai from 'chai'
 import path from 'path'
-import sinonChai from'sinon-chai'
+import sinonChai from 'sinon-chai'
 chai.use(sinonChai)
 import sinon from 'sinon'
-import {
-  cmsStructure,
-  coreUtils,
-  config
-} from '../../../../src/cli'
+import {cmsStructure, coreUtils, config} from '../../../../src/cli'
 
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
-describe('cmsStructure', function() {
-
+describe('cmsStructure', function () {
   var folderPath = '/my/folder/path'
-  
+
   /**
    * cmsStructure.structure.editStructure
-   * 
+   *
    */
-  it('cmsStructure.structure.editStructure()', function() {
-    this.sinon = sinon.sandbox;
-    var stub = sinon.stub(coreUtils.file, "removeFolder")
+  it('cmsStructure.structure.editStructure()', function () {
+    this.sinon = sinon.sandbox
+    var stub = sinon.stub(coreUtils.file, 'removeFolder')
     stub.returns('')
     var result = cmsStructure.structure.editStructure('remove', folderPath)
     chai.expect(result).to.not.be.undefined
     chai.expect(result).to.equal(folderPath)
     sinon.assert.calledOnce(coreUtils.file.removeFolder)
     coreUtils.file.removeFolder.restore()
-  });
-
-});
+  })
+})

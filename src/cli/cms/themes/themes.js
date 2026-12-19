@@ -85,7 +85,8 @@ export async function downloadTheme(value) {
       throw new Error('theme archive too large')
     }
     const buffer = Buffer.from(await res.arrayBuffer())
-    if (buffer.length > MAX_THEME_SIZE) throw new Error('theme archive too large')
+    if (buffer.length > MAX_THEME_SIZE)
+      throw new Error('theme archive too large')
     fse.writeFileSync(pathToZip, buffer)
 
     // extract-zip 2 is promise-based and refuses entries outside `dir`

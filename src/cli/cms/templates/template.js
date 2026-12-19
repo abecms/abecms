@@ -8,25 +8,25 @@ import {
   cmsData,
   abeExtend,
   cmsTemplates,
-  cmsOperations
+  cmsOperations,
 } from '../../'
 
 export function getTemplatesAndPartials(templatesPath, partialsPath) {
   let allFiles = []
-  var p = new Promise(resolve => {
+  var p = new Promise((resolve) => {
     const extension = '.' + config.files.templates.extension
     return coreUtils.file
       .getFiles(templatesPath, true, extension)
-      .then(function(files) {
+      .then(function (files) {
         allFiles = allFiles.concat(files)
         return coreUtils.file
           .getFiles(partialsPath, true, extension)
-          .then(function(files) {
+          .then(function (files) {
             allFiles = allFiles.concat(files)
             return resolve(allFiles)
           })
       })
-      .catch(e => {
+      .catch((e) => {
         console.log('Error: template.getTemplatesAndPartials', e.stack)
       })
   })
@@ -45,7 +45,7 @@ export function addOrder(text) {
     var negIndex = -1
 
     // We create an array of keys/order and put -1 for keys without order
-    Array.prototype.forEach.call(matches, match => {
+    Array.prototype.forEach.call(matches, (match) => {
       if (typeof match !== 'undefined' && match !== null) {
         var orderAttr = cmsData.regex.getAttr(match, 'order')
         var keyAttr = cmsData.regex.getAttr(match, 'key')
@@ -67,7 +67,7 @@ export function addOrder(text) {
     orderTab.sort(coreUtils.sort.predicatBy('order', -1))
 
     // And increment the not ordered ones beginning with the last order found + 1
-    Array.prototype.forEach.call(orderTab, obj => {
+    Array.prototype.forEach.call(orderTab, (obj) => {
       if (obj.order < 0) {
         max = max + 1
         arrayKey[obj.key] = max
@@ -77,7 +77,7 @@ export function addOrder(text) {
     })
 
     // Then we put order attribute to each abe tag not ordered
-    Array.prototype.forEach.call(matches, match => {
+    Array.prototype.forEach.call(matches, (match) => {
       if (typeof match !== 'undefined' && match !== null) {
         var orderAttr = cmsData.regex.getAttr(match, 'order')
         var keyAttr = cmsData.regex.getAttr(match, 'key')
@@ -88,7 +88,7 @@ export function addOrder(text) {
         ) {
           var matchOrder = match.replace(
             /\}\}$/,
-            ` order='${arrayKey[keyAttr]}'}}`
+            ` order='${arrayKey[keyAttr]}'}}`,
           )
           text = text.replace(match, matchOrder)
         }
@@ -121,7 +121,7 @@ export function includePartials(text, json) {
   var abeImports = cmsTemplates.template.getAbeImport(text)
   var duplicateImports = duplicateImports || []
 
-  Array.prototype.forEach.call(abeImports, abeImport => {
+  Array.prototype.forEach.call(abeImports, (abeImport) => {
     var obj = cmsData.attributes.getAll(abeImport, {})
 
     var file = obj.file
@@ -134,7 +134,7 @@ export function includePartials(text, json) {
 
     file = cmsData.attributes.getValueFromAttribute(file, json)
     if (Object.prototype.toString.call(file) === '[object Array]') {
-      Array.prototype.forEach.call(file, f => {
+      Array.prototype.forEach.call(file, (f) => {
         if (coreUtils.file.exist(f)) {
           if (duplicateImports[f] != null) {
             var tmpFile = fs.readFileSync(f, 'utf8')
@@ -146,12 +146,12 @@ export function includePartials(text, json) {
                   match[0],
                   match[0].replace(
                     match[1],
-                    match[1] + '_' + duplicateImports[f]
-                  )
+                    match[1] + '_' + duplicateImports[f],
+                  ),
                 )
                 tmpFile = tmpFile.replace(
                   new RegExp(`\{\{${match[1]}`, 'g'),
-                  '{{' + match[1] + '_' + duplicateImports[f]
+                  '{{' + match[1] + '_' + duplicateImports[f],
                 )
               }
             }
@@ -161,7 +161,7 @@ export function includePartials(text, json) {
             duplicateImports[f] = 1
             partial += cmsTemplates.template.includePartials(
               fs.readFileSync(f, 'utf8'),
-              json
+              json,
             )
           }
         }
@@ -178,12 +178,12 @@ export function includePartials(text, json) {
                 match[0],
                 match[0].replace(
                   match[1],
-                  match[1] + '_' + duplicateImports[file]
-                )
+                  match[1] + '_' + duplicateImports[file],
+                ),
               )
               tmpFile = tmpFile.replace(
                 new RegExp(`\{\{${match[1]}`, 'g'),
-                '{{' + match[1] + '_' + duplicateImports[file]
+                '{{' + match[1] + '_' + duplicateImports[file],
               )
             }
           }
@@ -194,7 +194,7 @@ export function includePartials(text, json) {
           duplicateImports[file] = 1
           partial = cmsTemplates.template.includePartials(
             fs.readFileSync(file, 'utf8'),
-            json
+            json,
           )
         }
       }
@@ -211,10 +211,10 @@ export function translate(text) {
   var matches = text.match(importReg)
 
   if (typeof matches !== 'undefined' && matches !== null) {
-    Array.prototype.forEach.call(matches, match => {
+    Array.prototype.forEach.call(matches, (match) => {
       var splitedMatches = match.split('{{abe ')
 
-      Array.prototype.forEach.call(splitedMatches, splitedMatch => {
+      Array.prototype.forEach.call(splitedMatches, (splitedMatch) => {
         var currentMatch = `{{abe ${splitedMatch}`
         if (/({{abe.*type=[\'|\"]translate.*}})/.test(currentMatch)) {
           var locale = cmsData.regex.getAttr(currentMatch, 'locale')
@@ -224,7 +224,7 @@ export function translate(text) {
 
           text = text.replace(
             cmsData.regex.escapeTextToRegex(currentMatch, 'g'),
-            replace
+            replace,
           )
         }
       })
@@ -247,7 +247,7 @@ export function getTemplate(file, json = {}) {
   }
   file = path.join(
     Manager.instance.pathTemplates,
-    file + '.' + config.files.templates.extension
+    file + '.' + config.files.templates.extension,
   )
   if (coreUtils.file.exist(file)) {
     text = fs.readFileSync(file, 'utf8')
@@ -279,7 +279,7 @@ export function getVariablesInWhere(where) {
         ar.push(where.right.value.replace(/\{\{(.*?)\}\}/, '$1'))
       }
     } else {
-      where.right.value.forEach(function(value) {
+      where.right.value.forEach(function (value) {
         if (value.column.indexOf('{{') > -1) {
           ar.push(value.column.replace(/\{\{(.*?)\}\}/, '$1'))
         }
@@ -324,8 +324,8 @@ export function recurseWhereVariables(where) {
 
 export function getTemplatesTexts(templatesList, json) {
   var templates = []
-  var p = new Promise(resolve => {
-    Array.prototype.forEach.call(templatesList, file => {
+  var p = new Promise((resolve) => {
+    Array.prototype.forEach.call(templatesList, (file) => {
       var template = fs.readFileSync(file, 'utf8')
       template = cmsTemplates.template.includePartials(template, json)
       var name = file
@@ -334,7 +334,7 @@ export function getTemplatesTexts(templatesList, json) {
       templates.push({
         name: name,
         path: file,
-        template: template
+        template: template,
       })
     })
     resolve(templates)
@@ -346,7 +346,7 @@ export function getTemplatesTexts(templatesList, json) {
 export function execRequestColumns(tpl) {
   var ar = []
   var matches = cmsData.regex.getAbeTypeDataList(tpl)
-  Array.prototype.forEach.call(matches, match => {
+  Array.prototype.forEach.call(matches, (match) => {
     var obj = cmsData.attributes.getAll(match, {})
     var type = cmsData.sql.getSourceType(obj.sourceString)
     switch (type) {
@@ -356,13 +356,13 @@ export function execRequestColumns(tpl) {
           typeof request.columns !== 'undefined' &&
           request.columns !== null
         ) {
-          Array.prototype.forEach.call(request.columns, column => {
+          Array.prototype.forEach.call(request.columns, (column) => {
             ar.push(column)
           })
         }
         if (typeof request.where !== 'undefined' && request.where !== null) {
           ar = ar.concat(
-            cmsTemplates.template.recurseWhereVariables(request.where)
+            cmsTemplates.template.recurseWhereVariables(request.where),
           )
         }
     }
@@ -373,13 +373,13 @@ export function execRequestColumns(tpl) {
 
 export function getAbeRequestWhereKeysFromTemplates(templatesList) {
   var whereKeys = []
-  var p = new Promise(resolve => {
-    Array.prototype.forEach.call(templatesList, file => {
+  var p = new Promise((resolve) => {
+    Array.prototype.forEach.call(templatesList, (file) => {
       whereKeys = whereKeys.concat(
-        cmsTemplates.template.execRequestColumns(file.template)
+        cmsTemplates.template.execRequestColumns(file.template),
       )
     })
-    whereKeys = whereKeys.filter(function(item, pos) {
+    whereKeys = whereKeys.filter(function (item, pos) {
       item = item.split('.')[0].split('[')[0]
       return whereKeys.indexOf(item) == pos
     })
@@ -400,10 +400,9 @@ export function setAbeSlugDefaultValueIfDoesntExist(templateText) {
 
 export function getAbeSlugFromTemplates(templatesList) {
   var slugs = {}
-  Array.prototype.forEach.call(templatesList, file => {
-    var templateText = cmsTemplates.template.setAbeSlugDefaultValueIfDoesntExist(
-      file.template
-    )
+  Array.prototype.forEach.call(templatesList, (file) => {
+    var templateText =
+      cmsTemplates.template.setAbeSlugDefaultValueIfDoesntExist(file.template)
     var matchesSlug = cmsData.regex.getTagAbeWithType(templateText, 'slug')
     var obj = cmsData.attributes.getAll(matchesSlug[0], {})
     slugs[file.name] = obj.sourceString
@@ -435,17 +434,18 @@ export function setAbePrecontribDefaultValueIfDoesntExist(templateText) {
 export function getAbePrecontribFromTemplates(templatesList) {
   var precontributionTemplate = []
 
-  Array.prototype.forEach.call(templatesList, file => {
-    var templateText = cmsTemplates.template.setAbePrecontribDefaultValueIfDoesntExist(
-      file.template
-    )
+  Array.prototype.forEach.call(templatesList, (file) => {
+    var templateText =
+      cmsTemplates.template.setAbePrecontribDefaultValueIfDoesntExist(
+        file.template,
+      )
     templateText = templateText.replace(
       /(?!.*?tab=['|"]slug)(\{\{abe(.*?)\}\})/gms,
-      ''
+      '',
     )
     templateText = templateText.replace(
       /(\{\{abe.+)(\}\})/g,
-      `$1 precontribTemplate="${file.name}"$2`
+      `$1 precontribTemplate="${file.name}"$2`,
     )
     precontributionTemplate.push(templateText)
   })
@@ -459,14 +459,14 @@ export function getStructureAndTemplates() {
 
   result.structure = coreUtils.file.getFoldersSync(
     Manager.instance.pathStructure,
-    true
+    true,
   )
   let templatePaths = coreUtils.file.getFilesSync(
     Manager.instance.pathTemplates,
     true,
-    extension
+    extension,
   )
-  Array.prototype.forEach.call(templatePaths, templatePath => {
+  Array.prototype.forEach.call(templatePaths, (templatePath) => {
     let additionalPath = path
       .dirname(templatePath)
       .replace(Manager.instance.pathTemplates, '')
@@ -483,11 +483,11 @@ export function getAutoCreatePostFromTemplatePathAndName(templateTag) {
   var source = cmsData.regex.getAttr(templateTag, 'source')
   var name = ''
   var pathName = ''
-  if(source != null){
+  if (source != null) {
     source = source.split('/')
     name = source.pop()
     pathName = source.join('/')
-    pathName = (pathName.trim() == '') ? '/' : pathName
+    pathName = pathName.trim() == '' ? '/' : pathName
   }
 
   return {
@@ -497,25 +497,41 @@ export function getAutoCreatePostFromTemplatePathAndName(templateTag) {
 }
 
 export function autoCreatePostFromTemplate(data, templatePath) {
-  const tplInfos = getAutoCreatePostFromTemplatePathAndName(cmsData.regex.getTagAbeWithType(data, 'slug'))
+  const tplInfos = getAutoCreatePostFromTemplatePathAndName(
+    cmsData.regex.getTagAbeWithType(data, 'slug'),
+  )
   let tplName = templatePath.split('/')
   tplName = tplName[tplName.length - 1]
-  coreUtils.file.getFiles(Manager.instance.pathData, false).then(function(items) {
-    var found = false
-    for(var key in items){
-      var file = cmsData.fileAttr.delete(items[key])
-      if(file === path.join(Manager.instance.pathData, tplInfos.name + '.json')){
-        found = true
-        break;
+  coreUtils.file
+    .getFiles(Manager.instance.pathData, false)
+    .then(function (items) {
+      var found = false
+      for (var key in items) {
+        var file = cmsData.fileAttr.delete(items[key])
+        if (
+          file === path.join(Manager.instance.pathData, tplInfos.name + '.json')
+        ) {
+          found = true
+          break
+        }
       }
-    }
-    if (!found) {
-      console.log('tplInfos.pathName', tplInfos.pathName, 'tplInfos.name', tplInfos.name, 'path', path.join(tplInfos.pathName, tplInfos.name));
+      if (!found) {
+        console.log(
+          'tplInfos.pathName',
+          tplInfos.pathName,
+          'tplInfos.name',
+          tplInfos.name,
+          'path',
+          path.join(tplInfos.pathName, tplInfos.name),
+        )
 
-      cmsOperations.create(tplName, path.join(tplInfos.pathName, tplInfos.name), { body: {} })
-    }
-
-  })
+        cmsOperations.create(
+          tplName,
+          path.join(tplInfos.pathName, tplInfos.name),
+          {body: {}},
+        )
+      }
+    })
 }
 
 export function autoCreatePostFromTemplates(templatePaths) {
@@ -523,19 +539,31 @@ export function autoCreatePostFromTemplates(templatePaths) {
   var index = 0
   var p = new Promise((resolve) => {
     Array.prototype.forEach.call(templatePaths, (templatePath) => {
-      fs.readFile(templatePath.path,'utf8', function read(err, data) {
-        if(err) console.log("Error getStructureAndTemplates() : ", err)
+      fs.readFile(templatePath.path, 'utf8', function read(err, data) {
+        if (err) console.log('Error getStructureAndTemplates() : ', err)
         var templateTag = cmsData.regex.getTagAbeWithType(data, 'template')
-        if(templateTag.length > 0) {
+        if (templateTag.length > 0) {
           var templateTagAttrs = cmsData.attributes.getAll(templateTag[0])
-          if(templateTagAttrs['auto-create'] != null && JSON.parse(templateTagAttrs['auto-create'].toLowerCase()) === true) {
-            autoCreatePostFromTemplates.push({data, templatePath: templatePath.path})
+          if (
+            templateTagAttrs['auto-create'] != null &&
+            JSON.parse(templateTagAttrs['auto-create'].toLowerCase()) === true
+          ) {
+            autoCreatePostFromTemplates.push({
+              data,
+              templatePath: templatePath.path,
+            })
           }
         }
-        if(++index === templatePaths.length) {
-          Array.prototype.forEach.call(autoCreatePostFromTemplates, (template) => {
-            cmsTemplates.template.autoCreatePostFromTemplate(template.data, template.templatePath)
-          })
+        if (++index === templatePaths.length) {
+          Array.prototype.forEach.call(
+            autoCreatePostFromTemplates,
+            (template) => {
+              cmsTemplates.template.autoCreatePostFromTemplate(
+                template.data,
+                template.templatePath,
+              )
+            },
+          )
           resolve(autoCreatePostFromTemplates)
         }
       })

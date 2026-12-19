@@ -274,7 +274,9 @@ export function getTokenFromCookies(req, res) {
  * query string is never part of it.
  */
 export function normalizeRoute(route) {
-  var p = String(route || '/').split('?')[0].split('#')[0]
+  var p = String(route || '/')
+    .split('?')[0]
+    .split('#')[0]
   try {
     p = decodeURIComponent(p)
   } catch {

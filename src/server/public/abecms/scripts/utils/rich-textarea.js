@@ -32,18 +32,18 @@ export default class RichTextarea {
             }
             this._action(
               {target: parentTextarea.querySelector('[data-popup="link"]')},
-              node
+              node,
             )
           }
-        }
+        },
       })
 
       this._action = this.action.bind(this)
-      Array.prototype.forEach.call(this.btns, btn => {
+      Array.prototype.forEach.call(this.btns, (btn) => {
         btn.addEventListener('click', this._action)
       })
 
-      Array.prototype.forEach.call(this.selects, select => {
+      Array.prototype.forEach.call(this.selects, (select) => {
         select.addEventListener('click', this.dropdownAction.bind(this))
       })
     }
@@ -62,7 +62,7 @@ export default class RichTextarea {
       0,
       0,
       0,
-      'e'.charCodeAt(0)
+      'e'.charCodeAt(0),
     )
     this.textarea.dispatchEvent(evt)
   }
@@ -110,7 +110,7 @@ export default class RichTextarea {
       var off
       switch (this.popup) {
         case 'color':
-          off = this.color.onColor(color => {
+          off = this.color.onColor((color) => {
             if (color !== null) {
               this.textEditor[this.action](color)
               this.setHTML()
@@ -127,9 +127,9 @@ export default class RichTextarea {
             this._replaceSelectionWithHtml(
               `<a href="[LINK]" target="[TARGET]" rel="[REL]">${window
                 .getSelection()
-                .toString()}</a>`
+                .toString()}</a>`,
             )
-          off = this.link.onLink(obj => {
+          off = this.link.onLink((obj) => {
             if (obj.link !== null) {
               if (currentSelection != null) {
                 this.textEditor.setHTML(
@@ -137,8 +137,8 @@ export default class RichTextarea {
                     .getHTML()
                     .replace(
                       currentSelection,
-                      `<a href="[LINK]" target="[TARGET]" rel="[REL]">${selection.innerHTML}</a>`
-                    )
+                      `<a href="[LINK]" target="[TARGET]" rel="[REL]">${selection.innerHTML}</a>`,
+                    ),
                 )
               }
               html = this.textEditor.getHTML().replace('[LINK]', obj.link)
@@ -156,15 +156,15 @@ export default class RichTextarea {
         case 'image':
           var html = this.textEditor.getHTML()
           this._replaceSelectionWithHtml(
-            `${window.getSelection().toString()}[MEDIA]`
+            `${window.getSelection().toString()}[MEDIA]`,
           )
-          off = this.image.onImg(obj => {
+          off = this.image.onImg((obj) => {
             if (obj.image.indexOf('.mp4') > 0) {
               html = this.textEditor
                 .getHTML()
                 .replace(
                   '[MEDIA]',
-                  `<video controls><source src="${obj.image}" type="video/mp4"></source></video>`
+                  `<video controls><source src="${obj.image}" type="video/mp4"></source></video>`,
                 )
             } else {
               html = this.textEditor
@@ -179,7 +179,7 @@ export default class RichTextarea {
           break
         case 'smiley':
           var html = this.textEditor.getHTML()
-          off = this.smiley.onSmiley(obj => {
+          off = this.smiley.onSmiley((obj) => {
             this._replaceSelectionWithHtml(obj)
             this.textEditor.setHTML(this.textEditor.getHTML())
             this.setHTML()
@@ -190,7 +190,7 @@ export default class RichTextarea {
       }
     } else if (this.action === 'code') {
       this._replaceSelectionWithHtml(
-        `<pre><code>${window.getSelection().toString()}</code></pre>`
+        `<pre><code>${window.getSelection().toString()}</code></pre>`,
       )
       this.textEditor.setHTML(this.textEditor.getHTML())
       this.setHTML()

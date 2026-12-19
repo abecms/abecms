@@ -25,7 +25,7 @@ export async function init(processName, conf) {
   error.color = 1
 
   processConfig = {}
-  Array.prototype.forEach.call(process.argv, item => {
+  Array.prototype.forEach.call(process.argv, (item) => {
     if (item.indexOf('=') > -1) {
       var ar = item.split('=')
       processConfig[ar[0]] = ar[1]
@@ -46,7 +46,7 @@ export async function init(processName, conf) {
     await Manager.instance.init()
   } else {
     error(
-      'ABE_WEBSITE is not defined use node process.js ABE_WEBSITE=/path/to/website'
+      'ABE_WEBSITE is not defined use node process.js ABE_WEBSITE=/path/to/website',
     )
     process.exit(0)
   }

@@ -6,12 +6,12 @@ import {cmsMedia} from '../../cli'
  * @param  {[type]} res [description]
  * @return {[type]}     [description]
  */
-var route = function(req, res) {
+var route = function (req, res) {
   res.set('Content-Type', 'application/json')
   res.send(
     JSON.stringify(
-      cmsMedia.image.getAssociatedImageFileFromThumb(req.query.name)
-    )
+      cmsMedia.image.getAssociatedImageFileFromThumb(req.query.name),
+    ),
   )
 }
 

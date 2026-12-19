@@ -2,7 +2,7 @@
  * shuffle an array of objects by date attribute
  *
  * Example : var shuffledArray = coreUtils.sort.shuffle([Object}, Object])
- * 
+ *
  * @param  {Array} array
  * @return {Array} array
  */
@@ -42,7 +42,7 @@ export function predicatBy(prop, order) {
     order = 1
   }
   if (prop === 'date') {
-    return function(a, b) {
+    return function (a, b) {
       a = new Date(a[prop])
       b = new Date(b[prop])
       if (a > b) {
@@ -54,7 +54,7 @@ export function predicatBy(prop, order) {
     }
   }
 
-  return function(a, b) {
+  return function (a, b) {
     var i = 0
     while (i < len) {
       a = a[prop[i]]

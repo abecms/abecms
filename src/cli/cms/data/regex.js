@@ -4,7 +4,8 @@ export let abeTag = /({{abe .*?[\s\S].*?['|"] *}})/g
 export let eachBlockPattern = /(\{\{#each ([\s\S]*?)}}[\s\S]*?\/each\}\})/g
 
 // This pattern finds all non editable data types
-export let nonEditableDataReg = /({{abe .*(type=[\'|\"]data')?.*editable=[\'|\"]false.*(type=[\'|\"]data')?.*}})/g
+export let nonEditableDataReg =
+  /({{abe .*(type=[\'|\"]data')?.*editable=[\'|\"]false.*(type=[\'|\"]data')?.*}})/g
 
 // This pattern finds all data types
 //export let dataTypeReg = /({{abe .*?type=[\'|\"]data[\s\S].*?}})/g
@@ -64,7 +65,7 @@ export function isSingleAbe(str, text) {
 export function getAbeTypeDataList(text) {
   const matches = []
   let match
-  while (match = dataTypeReg.exec(text)) {
+  while ((match = dataTypeReg.exec(text))) {
     matches.push(match[0])
   }
 
@@ -119,6 +120,6 @@ export function getWorkflowFromOperationsUrl(str) {
   var postUrl = str.replace(regUrl, '')
   return {
     workflow: workflow,
-    postUrl: postUrl
+    postUrl: postUrl,
   }
 }

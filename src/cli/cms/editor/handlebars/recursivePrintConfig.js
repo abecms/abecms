@@ -5,7 +5,7 @@ export default function recursivePrintConfig(obj, key = '') {
     typeof obj === 'object' &&
     Object.prototype.toString.call(obj) === '[object Object]'
   ) {
-    Array.prototype.forEach.call(Object.keys(obj), k => {
+    Array.prototype.forEach.call(Object.keys(obj), (k) => {
       var strKey = key
       if (strKey !== '') {
         strKey += '.'

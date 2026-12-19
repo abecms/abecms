@@ -8,12 +8,11 @@ import {Manager, coreUtils, config, cmsThemes} from '../../cli'
  * @param  {[type]} res [description]
  * @return {[type]}     [description]
  */
-var route = function(req, res) {
+var route = function (req, res) {
   var manager = {}
   manager.home = {files: []}
   manager.list = Manager.instance.getStructureAndTemplates()
   manager.config = JSON.stringify(config)
-
 
   var EditorVariables = {
     user: res.user,
@@ -24,10 +23,10 @@ var route = function(req, res) {
     config: config,
     reference: Manager.instance.getReferences(),
     isThemes: true,
-    abeVersion: pkg.version
+    abeVersion: pkg.version,
   }
 
-  cmsThemes.themes.getThemeInfos().then(json => {
+  cmsThemes.themes.getThemeInfos().then((json) => {
     EditorVariables['theme'] = json
     res.render('../views/themes.html', EditorVariables)
   })

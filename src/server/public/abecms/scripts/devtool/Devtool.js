@@ -46,8 +46,8 @@ export class Devtool {
     this.ruler.on('mousedown', () => {
       this.body.addClass('resizing')
       var newWidth
-      this.body.on('mousemove', e => {
-        newWidth = e.clientX / window.innerWidth * 100 + '%'
+      this.body.on('mousemove', (e) => {
+        newWidth = (e.clientX / window.innerWidth) * 100 + '%'
         this.form.width(newWidth)
         this.form.attr('data-width', newWidth)
         this.updateBrowserSize()
@@ -83,18 +83,24 @@ export class Devtool {
       }, 300)
     })
     $('.toggle-engine').on('click', () => {
-      if(this.body.hasClass('engine-open')) {
+      if (this.body.hasClass('engine-open')) {
         this.body.addClass('abeform-anim')
         this.form.width('0%')
         setTimeout(() => {
           this.body.removeClass('engine-open')
-          $('.toggle-engine').children(':first').removeClass('fa-expand').addClass('fa-compress');
+          $('.toggle-engine')
+            .children(':first')
+            .removeClass('fa-expand')
+            .addClass('fa-compress')
         }, 10)
       } else {
         this.body.addClass('engine-open')
         setTimeout(() => {
           this.form.width(this.form.attr('data-width'))
-          $('.toggle-engine').children(':first').removeClass('fa-compress').addClass('fa-expand');
+          $('.toggle-engine')
+            .children(':first')
+            .removeClass('fa-compress')
+            .addClass('fa-expand')
         }, 10)
         setTimeout(() => {
           this.body.removeClass('abeform-anim')

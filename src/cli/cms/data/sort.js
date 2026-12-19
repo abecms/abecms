@@ -1,6 +1,6 @@
 /**
  * sort an array of objects by date attribute
- * 
+ *
  * @param  {Object} a object with date attribute
  * @param  {Object} b object with date attribute
  * @return {Int}   1 | 0 | -1

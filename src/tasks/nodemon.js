@@ -16,7 +16,7 @@ nodemon({
     js: __dirname + '/../../node_modules/.bin/babel-node',
   },
   env: {
-    NODE_ENV: 'development'
+    NODE_ENV: 'development',
   },
   ignore: [
     // 'docs/*' //TODO: find out why in dev mode this line uncommented break server reload on file change
@@ -33,7 +33,7 @@ nodemon({
     process.env.ROOT + '/scripts/**/**/*.js',
     process.env.ROOT + '/abe.json',
     //process.env.ROOT + '/locales/*',
-    process.env.ROOT + '/hooks/**/*.js'
+    process.env.ROOT + '/hooks/**/*.js',
     //process.env.ROOT + '/reference/**/*.json'
   ],
   stdin: true,
@@ -42,16 +42,16 @@ nodemon({
   // 'stdout' refers to the default behaviour of a required nodemon's child,
   // but also includes stderr. If this is false, data is still dispatched via
   // nodemon.on('stdout/stderr')
-  stdout: true
+  stdout: true,
 })
 
 nodemon
-  .on('start', function() {})
-  .on('quit', function() {
+  .on('start', function () {})
+  .on('quit', function () {
     console.log(clc.green('Kill process nodemon'))
     process.exit()
   })
-  .on('restart', function(files) {
+  .on('restart', function (files) {
     console.log('------------------------------------------------------------')
     console.log(clc.green('App restarted due to: '), files[0])
   })

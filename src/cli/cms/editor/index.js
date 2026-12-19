@@ -28,7 +28,7 @@ import {
   createInputTextarea,
   createInputLink,
   createInputImage,
-  createInputText
+  createInputText,
 } from './handlebars/printInput'
 
 Handlebars.registerHelper('abeImport', abeImport)
@@ -68,5 +68,5 @@ export {
   createInputTextarea,
   createInputLink,
   createInputImage,
-  createInputText
+  createInputText,
 }

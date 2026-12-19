@@ -28,7 +28,7 @@ export function getAbeMeta(fileObject, json) {
       date: date,
       link: json.abe_meta.link != null ? json.abe_meta.link : null,
       template: json.abe_meta.template != null ? json.abe_meta.template : null,
-      status: json.abe_meta.status != null ? json.abe_meta.status : null
+      status: json.abe_meta.status != null ? json.abe_meta.status : null,
     }
   }
 
@@ -40,21 +40,23 @@ export async function getAllWithKeys(withKeys) {
   const files = await coreUtils.file.getFiles(
     Manager.instance.pathData,
     true,
-    extension
+    extension,
   )
 
   let filesArr = []
 
-  await Promise.all(files.map(async pathFile => {
-    const json = await cmsData.revision.getDoc(pathFile)
-    let fileObject = cmsData.file.getFileObject(pathFile, json)
-    fileObject = cmsData.file.getAbeMeta(fileObject, json)
-    Array.prototype.forEach.call(withKeys, key => {
-      fileObject[key] = json[key]
-    })
+  await Promise.all(
+    files.map(async (pathFile) => {
+      const json = await cmsData.revision.getDoc(pathFile)
+      let fileObject = cmsData.file.getFileObject(pathFile, json)
+      fileObject = cmsData.file.getAbeMeta(fileObject, json)
+      Array.prototype.forEach.call(withKeys, (key) => {
+        fileObject[key] = json[key]
+      })
 
-    filesArr.push(fileObject)
-  }));
+      filesArr.push(fileObject)
+    }),
+  )
 
   return filesArr
 }
@@ -87,7 +89,7 @@ export function getFileObject(relativePath, json) {
   let fileObject = {
     name: name,
     date: cmsData.fileAttr.getDate(pathFile),
-    path: pathFile
+    path: pathFile,
   }
 
   return fileObject

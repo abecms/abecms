@@ -18,7 +18,7 @@ export default function encodeAbeTagAsComment(block) {
           cmsData.regex.validDataAbe(getattr) +
           '="' +
           getattr +
-          '" --->'
+          '" --->',
       )
     }
   }
@@ -41,7 +41,7 @@ export default function encodeAbeTagAsComment(block) {
               '="' +
               getattr +
               '" ' +
-              matchAbe[i]
+              matchAbe[i],
           )
           .replace(/\{\{\abe.*?}\}/, '')
       }

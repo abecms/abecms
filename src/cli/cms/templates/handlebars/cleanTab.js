@@ -5,7 +5,7 @@ export default function cleanTab(obj) {
     '\\(': '',
     '\\)': '',
     '\\[': '',
-    '\\]': ''
+    '\\]': '',
   })
 
   return obj

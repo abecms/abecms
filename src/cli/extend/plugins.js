@@ -22,7 +22,7 @@ class Plugins {
 
     // Plugins
     if (config.plugins && Array.isArray(config.plugins)) {
-      Array.prototype.forEach.call(config.plugins, pluginEntry => {
+      Array.prototype.forEach.call(config.plugins, (pluginEntry) => {
         const plugin = this.getPluginConfig(this.pluginsDir, pluginEntry)
         this._plugins.push(plugin)
       })
@@ -33,7 +33,7 @@ class Plugins {
       var directoryScripts = fse.lstatSync(this.scriptsDir)
       if (directoryScripts.isDirectory()) {
         this._scripts = coreUtils.file.getFoldersSync(this.scriptsDir, false)
-        Array.prototype.forEach.call(this._scripts, scriptEntry => {
+        Array.prototype.forEach.call(this._scripts, (scriptEntry) => {
           const name = scriptEntry.path.replace(this.scriptsDir, '')
           const script = this.getPluginConfig(this.scriptsDir, name)
           this._plugins.push(script)
@@ -71,7 +71,7 @@ class Plugins {
       templates: null,
       process: null,
       routes: null,
-      custom: null
+      custom: null,
     }
 
     try {
@@ -84,7 +84,7 @@ class Plugins {
           console.log(e.stack)
           console.log(
             clc.green('[ Hint ]'),
-            "It seems that you don't have the npm module @babel/preset-env installed on your project"
+            "It seems that you don't have the npm module @babel/preset-env installed on your project",
           )
         }
         plugin.hooks = h.default
@@ -125,7 +125,7 @@ class Plugins {
       if (directoryProcess.isDirectory()) {
         plugin.process = {}
         let processFiles = coreUtils.file.getFilesSync(plugProcess, false)
-        Array.prototype.forEach.call(processFiles, processFile => {
+        Array.prototype.forEach.call(processFiles, (processFile) => {
           plugin.process[path.basename(processFile, '.js')] = processFile
         })
       }
@@ -144,10 +144,10 @@ class Plugins {
           if (directoryGets.isDirectory()) {
             let routesGet = []
             let routePaths = coreUtils.file.getFilesSync(gets, false)
-            Array.prototype.forEach.call(routePaths, route => {
+            Array.prototype.forEach.call(routePaths, (route) => {
               let pathUrl = `/abe/plugin/${pluginId}/${path.basename(
                 route,
-                '.js'
+                '.js',
               )}*`
               let routeObject = {path: route, routePath: pathUrl}
               routesGet.push(routeObject)
@@ -163,10 +163,10 @@ class Plugins {
           if (directoryPosts.isDirectory()) {
             let routesPost = []
             let routePaths = coreUtils.file.getFilesSync(posts, false)
-            Array.prototype.forEach.call(routePaths, route => {
+            Array.prototype.forEach.call(routePaths, (route) => {
               let pathUrl = `/abe/plugin/${pluginId}/${path.basename(
                 route,
-                '.js'
+                '.js',
               )}*`
               let routeObject = {path: route, routePath: pathUrl}
               routesPost.push(routeObject)
@@ -187,7 +187,7 @@ class Plugins {
   getProcess(fn) {
     var proc = null
     if (typeof this._plugins !== 'undefined' && this._plugins !== null) {
-      Array.prototype.forEach.call(this._plugins, plugin => {
+      Array.prototype.forEach.call(this._plugins, (plugin) => {
         if (
           typeof plugin.process !== 'undefined' &&
           plugin.process !== null &&
@@ -208,7 +208,7 @@ class Plugins {
       var fn = args.shift()
 
       if (this._plugins != null) {
-        Array.prototype.forEach.call(this._plugins, plugin => {
+        Array.prototype.forEach.call(this._plugins, (plugin) => {
           if (plugin.hooks != null && plugin.hooks[fn] != null) {
             args[0] = plugin.hooks[fn].apply(this, args)
           }
@@ -223,7 +223,7 @@ class Plugins {
 
   getPartials() {
     var partials = []
-    Array.prototype.forEach.call(this._plugins, plugin => {
+    Array.prototype.forEach.call(this._plugins, (plugin) => {
       if (typeof plugin.partials !== 'undefined' && plugin.partials !== null) {
         partials.push(plugin.partials)
       }
@@ -234,7 +234,7 @@ class Plugins {
 
   getCustoms() {
     var customs = []
-    Array.prototype.forEach.call(this._plugins, plugin => {
+    Array.prototype.forEach.call(this._plugins, (plugin) => {
       if (typeof plugin.custom !== 'undefined' && plugin.custom !== null) {
         customs.push(plugin.custom)
       }
@@ -245,7 +245,7 @@ class Plugins {
 
   getRoutes() {
     var routes = []
-    Array.prototype.forEach.call(this._plugins, plugin => {
+    Array.prototype.forEach.call(this._plugins, (plugin) => {
       if (typeof plugin.routes !== 'undefined' && plugin.routes !== null) {
         routes = routes.concat(plugin.routes)
       }
@@ -278,7 +278,7 @@ class Plugins {
 
     // Plugins
     if (config.plugins && Array.isArray(config.plugins)) {
-      Array.prototype.forEach.call(config.plugins, pluginEntry => {
+      Array.prototype.forEach.call(config.plugins, (pluginEntry) => {
         const plugin = this.getPluginConfig(this.pluginsDir, pluginEntry)
         this._plugins.push(plugin)
       })
@@ -289,7 +289,7 @@ class Plugins {
       var directoryScripts = fse.lstatSync(this.scriptsDir)
       if (directoryScripts.isDirectory()) {
         this._scripts = coreUtils.file.getFoldersSync(this.scriptsDir, false)
-        Array.prototype.forEach.call(this._scripts, scriptEntry => {
+        Array.prototype.forEach.call(this._scripts, (scriptEntry) => {
           const name = scriptEntry.path.replace(this.scriptsDir, '')
           const script = this.getPluginConfig(this.scriptsDir, name)
           this._plugins.push(script)
@@ -331,8 +331,8 @@ class Plugins {
         clc.green('[ Hint ]'),
         'creating a local config abe.json with your plugin definition',
         clc.cyan.underline(
-          'https://github.com/abecms/abecms/blob/master/docs/abe-config.md'
-        )
+          'https://github.com/abecms/abecms/blob/master/docs/abe-config.md',
+        ),
       )
     }
 
@@ -341,7 +341,7 @@ class Plugins {
 
       if (stat.isFile()) {
         const pluginDefaultConfig = fse.readJsonSync(
-          path.join(this.pluginsDir, pluginId, 'abe.json')
+          path.join(this.pluginsDir, pluginId, 'abe.json'),
         )
         extend(true, pluginDefaultConfig, json)
         json = pluginDefaultConfig
@@ -353,7 +353,7 @@ class Plugins {
 
   uninstall(dir, plugin) {
     if (plugin !== null) {
-      this.remove(dir, plugin).then(function() {
+      this.remove(dir, plugin).then(function () {
         return 0
       })
     } else {
@@ -365,17 +365,17 @@ class Plugins {
 
   install(dir, plugin = null) {
     if (plugin !== null) {
-      this.add(dir, plugin).then(function() {
+      this.add(dir, plugin).then(function () {
         return 0
       })
     } else {
       if (config.plugins && Array.isArray(config.plugins)) {
         var ps = []
-        Array.prototype.forEach.call(config.plugins, plugin => {
+        Array.prototype.forEach.call(config.plugins, (plugin) => {
           ps.push(this.add(dir, plugin))
         })
 
-        Promise.all(ps).then(function() {
+        Promise.all(ps).then(function () {
           return 0
         })
       } else {
@@ -387,23 +387,23 @@ class Plugins {
   }
 
   remove(dir, plugin) {
-    var p = new Promise(resolve => {
+    var p = new Promise((resolve) => {
       try {
         console.log(clc.green('spawn'), clc.cyan('npm uninstall ' + plugin))
         // const npmUninstall = spawn('npm', ['uninstall', pluginDir]);
         const npmUninstall = spawn(npm, ['uninstall', '--save', plugin], {
-          cwd: dir
+          cwd: dir,
         })
 
-        npmUninstall.stdout.on('data', data => {
+        npmUninstall.stdout.on('data', (data) => {
           console.log('' + data)
         })
 
-        npmUninstall.stderr.on('data', data => {
+        npmUninstall.stderr.on('data', (data) => {
           console.log('' + data)
         })
 
-        npmUninstall.on('close', code => {
+        npmUninstall.on('close', (code) => {
           console.log(clc.cyan('child process exited with code'), code)
 
           if (code == 0) {
@@ -413,7 +413,7 @@ class Plugins {
           resolve()
         })
 
-        npmUninstall.on('error', err => {
+        npmUninstall.on('error', (err) => {
           console.log(clc.red('cannot uninstall npm dependencies for'), dir)
           console.log(err)
           resolve(err)
@@ -428,28 +428,28 @@ class Plugins {
   }
 
   add(dir, plugin) {
-    var p = new Promise(resolve => {
+    var p = new Promise((resolve) => {
       try {
         console.log(clc.green('spawn'), clc.cyan('npm install ' + plugin))
 
         const npmPackage = spawn(npm, ['init', '--force', {cwd: dir}])
 
-        npmPackage.on('close', code => {
+        npmPackage.on('close', (code) => {
           const npmInstall = spawn(npm, [
             'install',
             '--save --prefix ' + dir,
-            plugin
+            plugin,
           ])
 
-          npmInstall.stdout.on('data', data => {
+          npmInstall.stdout.on('data', (data) => {
             console.log('' + data)
           })
 
-          npmInstall.stderr.on('data', data => {
+          npmInstall.stderr.on('data', (data) => {
             console.log('' + data)
           })
 
-          npmInstall.on('close', code => {
+          npmInstall.on('close', (code) => {
             console.log(clc.cyan('child process exited with code'), code)
 
             if (code == 0) {
@@ -459,14 +459,14 @@ class Plugins {
             resolve()
           })
 
-          npmInstall.on('error', err => {
+          npmInstall.on('error', (err) => {
             console.log(clc.red('cannot install npm dependencies for'), dir)
             console.log(err)
             resolve(err)
           })
         })
 
-        npmPackage.on('error', err => {
+        npmPackage.on('error', (err) => {
           console.log(clc.red('cannot create the package.json file'), dir)
           console.log(err)
           resolve(err)

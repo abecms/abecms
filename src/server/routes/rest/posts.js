@@ -7,7 +7,7 @@ import {config, abeExtend, Manager} from '../../../cli'
  * @param  {Function} next [description]
  * @return {[type]}        [description]
  */
-var route = function(req, res, next) {
+var route = function (req, res, next) {
   var start = 0
   var length = 25
   var sortField = 'date'
@@ -16,7 +16,7 @@ var route = function(req, res, next) {
   var searchfields = ['abe_meta.link', 'abe_meta.template', 'name']
   var i = 4
   var values = ['date', 'abe_meta.link', 'abe_meta.template', 'date']
-  Array.prototype.forEach.call(config.users.workflow, flow => {
+  Array.prototype.forEach.call(config.users.workflow, (flow) => {
     values[i] = 'abe_meta.' + flow
     ++i
   })
@@ -37,10 +37,7 @@ var route = function(req, res, next) {
     sortOrder = req.query.order === 'desc' ? -1 : 1
   }
 
-  if (
-    typeof req.query.search !== 'undefined' &&
-    req.query.search !== ''
-  ) {
+  if (typeof req.query.search !== 'undefined' && req.query.search !== '') {
     search = req.query.search
   }
 
@@ -48,10 +45,10 @@ var route = function(req, res, next) {
     typeof req.query.searchfields !== 'undefined' &&
     req.query.searchfields !== ''
   ) {
-    searchfields = req.query.searchfields.split(',');
+    searchfields = req.query.searchfields.split(',')
     searchfields = searchfields.map((item) => {
-      return ('publish.' + item);
-    });
+      return 'publish.' + item
+    })
   }
 
   var result = Manager.instance.getPage(
@@ -60,11 +57,11 @@ var route = function(req, res, next) {
     sortField,
     sortOrder,
     search,
-    searchfields
+    searchfields,
   )
 
   result.data = result.data.map((doc) => {
-    return (doc.publish)
+    return doc.publish
   })
 
   res.set('Content-Type', 'application/json')

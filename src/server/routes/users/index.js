@@ -32,5 +32,5 @@ export {
   postUpdate,
   postProfile,
   postSaveSearch,
-  postRemoveSearch
+  postRemoveSearch,
 }

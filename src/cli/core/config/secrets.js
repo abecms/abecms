@@ -22,9 +22,7 @@ const MIN_LENGTH = 32
 
 function usable(value) {
   return (
-    typeof value === 'string' &&
-    value.length > 0 &&
-    !LEGACY_DEFAULTS.has(value)
+    typeof value === 'string' && value.length > 0 && !LEGACY_DEFAULTS.has(value)
   )
 }
 

@@ -34,7 +34,7 @@ export default class EditorBlock {
     }
 
     this._removeblock = [].slice.call(
-      document.querySelectorAll('.single-block[data-block] .remove-block')
+      document.querySelectorAll('.single-block[data-block] .remove-block'),
     )
     this._handleClickRemoveBlock = this._clickRemoveBlock.bind(this)
 
@@ -46,16 +46,16 @@ export default class EditorBlock {
     this.onMoveBlock = on(this)
 
     this._dragBlock = document.querySelectorAll('.single-block[data-block]')
-    Array.prototype.forEach.call(this._dragBlock, drag => {
+    Array.prototype.forEach.call(this._dragBlock, (drag) => {
       var drake = dragula([drag], {
-        moves: function(el, source, handle, sibling) {
+        moves: function (el, source, handle, sibling) {
           return handle.getAttribute('data-toggle') != null
-        }
+        },
       })
       drake.on('drag', (el, source) => {
         el.classList.add('moving')
       })
-      drake.on('dragend', el => {
+      drake.on('dragend', (el) => {
         el.classList.remove('moving')
         this._changeIndexOfBlocksFromElement(el)
       })
@@ -68,7 +68,7 @@ export default class EditorBlock {
     var blocks = target.parentNode.querySelectorAll('[data-block]')
     var parentName = target.parentNode.getAttribute('data-block')
     var i = 0
-    Array.prototype.forEach.call(blocks, block => {
+    Array.prototype.forEach.call(blocks, (block) => {
       var name = block.getAttribute('data-block')
 
       block.setAttribute('data-block', `${parentName}${i}`)
@@ -76,11 +76,11 @@ export default class EditorBlock {
       var replaceHtml = block.innerHTML
       replaceHtml = replaceHtml.replace(
         new RegExp(`${parentName}\\[.*?\\]`, 'g'),
-        `${parentName}[${i}]`
+        `${parentName}[${i}]`,
       )
       replaceHtml = replaceHtml.replace(
         new RegExp(name, 'g'),
-        `${parentName}${i}`
+        `${parentName}${i}`,
       )
       block.innerHTML = replaceHtml
 
@@ -98,10 +98,10 @@ export default class EditorBlock {
    * @return {[type]} [description]
    */
   _bindEvents() {
-    this._removeblock.forEach(block => {
+    this._removeblock.forEach((block) => {
       block.addEventListener('click', this._handleClickRemoveBlock)
     })
-    this._addblock.forEach(block => {
+    this._addblock.forEach((block) => {
       block.addEventListener('click', this._handleClickAddBlock)
     })
   }
@@ -139,18 +139,18 @@ export default class EditorBlock {
       if (listGroup.querySelectorAll('[data-block]').length === 1) {
         var items = IframeNode(
           '#page-template',
-          `[data-abe-block="${blockAttr}0"]`
+          `[data-abe-block="${blockAttr}0"]`,
         )
-        Array.prototype.forEach.call(items, item => {
+        Array.prototype.forEach.call(items, (item) => {
           item.parentNode.removeChild(item)
         })
         var child = document.querySelector(`[data-block=${blockAttr}0]`)
         child.style.display = 'none'
         Array.prototype.forEach.call(
           child.querySelectorAll('.form-abe'),
-          item => {
+          (item) => {
             item.value = ''
-          }
+          },
         )
         if (abe.json != null && abe.json._data[blockAttr] != null) {
           delete abe.json._data[blockAttr][0]
@@ -159,26 +159,26 @@ export default class EditorBlock {
         var toRemove = null
         Array.prototype.forEach.call(
           listGroup.querySelectorAll('[data-block]'),
-          block => {
+          (block) => {
             var currentBlockAttr = block.getAttribute('data-block')
             var nb = parseInt(currentBlockAttr.replace(blockAttr, ''))
             if (wasFound) {
               Array.prototype.forEach.call(
                 listGroup.querySelectorAll('.form-abe'),
-                el => {
+                (el) => {
                   el.setAttribute('value', el.value)
-                }
+                },
               )
               var blockId = blockAttr + (nb - 1)
               var html = block.innerHTML
 
               html = html.replace(
                 /data-block=(\'|\")(.*)(\'|\")/g,
-                `data-block="${blockId}"`
+                `data-block="${blockId}"`,
               )
               html = html.replace(
                 /data-target=(\'|\")(.*)(\'|\")/g,
-                `data-target="#${blockId}"`
+                `data-target="#${blockId}"`,
               )
               html = html.replace(
                 new RegExp(
@@ -191,9 +191,9 @@ export default class EditorBlock {
                     "\\'" +
                     '|\\"' +
                     ')',
-                  'g'
+                  'g',
                 ),
-                `id="${blockId}"`
+                `id="${blockId}"`,
               )
               html = html.replace(/\[(\d+)\]/g, `[${nb - 1}]`)
               block.innerHTML = html
@@ -202,22 +202,22 @@ export default class EditorBlock {
               labelCount.textContent = parseInt(labelCount.textContent) - 1
               Array.prototype.forEach.call(
                 block.querySelectorAll('label'),
-                label => {
+                (label) => {
                   label.textContent = label.textContent.replace(
                     new RegExp(nb, 'g'),
-                    nb - 1
+                    nb - 1,
                   )
-                }
+                },
               )
 
               Array.prototype.forEach.call(
                 IframeNode(
                   '#page-template',
-                  `[data-abe-block="${blockAttr + nb}"]`
+                  `[data-abe-block="${blockAttr + nb}"]`,
                 ),
-                el => {
+                (el) => {
                   el.parentNode.removeChild(el)
-                }
+                },
               )
 
               endNumber = nb
@@ -225,11 +225,11 @@ export default class EditorBlock {
               Array.prototype.forEach.call(
                 IframeNode(
                   '#page-template',
-                  `[data-abe-block="${blockAttr + nb}"]`
+                  `[data-abe-block="${blockAttr + nb}"]`,
                 ),
-                el => {
+                (el) => {
                   el.parentNode.removeChild(el)
-                }
+                },
               )
 
               toRemove = block
@@ -240,7 +240,7 @@ export default class EditorBlock {
             block
               .querySelector('button.remove-block')
               .addEventListener('click', this._handleClickRemoveBlock)
-          }
+          },
         )
 
         toRemove.remove()
@@ -250,19 +250,19 @@ export default class EditorBlock {
           this._insertNewBlock(blockAttr, i)
           Array.prototype.forEach.call(
             document.querySelectorAll(
-              '[data-block="' + blockAttr + i + '"] .form-abe'
+              '[data-block="' + blockAttr + i + '"] .form-abe',
             ),
-            el => {
+            (el) => {
               var key = el.getAttribute('data-id').split('-')
               if (key) {
                 key = key[1]
                 json[blockAttr][i][key] = el.value
                 var nodes = EditorUtils.getNode(EditorUtils.getAttr(el))
-                Array.prototype.forEach.call(nodes, node => {
+                Array.prototype.forEach.call(nodes, (node) => {
                   EditorUtils.formToHtml(node, el)
                 })
               }
-            }
+            },
           )
         }
         json[blockAttr].pop()
@@ -281,9 +281,8 @@ export default class EditorBlock {
   _clickAddBlock(e) {
     let target = e.currentTarget
     var dataLink = target.getAttribute('data-id-link')
-    var prevListItem = target.parentNode.parentNode.querySelectorAll(
-      '.list-block'
-    )
+    var prevListItem =
+      target.parentNode.parentNode.querySelectorAll('.list-block')
     var listGroupItem = prevListItem.length
     prevListItem = prevListItem[prevListItem.length - 1]
 
@@ -318,10 +317,10 @@ export default class EditorBlock {
     prevButton.setAttribute('data-target', newTarget)
     this._insertNewBlock(
       prevListItem.parentNode.getAttribute('data-block'),
-      newNumber
+      newNumber,
     )
     var labels = prevListItem.querySelectorAll('label')
-    Array.prototype.forEach.call(labels, label => {
+    Array.prototype.forEach.call(labels, (label) => {
       label.innerHTML = label.innerHTML.replace(rex, newNumber)
     })
 
@@ -344,7 +343,7 @@ export default class EditorBlock {
         .querySelector('button.remove-block')
         .addEventListener('click', this._handleClickRemoveBlock)
 
-      setTimeout(function() {
+      setTimeout(function () {
         $('#' + blocks[blocks.length - 1].id).collapse('show')
       }, 200)
     }
@@ -359,7 +358,7 @@ export default class EditorBlock {
   _insertNewBlock(dataBlock, newNumber) {
     var blockContent = IframeCommentNode(
       '#page-template',
-      '[[' + dataBlock + ']]'
+      '[[' + dataBlock + ']]',
     )
     if (
       typeof blockContent !== 'undefined' &&
@@ -368,7 +367,7 @@ export default class EditorBlock {
     ) {
       blockContent = blockContent[0]
       var blockHtml = unescape(
-        blockContent.textContent.replace(/\[\[([\S\s]*?)\]\]/, '')
+        blockContent.textContent.replace(/\[\[([\S\s]*?)\]\]/, ''),
       )
         .replace(new RegExp(`-${dataBlock}0`, 'g'), `-${dataBlock}${newNumber}`)
         .replace(/\[0\]-/g, '' + newNumber + '-')
@@ -377,7 +376,7 @@ export default class EditorBlock {
       newBlock.innerHTML = blockHtml
 
       var childs = [].slice.call(newBlock.childNodes)
-      Array.prototype.forEach.call(childs, child => {
+      Array.prototype.forEach.call(childs, (child) => {
         if (
           typeof child.setAttribute !== 'undefined' &&
           child.setAttribute !== null
@@ -396,22 +395,21 @@ export default class EditorBlock {
    */
   _unValueForm(block) {
     var inputs = [].slice.call(block.querySelectorAll('input'))
-    Array.prototype.forEach.call(inputs, input => {
+    Array.prototype.forEach.call(inputs, (input) => {
       input.value = ''
     })
 
     var textareas = [].slice.call(block.querySelectorAll('textarea'))
-    Array.prototype.forEach.call(textareas, textarea => {
+    Array.prototype.forEach.call(textareas, (textarea) => {
       textarea.value = ''
     })
 
-
     var selects = [].slice.call(block.querySelectorAll('select'))
-    Array.prototype.forEach.call(selects, select => {
+    Array.prototype.forEach.call(selects, (select) => {
       select.value = ''
 
       var options = [].slice.call(select.querySelectorAll('option'))
-      Array.prototype.forEach.call(options, option => {
+      Array.prototype.forEach.call(options, (option) => {
         option.removeAttribute('selected')
       })
     })
@@ -426,7 +424,7 @@ export default class EditorBlock {
    */
   _createNewBlock(prevListItem, itemNumber, newNumber) {
     var htmlBlockItem = prevListItem.innerHTML
-    htmlBlockItem = htmlBlockItem.replace(/\[(\d*)\]/g, function(val, $_1) {
+    htmlBlockItem = htmlBlockItem.replace(/\[(\d*)\]/g, function (val, $_1) {
       itemNumber = parseInt($_1)
       newNumber = itemNumber + 1
       return '[' + newNumber + ']'
@@ -446,30 +444,30 @@ export default class EditorBlock {
     this._unValueForm(newBlock)
 
     var autocompletes = [].slice.call(
-      newBlock.querySelectorAll('.autocomplete-result-wrapper')
+      newBlock.querySelectorAll('.autocomplete-result-wrapper'),
     )
     if (
       typeof autocompletes !== 'undefined' &&
       autocompletes !== null &&
       autocompletes.length > 0
     ) {
-      Array.prototype.forEach.call(autocompletes, autocomplete => {
+      Array.prototype.forEach.call(autocompletes, (autocomplete) => {
         autocomplete.innerHTML = ''
         var inputs = [].slice.call(
-          autocomplete.parentNode.querySelectorAll('input:disabled')
+          autocomplete.parentNode.querySelectorAll('input:disabled'),
         )
-        Array.prototype.forEach.call(inputs, input => {
+        Array.prototype.forEach.call(inputs, (input) => {
           input.disabled = ''
         })
       })
     }
     var richs = [].slice.call(newBlock.querySelectorAll('[contenteditable]'))
     if (typeof richs !== 'undefined' && richs !== null && richs.length > 0) {
-      Array.prototype.forEach.call(richs, rich => {
+      Array.prototype.forEach.call(richs, (rich) => {
         rich.remove()
       })
       var newRichs = [].slice.call(newBlock.querySelectorAll('.rich'))
-      Array.prototype.forEach.call(newRichs, newRich => {
+      Array.prototype.forEach.call(newRichs, (newRich) => {
         new RichText(newRich, this.color, this.link, this.image, this.smiley)
       })
     }

@@ -70,7 +70,7 @@ export function replaceUnwantedChar(str, additionnalChar = null) {
     û: 'u',
     ý: 'y',
     þ: 'b',
-    ÿ: 'y'
+    ÿ: 'y',
   }
   for (var prop in chars) str = str.replace(new RegExp(prop, 'g'), chars[prop])
   if (additionnalChar != null)
@@ -85,27 +85,27 @@ export function checkXss(newUser) {
     newUserStr.replace(/[a-zA-Z0-9-]*?=\\[\"\'].*?[\"\']/g, ''),
     {
       whiteList: [],
-      stripIgnoreTag: true
+      stripIgnoreTag: true,
       // stripIgnoreTagBody: ['script']
-    }
+    },
   )
-  testXSS = testXSS.replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  testXSS = testXSS.replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   if (testXSS !== newUserStr) {
     return {
       success: 0,
-      message: 'invalid characters'
+      message: 'invalid characters',
     }
   }
   return {
-    success: 1
+    success: 1,
   }
 }
 
 /**
-* MD5 hashes the specified string.
-* @param  {String} str A string to hash.
-* @return {String}     The hashed string.
-*/
+ * MD5 hashes the specified string.
+ * @param  {String} str A string to hash.
+ * @return {String}     The hashed string.
+ */
 export function md5(str) {
   str = str.toLowerCase().trim()
   return crypto.createHash('md5').update(str).digest('hex')

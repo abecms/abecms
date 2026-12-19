@@ -9,5 +9,5 @@ export {
   middleLogin,
   middleCheckCsrf,
   middleIsAuthorized,
-  middleLiveReload
+  middleLiveReload,
 }

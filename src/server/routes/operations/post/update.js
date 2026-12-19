@@ -1,6 +1,6 @@
 import {Manager, cmsOperations, abeExtend} from '../../../../cli'
 
-var route = async function(req, res, next) {
+var route = async function (req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
 
   var filepath = req.originalUrl.replace('/abe/operations/update/', '')
@@ -18,18 +18,18 @@ var route = async function(req, res, next) {
     postName,
     req,
     true,
-    res.user
+    res.user,
   )
 
   var result = {
     success: 1,
-    json: jsonDoc
+    json: jsonDoc,
   }
 
   Manager.instance.events.activity.emit('activity', {
     operation: 'update',
     post: jsonDoc.link,
-    user: res.user
+    user: res.user,
   })
 
   res.set('Content-Type', 'application/json')

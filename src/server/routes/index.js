@@ -84,10 +84,10 @@ router.post('/abe/themes', postThemes)
 router.get('/abe/build-template', getBuildTemplate)
 router.post('/abe/build-template', postBuildTemplate)
 
-router.get('/abe/list-workflow*', function(req, res, next) {
+router.get('/abe/list-workflow*', function (req, res, next) {
   getListWorkflow(router, req, res, next)
 })
-router.get('/abe/list-url*', function(req, res, next) {
+router.get('/abe/list-url*', function (req, res, next) {
   getListUrl(router, req, res, next)
 })
 router.get('/abe/list-hooks*', getListHooks)
@@ -109,7 +109,7 @@ router.post('/abe/operations/duplicate*', operations.postDuplicate)
 router.post('/abe/operations/update*', operations.postUpdate)
 
 var workflows = config.users.workflow
-Array.prototype.forEach.call(workflows, workflow => {
+Array.prototype.forEach.call(workflows, (workflow) => {
   router.post(`/abe/operations/delete/${workflow}*`, operations.getDelete)
 
   if (workflow != 'draft' && workflow != 'publish') {
@@ -123,9 +123,9 @@ Array.prototype.forEach.call(workflows, workflow => {
 })
 
 var routes = abeExtend.plugins.instance.getRoutes()
-Array.prototype.forEach.call(routes, route => {
+Array.prototype.forEach.call(routes, (route) => {
   if (typeof route.get !== 'undefined' && route.get !== null) {
-    Array.prototype.forEach.call(route.get, routeGet => {
+    Array.prototype.forEach.call(route.get, (routeGet) => {
       try {
         var pluginRoot = require(routeGet.path)
         if (typeof pluginRoot.default === 'object') {
@@ -133,7 +133,7 @@ Array.prototype.forEach.call(routes, route => {
             router.get(
               routeGet.routePath,
               pluginRoot.middleware,
-              pluginRoot.default
+              pluginRoot.default,
             )
           } else {
             router.get(routeGet.routePath, pluginRoot.default)
@@ -145,7 +145,7 @@ Array.prototype.forEach.call(routes, route => {
               pluginRoot.middleware,
               (req, res, next) => {
                 pluginRoot.default(req, res, next, abe)
-              }
+              },
             )
           } else {
             router.get(routeGet.routePath, (req, res, next) => {
@@ -160,7 +160,7 @@ Array.prototype.forEach.call(routes, route => {
     })
   }
   if (typeof route.post !== 'undefined' && route.post !== null) {
-    Array.prototype.forEach.call(route.post, routePost => {
+    Array.prototype.forEach.call(route.post, (routePost) => {
       //console.log(routePost.path)
       try {
         var pluginRoot = require(routePost.path)
@@ -169,7 +169,7 @@ Array.prototype.forEach.call(routes, route => {
             router.post(
               routePost.routePath,
               pluginRoot.middleware,
-              pluginRoot.default
+              pluginRoot.default,
             )
           } else {
             router.post(routePost.routePath, pluginRoot.default)
@@ -181,7 +181,7 @@ Array.prototype.forEach.call(routes, route => {
               pluginRoot.middleware,
               (req, res, next) => {
                 pluginRoot.default(req, res, next, abe)
-              }
+              },
             )
           } else {
             router.post(routePost.routePath, (req, res, next) => {

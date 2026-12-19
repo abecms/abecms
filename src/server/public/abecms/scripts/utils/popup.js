@@ -2,7 +2,7 @@ export default class Popup {
   constructor(wrapper) {
     this.wrapper = wrapper
     this.wrapper.classList.add('abe-popup')
-    document.addEventListener('click', e => {
+    document.addEventListener('click', (e) => {
       if (this.isOpen && !this.wrapper.contains(e.target)) this.close()
     })
   }

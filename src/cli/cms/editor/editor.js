@@ -1,4 +1,3 @@
-
 import {cmsData, cmsEditor, abeEngine, cmsTemplates, abeExtend} from '../../'
 import * as objectPath from '../../core/utils/objectPath'
 
@@ -20,7 +19,11 @@ export function add(tag, json, form) {
     var prop = tag.key.replace(/[^\.]+?\./, '')
 
     try {
-      tag.value = objectPath.resolve(json, [key, index, ...objectPath.parse(prop)])
+      tag.value = objectPath.resolve(json, [
+        key,
+        index,
+        ...objectPath.parse(prop),
+      ])
     } catch (e) {
       try {
         objectPath.assign(json, [key, index, ...objectPath.parse(prop)], value)
@@ -28,7 +31,7 @@ export function add(tag, json, form) {
         // no value found inside json KEY
       }
     }
-  // If the key doesn't represent an array
+    // If the key doesn't represent an array
   } else {
     try {
       tag.value = objectPath.resolve(json, tag.key.split('.'))
@@ -53,7 +56,7 @@ export function addAbeTagToCollection(
   form,
   arrayBlock,
   keyArray = null,
-  i = 0
+  i = 0,
 ) {
   var obj = cmsData.attributes.getAll(match, json)
 
@@ -92,7 +95,7 @@ export function addSingleAbeTagsToForm(text, json, form) {
   while ((match = cmsData.regex.abeTag.exec(text))) {
     var matchText = match[0].replace(
       /value=([\'\"].*?[\'\"])/g,
-      'defaultValue=$1'
+      'defaultValue=$1',
     )
     var obj = cmsData.attributes.getAll(matchText, json)
 
@@ -121,11 +124,14 @@ export function insertAbeEach(obj, text, json, form, arrayBlock) {
     arrayBlock[obj.keyArray][obj.realKey] = []
   }
   var exist = false
-  Array.prototype.forEach.call(arrayBlock[obj.keyArray][obj.realKey], block => {
-    if (block.key === obj.key) {
-      exist = true
-    }
-  })
+  Array.prototype.forEach.call(
+    arrayBlock[obj.keyArray][obj.realKey],
+    (block) => {
+      if (block.key === obj.key) {
+        exist = true
+      }
+    },
+  )
   if (!exist) {
     arrayBlock[obj.keyArray][obj.realKey].push(obj)
   }
@@ -164,7 +170,7 @@ export function addAbeTagCollectionToForm(text, json, form, arrayBlock) {
             form,
             arrayBlock,
             keyArray,
-            i
+            i,
           )
         }
       } else {
@@ -175,7 +181,7 @@ export function addAbeTagCollectionToForm(text, json, form, arrayBlock) {
           form,
           arrayBlock,
           keyArray,
-          0
+          0,
         )
       }
     }
@@ -208,7 +214,7 @@ export function addDataAbeTagsToForm(text, json, form) {
   // removing each blocks potentially containing abe data type
   text = text.replace(cmsData.regex.eachBlockPattern, '')
   const dataTags = cmsData.regex.getAbeTypeDataList(text)
-  Array.prototype.forEach.call(dataTags, tagStr => {
+  Array.prototype.forEach.call(dataTags, (tagStr) => {
     var tag = cmsData.attributes.getAll(tagStr, json)
     if (tag.editable) {
       tag.value = json[tag.key]
@@ -239,9 +245,7 @@ export async function create(text, json, precontrib = false) {
 
   if (!precontrib) {
     text = cmsTemplates.template.setAbeSlugDefaultValueIfDoesntExist(text)
-    text = cmsTemplates.template.setAbePrecontribDefaultValueIfDoesntExist(
-      text
-    )
+    text = cmsTemplates.template.setAbePrecontribDefaultValueIfDoesntExist(text)
   }
 
   // add abe tags not in each and with a key to the form
@@ -255,7 +259,7 @@ export async function create(text, json, precontrib = false) {
     json = abeExtend.hooks.instance.trigger(
       'beforeEditorFormBlocks',
       json,
-      text
+      text,
     )
   }
 
@@ -267,13 +271,13 @@ export async function create(text, json, precontrib = false) {
       'afterEditorFormBlocks',
       blocks,
       json,
-      text
+      text,
     )
   }
 
   abeEngine.instance.content = json
   return {
     form: blocks,
-    json: json
+    json: json,
   }
 }
