@@ -81,8 +81,10 @@ class Manager {
     if (this._db != null) return this._db
     fs.mkdirSync(path.dirname(this._dbFile), {recursive: true})
     const db = new DatabaseSync(this._dbFile)
-    db.exec('PRAGMA journal_mode = WAL')
+    // busy_timeout first: switching to WAL waits for another instance
+    // opening the same file at the same time
     db.exec('PRAGMA busy_timeout = 5000')
+    db.exec('PRAGMA journal_mode = WAL')
     db.exec(SCHEMA)
     try {
       fs.chmodSync(this._dbFile, 0o600)
@@ -91,19 +93,36 @@ class Manager {
     }
     this._db = db
 
-    const {count} = db.prepare('SELECT COUNT(*) AS count FROM users').get()
-    if (count === 0 && coreUtils.file.exist(this._legacyFile)) {
+    try {
+      this.seed(db)
+    } catch (err) {
+      // two instances started together on an empty store: the other one
+      // seeded it first (the username is unique)
+      if (this.count(db) === 0) throw err
+    }
+    return db
+  }
+
+  count(db) {
+    return Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count)
+  }
+
+  // an empty store takes the users of the previous JSON file, or a first admin
+  seed(db) {
+    if (this.count(db) > 0) return
+    if (coreUtils.file.exist(this._legacyFile)) {
       this.write(JSON.parse(fs.readFileSync(this._legacyFile, 'utf8')))
       fs.renameSync(this._legacyFile, this._legacyFile + '.migrated')
       console.log(
         clc.yellow('[ abe ]'),
         `users imported from ${this._legacyFile} into ${this._dbFile}`,
       )
-    } else if (count === 0) {
+    } else {
       var admin = User.operations.add(firstAdmin())
+      if (!admin.user)
+        throw new Error(admin.message || 'first admin not created')
       User.operations.activate(admin.user.id)
     }
-    return db
   }
 
   close() {
