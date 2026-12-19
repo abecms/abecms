@@ -1,6 +1,6 @@
 import path from 'path'
 
-import {config, cmsData, Manager} from '../../'
+import {config, cmsData, Manager} from '../../index.js'
 
 export function getPercentOfRequiredTagsFilled(text, json) {
   var regAbe = /{{abe[\S\s].*?key=['|"]([\S\s].*?['|"| ]}})/g

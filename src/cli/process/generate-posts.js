@@ -7,16 +7,16 @@ import {
   error,
   processConfig,
   getTime,
-} from './initAbeForProcesses'
+} from './initAbeForProcesses.js'
 
 // IMPORT LIB
-var Page = require('../../cli').Page
-var cmsOperations = require('../../cli').cmsOperations
-var abeExtend = require('../../cli').abeExtend
-var Manager = require('../../cli').Manager
-var cmsData = require('../../cli').cmsData
-var cmsTemplates = require('../../cli').cmsTemplates
-var config = require('../../cli').config
+import {Page} from '../../cli/index.js'
+import {cmsOperations} from '../../cli/index.js'
+import {abeExtend} from '../../cli/index.js'
+import {Manager} from '../../cli/index.js'
+import {cmsData} from '../../cli/index.js'
+import {cmsTemplates} from '../../cli/index.js'
+import {config} from '../../cli/index.js'
 var templatesTexts = {}
 
 async function publishNext(files, tt, cb, i = 0) {

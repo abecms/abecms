@@ -1,7 +1,7 @@
 /*global document */
 
 import on from 'on'
-import Popup from './popup'
+import Popup from './popup.js'
 
 export default class LinkPicker {
   constructor(wrapper) {

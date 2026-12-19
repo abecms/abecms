@@ -1,7 +1,7 @@
 import path from 'path'
 import fse from 'fs-extra'
 
-import {config, cmsTemplates, coreUtils} from '../../'
+import {config, cmsTemplates, coreUtils} from '../../index.js'
 
 export function getThemeInfos() {
   var pathToTheme = path.join(

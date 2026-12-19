@@ -1,7 +1,6 @@
-var chai = require('chai')
+import chai from 'chai'
 var expect = chai.expect
-var hbs = require('../../../../../src/cli').Handlebars
-
+import {Handlebars as hbs} from '../../../../../src/cli/index.js'
 describe('times 1', function () {
   it('times ', function () {
     var fn = hbs.compile('{{#times v1}}a{{/times}}')

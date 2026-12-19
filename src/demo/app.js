@@ -1,15 +1,15 @@
 import express from 'express'
 import helmet from 'helmet'
 
-import {createAuthMiddleware, resolveAuthConfig} from './auth'
-import {createRateLimiter} from './rate-limit'
+import {createAuthMiddleware, resolveAuthConfig} from './auth.js'
+import {createRateLimiter} from './rate-limit.js'
 import {
   MAX_PAYLOAD_BYTES,
   schema,
   validateContent,
   ValidationError,
-} from './schema'
-import {engine, initRenderer, renderDemoPage} from './renderer'
+} from './schema.js'
+import {engine, initRenderer, renderDemoPage} from './renderer.js'
 
 export const DEFAULTS = {
   rateLimitWindowMs: 60000,

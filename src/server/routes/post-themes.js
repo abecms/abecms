@@ -1,4 +1,4 @@
-import {cmsThemes} from '../../cli'
+import {cmsThemes} from '../../cli/index.js'
 
 var route = function (req, res) {
   if (typeof res._header !== 'undefined' && res._header !== null) return

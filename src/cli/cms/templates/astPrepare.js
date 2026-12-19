@@ -1,7 +1,7 @@
 import Handlebars from 'handlebars'
 
-import {cmsData, config} from '../../'
-import encodeAbeTagAsComment from './encodeAbeTagAsComment'
+import {cmsData, config} from '../../index.js'
+import encodeAbeTagAsComment from './encodeAbeTagAsComment.js'
 
 /**
  * AST-based preparation of an Abe template.

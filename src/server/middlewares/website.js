@@ -1,7 +1,7 @@
 import path from 'path'
 import fs from 'fs'
 
-import {coreUtils, config, abeExtend, Manager} from '../../cli'
+import {coreUtils, config, abeExtend, Manager} from '../../cli/index.js'
 
 var middleware = function (req, res, next) {
   if (req.path.toLowerCase().startsWith('/abe')) {

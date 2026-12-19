@@ -1,7 +1,6 @@
-const esbuild = require('esbuild')
-const path = require('path')
-
-const shim = path.join(__dirname, 'esbuild-shim.js')
+import esbuild from 'esbuild'
+import path from 'path'
+const shim = path.join(import.meta.dirname, 'esbuild-shim.js')
 
 const bundles = [
   {

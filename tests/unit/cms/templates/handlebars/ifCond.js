@@ -1,7 +1,6 @@
-var chai = require('chai')
+import chai from 'chai'
 var expect = chai.expect
-var hbs = require('../../../../../src/cli').Handlebars
-
+import {Handlebars as hbs} from '../../../../../src/cli/index.js'
 describe('ifCond 1', function () {
   it("shouldn't be equal ", function () {
     var fn = hbs.compile('{{#ifCond v1 v2}}a{{else}}b{{/ifCond}}')

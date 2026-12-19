@@ -1,20 +1,12 @@
-var nodemon = require('nodemon')
-var clc = require('cli-color')
-
-// NODE_ENV=development nodemon --exec npm run babel-app src/server/index.js --kill-others
+import nodemon from 'nodemon'
+import clc from 'cli-color'
 // ROOT=/path/to/my/abesite node src/tasks/nodemon.js
 
 nodemon({
-  script: __dirname + '/../../src/server/index.js',
-  options: {
-    exec: __dirname + '/../../node_modules/.bin/babel-node',
-  },
+  script: import.meta.dirname + '/../../src/server/index.js',
   args: ['--inspect'],
   restartable: 'rs',
   colours: true,
-  execMap: {
-    js: __dirname + '/../../node_modules/.bin/babel-node',
-  },
   env: {
     NODE_ENV: 'development',
   },

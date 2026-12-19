@@ -1,6 +1,6 @@
 import extend from 'extend'
 
-import {coreUtils} from '../../'
+import {coreUtils} from '../../index.js'
 
 export default class Form {
   constructor() {

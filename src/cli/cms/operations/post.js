@@ -9,7 +9,7 @@ import {
   config,
   abeExtend,
   Manager,
-} from '../../'
+} from '../../index.js'
 
 export async function draft(postUrl, json, workflow = 'draft', user) {
   abeExtend.hooks.instance.trigger('beforeDraft', json, postUrl)

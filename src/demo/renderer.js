@@ -1,10 +1,10 @@
 import fse from 'fs-extra'
 import path from 'path'
+import {fileURLToPath} from 'url'
 
-import {Page, config} from '../cli'
+import {Page, config} from '../cli/index.js'
 
-const pkg = require('../../package.json')
-
+import pkg from '../../package.json' with {type: 'json'}
 /**
  * Root of the fixed demo site bundled with the repository. It is resolved from
  * the module location so that it works identically from `src/demo` (dev/tests)
@@ -13,7 +13,7 @@ const pkg = require('../../package.json')
  */
 export const DEMO_SITE_ROOT =
   process.env.ABE_DEMO_SITE_ROOT ||
-  path.resolve(__dirname, '..', '..', 'demo', 'site')
+  path.resolve(import.meta.dirname, '..', '..', 'demo', 'site')
 
 export const DEMO_TEMPLATE_NAME = 'demo'
 
@@ -48,8 +48,8 @@ export const engine = Object.freeze({
   version: pkg.version,
   renderer: 'abecms.Page',
   module: path.relative(
-    path.resolve(__dirname, '..', '..'),
-    require.resolve('../cli/cms/Page'),
+    path.resolve(import.meta.dirname, '..', '..'),
+    fileURLToPath(import.meta.resolve('../cli/cms/Page.js')),
   ),
   template: `themes/default/templates/${DEMO_TEMPLATE_NAME}.html`,
   templateEngine: 'handlebars',

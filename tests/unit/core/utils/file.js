@@ -11,7 +11,7 @@ import {
   cmsData,
   config,
   Manager,
-} from '../../../../src/cli'
+} from '../../../../src/cli/index.js'
 
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 

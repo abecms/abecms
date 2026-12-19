@@ -1,11 +1,9 @@
-var chai = require('chai')
-var fs = require('fs')
-var os = require('os')
-var path = require('path')
-
-var unzip = require('../../../../src/cli/core/utils/unzip')
-
-var fixtures = path.join(__dirname, '../../fixtures/zip')
+import chai from 'chai'
+import fs from 'fs'
+import os from 'os'
+import path from 'path'
+import * as unzip from '../../../../src/cli/core/utils/unzip.js'
+var fixtures = path.join(import.meta.dirname, '../../fixtures/zip')
 
 describe('coreUtils.unzip', function () {
   var dir

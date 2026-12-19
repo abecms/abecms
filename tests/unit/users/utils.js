@@ -1,21 +1,19 @@
-var chai = require('chai')
-var sinonChai = require('sinon-chai')
+import chai from 'chai'
+import sinonChai from 'sinon-chai'
 var expect = chai.expect
 chai.use(sinonChai)
-var sinon = require('sinon')
-var fs = require('fs-extra')
-var path = require('path')
-var bcrypt = require('bcryptjs')
-var Cookies = require('cookies')
-var jwt = require('../../../src/cli/users/jwt')
-var Handlebars = require('../../../src/cli').Handlebars
-
-var coreUtils = require('../../../src/cli').coreUtils
-var config = require('../../../src/cli').config
+import sinon from 'sinon'
+import fs from 'fs-extra'
+import path from 'path'
+import bcrypt from 'bcryptjs'
+import Cookies from 'cookies'
+import * as jwt from '../../../src/cli/users/jwt.js'
+import {Handlebars} from '../../../src/cli/index.js'
+import {coreUtils} from '../../../src/cli/index.js'
+import {config} from '../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
-var User = require('../../../src/cli').User
-
+import {User} from '../../../src/cli/index.js'
 describe('User.utils', function () {
   let fixture
   before(function () {

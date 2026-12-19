@@ -1,7 +1,14 @@
 import path from 'path'
 import _ from 'lodash'
 
-import {config, mongo, cmsData, abeExtend, coreUtils, Manager} from '../../'
+import {
+  config,
+  mongo,
+  cmsData,
+  abeExtend,
+  coreUtils,
+  Manager,
+} from '../../index.js'
 
 /**
  * Create and array of doc file path containing the versions of this doc

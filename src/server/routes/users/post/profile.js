@@ -1,4 +1,4 @@
-import {User} from '../../../../cli'
+import {User} from '../../../../cli/index.js'
 
 // The only fields a user may change on their own profile.
 export const PROFILE_FIELDS = ['name', 'email']

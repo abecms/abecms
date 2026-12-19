@@ -1,8 +1,8 @@
 import path from 'path'
 import fs from 'fs'
 import Handlebars from 'handlebars'
-import hooksDefault from '../../hooks/hooks'
-import {abeExtend, coreUtils} from '../../cli'
+import hooksDefault from '../../hooks/hooks.js'
+import {abeExtend, coreUtils} from '../../cli/index.js'
 
 /**
  * This route returns the hooks list as html
@@ -16,7 +16,7 @@ var route = function (req, res, next) {
 
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
 
-  var page = path.join(__dirname + '/../views/list-hooks.html')
+  var page = path.join(import.meta.dirname + '/../views/list-hooks.html')
   if (coreUtils.file.exist(page)) {
     html = fs.readFileSync(page, 'utf8')
   }

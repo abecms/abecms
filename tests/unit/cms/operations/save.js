@@ -1,23 +1,20 @@
-var chai = require('chai')
-var sinonChai = require('sinon-chai')
+import chai from 'chai'
+import sinonChai from 'sinon-chai'
 var expect = chai.expect
 chai.use(sinonChai)
-var sinon = require('sinon')
-var path = require('path')
-var fse = require('fs-extra')
-
-var config = require('../../../../src/cli').config
+import sinon from 'sinon'
+import path from 'path'
+import fse from 'fs-extra'
+import {config} from '../../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
-var abeExtend = require('../../../../src/cli').abeExtend
-var cmsData = require('../../../../src/cli').cmsData
-var Manager = require('../../../../src/cli').Manager
-var coreUtils = require('../../../../src/cli').coreUtils
-var cmsOperations = require('../../../../src/cli').cmsOperations
-var cmsTemplates = require('../../../../src/cli').cmsTemplates
-var Manager = require('../../../../src/cli').Manager
-var Page = require('../../../../src/cli').Page
-
+import {abeExtend} from '../../../../src/cli/index.js'
+import {cmsData} from '../../../../src/cli/index.js'
+import {Manager} from '../../../../src/cli/index.js'
+import {coreUtils} from '../../../../src/cli/index.js'
+import {cmsOperations} from '../../../../src/cli/index.js'
+import {cmsTemplates} from '../../../../src/cli/index.js'
+import {Page} from '../../../../src/cli/index.js'
 describe('cmsOperations', function () {
   before(async () => {
     await Manager.instance.init()

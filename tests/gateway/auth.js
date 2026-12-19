@@ -1,11 +1,10 @@
 /**
  * Server-to-server bearer authentication of the demo gateway.
  */
-const chai = require('chai')
-const net = require('net')
-
-const {start, call, post, TEST_TOKEN} = require('./helpers')
-const {MIN_TOKEN_LENGTH, resolveAuthConfig} = require('../../src/demo/auth')
+import chai from 'chai'
+import net from 'net'
+import {start, call, post, TEST_TOKEN} from './helpers.js'
+import {MIN_TOKEN_LENGTH, resolveAuthConfig} from '../../src/demo/auth.js'
 
 /** Issue a raw HTTP request so we can send genuinely duplicated header lines. */
 function rawRequest(base, lines) {

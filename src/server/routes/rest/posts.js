@@ -1,4 +1,4 @@
-import {config, abeExtend, Manager} from '../../../cli'
+import {config, abeExtend, Manager} from '../../../cli/index.js'
 
 /**
  * This route returns filtered list of posts in JSON format

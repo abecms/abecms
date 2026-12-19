@@ -1,7 +1,7 @@
 import path from 'path'
 import fs from 'fs'
 
-import {abeExtend, coreUtils, cmsData, Manager} from '../../'
+import {abeExtend, coreUtils, cmsData, Manager} from '../../index.js'
 
 export function getAbeMeta(fileObject, json) {
   if (json.name != null) {

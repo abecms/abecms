@@ -1,7 +1,7 @@
 import process from 'child_process'
 import fs from 'fs'
 
-import {config, abeExtend, Manager} from '../'
+import {config, abeExtend, Manager} from '../index.js'
 
 function prepend(value, array) {
   var newArray = array.slice(0)
@@ -11,7 +11,7 @@ function prepend(value, array) {
 
 var abeProcess = function (name, args = [], callback) {
   args = prepend(`ABE_WEBSITE=${config.root}`, args)
-  args = prepend(`ABECMS_PATH=${__dirname}/../../../dist`, args)
+  args = prepend(`ABECMS_PATH=${import.meta.dirname}/../../../dist`, args)
 
   if (Manager.instance.isProcessRunning(name)) {
     return false
@@ -20,7 +20,7 @@ var abeProcess = function (name, args = [], callback) {
   Manager.instance.addProcess(name)
 
   var proc
-  var file = `${__dirname}/../../cli/process/${name}.js`
+  var file = `${import.meta.dirname}/../../cli/process/${name}.js`
   try {
     var stats = fs.statSync(file)
     if (stats.isFile()) {
@@ -36,7 +36,7 @@ var abeProcess = function (name, args = [], callback) {
     } catch (err) {
       Manager.instance.removeProcess(name)
       console.log(
-        `Manager.instance.addProcess : process fork failed on ${__dirname}/../../cli/process/${name}.js`,
+        `Manager.instance.addProcess : process fork failed on ${import.meta.dirname}/../../cli/process/${name}.js`,
       )
     }
   }

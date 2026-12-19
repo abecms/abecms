@@ -1,6 +1,6 @@
-import {abeExtend} from '../../'
-import * as objectPath from '../../core/utils/objectPath'
-import * as sourceAttr from '../../cms/editor/handlebars/sourceAttr'
+import {abeExtend} from '../../index.js'
+import * as objectPath from '../../core/utils/objectPath.js'
+import * as sourceAttr from '../../cms/editor/handlebars/sourceAttr.js'
 /**
  * Get All attributes from an Abe tag
  * @return {Object} parsed attributes

@@ -1,7 +1,7 @@
 import fs from 'fs-extra'
 import path from 'path'
 
-import {coreUtils, Handlebars, config, User} from '../../../../cli'
+import {coreUtils, Handlebars, config, User} from '../../../../cli/index.js'
 
 var route = function (req, res) {
   var resHtml = ''
@@ -17,7 +17,7 @@ var route = function (req, res) {
     req.body['repeat-password'] !== null
   ) {
     if (req.body.password !== req.body['repeat-password']) {
-      page = path.join(__dirname + '/../../../views/users/reset.html')
+      page = path.join(import.meta.dirname + '/../../../views/users/reset.html')
       if (coreUtils.file.exist(page)) {
         resHtml = fs.readFileSync(page, 'utf8')
       }
@@ -51,7 +51,9 @@ var route = function (req, res) {
           }
         }
         if (msg !== '') {
-          page = path.join(__dirname + '/../../../views/users/reset.html')
+          page = path.join(
+            import.meta.dirname + '/../../../views/users/reset.html',
+          )
           if (coreUtils.file.exist(page)) {
             resHtml = fs.readFileSync(page, 'utf8')
           }
@@ -87,7 +89,9 @@ var route = function (req, res) {
           var login = config.users.login
           res.redirect(login)
         } else {
-          page = path.join(__dirname + '/../../../views/users/reset.html')
+          page = path.join(
+            import.meta.dirname + '/../../../views/users/reset.html',
+          )
           if (coreUtils.file.exist(page)) {
             resHtml = fs.readFileSync(page, 'utf8')
           }

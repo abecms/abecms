@@ -1,9 +1,9 @@
 /*global document, json */
 
-import EditorUtils from '../modules/EditorUtils'
-import Json from '../modules/EditorJson'
-import {IframeCommentNode} from '../utils/iframe'
-import {assign} from '../../../../../cli/core/utils/objectPath'
+import EditorUtils from '../modules/EditorUtils.js'
+import Json from '../modules/EditorJson.js'
+import {IframeCommentNode} from '../utils/iframe.js'
+import {assign} from '../../../../../cli/core/utils/objectPath.js'
 import Handlebars from 'handlebars'
 import Nanoajax from 'nanoajax'
 import on from 'on'

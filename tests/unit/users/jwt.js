@@ -1,6 +1,5 @@
-var chai = require('chai')
-var jwt = require('../../../src/cli/users/jwt')
-
+import chai from 'chai'
+import * as jwt from '../../../src/cli/users/jwt.js'
 describe('users/jwt', function () {
   var secret = 'a-test-secret-that-is-long-enough-123456'
 

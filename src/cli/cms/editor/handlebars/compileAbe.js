@@ -1,9 +1,9 @@
 import Handlebars from 'handlebars'
-import abeEngine from './abeEngine'
+import abeEngine from './abeEngine.js'
 import xss from 'xss'
 
-import {config} from '../../../'
-import * as objectPath from '../../../core/utils/objectPath'
+import {config} from '../../../index.js'
+import * as objectPath from '../../../core/utils/objectPath.js'
 
 /**
  * Abe handlebar helper, that retrieve text to add to handlebars templating engine

@@ -1,7 +1,6 @@
-var chai = require('chai')
-var path = require('path')
-
-var config = require('../../../../src/cli').config
+import chai from 'chai'
+import path from 'path'
+import {config} from '../../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
 describe('Config', function () {

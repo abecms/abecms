@@ -5,7 +5,7 @@ import {
   cmsData,
   Manager,
   config,
-} from '../../../../cli'
+} from '../../../../cli/index.js'
 
 var route = async function (req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)

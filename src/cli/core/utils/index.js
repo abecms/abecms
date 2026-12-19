@@ -1,14 +1,27 @@
-import * as array from './array'
-import * as sort from './sort'
-import * as text from './text'
-import locales from './locales'
-import * as slug from './slug'
-import * as file from './file'
-import * as random from './random'
-import * as mail from './mail'
-import * as objectPath from './objectPath'
-import * as safePath from './safePath'
-import * as unzip from './unzip'
+import * as arrayModule from './array.js'
+import * as sortModule from './sort.js'
+import * as textModule from './text.js'
+import locales from './locales.js'
+import * as slugModule from './slug.js'
+import * as fileModule from './file.js'
+import * as randomModule from './random.js'
+import * as mailModule from './mail.js'
+import * as objectPathModule from './objectPath.js'
+import * as safePathModule from './safePath.js'
+import * as unzipModule from './unzip.js'
+
+// plain objects, not frozen module namespaces: plugins and tests can
+// replace one of their functions
+const array = {...arrayModule}
+const sort = {...sortModule}
+const text = {...textModule}
+const slug = {...slugModule}
+const file = {...fileModule}
+const random = {...randomModule}
+const mail = {...mailModule}
+const objectPath = {...objectPathModule}
+const safePath = {...safePathModule}
+const unzip = {...unzipModule}
 
 export {
   array,

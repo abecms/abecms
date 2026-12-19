@@ -6,7 +6,7 @@ import path from 'path'
 import {
   ensureSecrets,
   SECRETS_FILE,
-} from '../../../../src/cli/core/config/secrets'
+} from '../../../../src/cli/core/config/secrets.js'
 
 const {expect} = chai
 

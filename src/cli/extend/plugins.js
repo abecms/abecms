@@ -1,4 +1,5 @@
-import {spawn} from 'child_process'
+// called through the module object so it can be replaced (tests)
+import child_process from 'child_process'
 import path from 'path'
 import fse from 'fs-extra'
 import clc from 'cli-color'
@@ -6,7 +7,9 @@ import which from 'which'
 import extend from 'extend'
 const npm = which.sync('npm')
 
-import {coreUtils, config} from '../'
+import {coreUtils, config} from '../index.js'
+import {createRequire} from 'module'
+const require = createRequire(import.meta.url)
 
 let singleton = Symbol()
 let singletonEnforcer = Symbol()
@@ -389,10 +392,14 @@ class Plugins {
     var p = new Promise((resolve) => {
       try {
         console.log(clc.green('spawn'), clc.cyan('npm uninstall ' + plugin))
-        // const npmUninstall = spawn('npm', ['uninstall', pluginDir]);
-        const npmUninstall = spawn(npm, ['uninstall', '--save', plugin], {
-          cwd: dir,
-        })
+        // const npmUninstall = child_process.spawn('npm', ['uninstall', pluginDir]);
+        const npmUninstall = child_process.spawn(
+          npm,
+          ['uninstall', '--save', plugin],
+          {
+            cwd: dir,
+          },
+        )
 
         npmUninstall.stdout.on('data', (data) => {
           console.log('' + data)
@@ -431,10 +438,14 @@ class Plugins {
       try {
         console.log(clc.green('spawn'), clc.cyan('npm install ' + plugin))
 
-        const npmPackage = spawn(npm, ['init', '--force', {cwd: dir}])
+        const npmPackage = child_process.spawn(npm, [
+          'init',
+          '--force',
+          {cwd: dir},
+        ])
 
         npmPackage.on('close', (code) => {
-          const npmInstall = spawn(npm, [
+          const npmInstall = child_process.spawn(npm, [
             'install',
             '--save --prefix ' + dir,
             plugin,

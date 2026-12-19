@@ -1,11 +1,9 @@
-var chai = require('chai')
-var path = require('path')
+import chai from 'chai'
+import path from 'path'
+import {config} from '../../src/cli/index.js'
+config.set({root: path.join(import.meta.dirname, 'fixtures')})
 
-var config = require('../../src/cli').config
-config.set({root: path.join(__dirname, 'fixtures')})
-
-var cmsReference = require('../../src/cli').cmsReference
-
+import {cmsReference} from '../../src/cli/index.js'
 var jsonPath = 'test.json'
 
 describe('cmsReference', function () {

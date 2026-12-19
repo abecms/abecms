@@ -1,5 +1,11 @@
 import path from 'path'
-import {config, abeExtend, cmsReference, coreUtils, Manager} from '../../cli'
+import {
+  config,
+  abeExtend,
+  cmsReference,
+  coreUtils,
+  Manager,
+} from '../../cli/index.js'
 
 var route = function (req, res) {
   if (typeof res._header !== 'undefined' && res._header !== null) return

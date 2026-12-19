@@ -3,7 +3,7 @@ import path from 'path'
 import sinonChai from 'sinon-chai'
 chai.use(sinonChai)
 import sinon from 'sinon'
-import {cmsStructure, coreUtils, config} from '../../../../src/cli'
+import {cmsStructure, coreUtils, config} from '../../../../src/cli/index.js'
 
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 

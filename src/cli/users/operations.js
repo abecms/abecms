@@ -1,4 +1,9 @@
-import {coreUtils, User} from '../../cli'
+import {coreUtils, User} from '../../cli/index.js'
+
+// Every token issued to the user before this call stops working.
+function invalidateTokens(user) {
+  user.tokenVersion = (user.tokenVersion || 0) + 1
+}
 
 // Every token issued to the user before this call stops working.
 function invalidateTokens(user) {

@@ -1,13 +1,11 @@
-var chai = require('chai')
-var path = require('path')
-
-var config = require('../../../../src/cli').config
+import chai from 'chai'
+import path from 'path'
+import {config} from '../../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
-var cmsData = require('../../../../src/cli').cmsData
-var Manager = require('../../../../src/cli').Manager
-var fse = require('fs-extra')
-
+import {cmsData} from '../../../../src/cli/index.js'
+import {Manager} from '../../../../src/cli/index.js'
+import fse from 'fs-extra'
 describe('Request', function () {
   let fixture
   before(async () => {

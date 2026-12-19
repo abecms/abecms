@@ -1,4 +1,4 @@
-import {config, cmsData, abeExtend, Manager} from '../../../cli'
+import {config, cmsData, abeExtend, Manager} from '../../../cli/index.js'
 
 /**
  * This route returns the editor page as HTML

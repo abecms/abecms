@@ -1,4 +1,4 @@
-import {coreUtils} from '../../'
+import {coreUtils} from '../../index.js'
 import fs from 'fs-extra'
 import path from 'path'
 

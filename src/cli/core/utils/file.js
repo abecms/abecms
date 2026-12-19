@@ -1,7 +1,7 @@
 import path from 'path'
 import fse from 'fs-extra'
 
-import {config, cmsData, coreUtils} from '../../'
+import {config, cmsData, coreUtils} from '../../index.js'
 
 export function exist(pathFile) {
   try {

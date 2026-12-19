@@ -1,5 +1,5 @@
 import path from 'path'
-import pkg from '../../../package'
+import pkg from '../../../package.json' with {type: 'json'}
 
 import {
   config,
@@ -11,9 +11,9 @@ import {
   abeExtend,
   Manager,
   User,
-} from '../../cli'
+} from '../../cli/index.js'
 
-import locale from '../helpers/abe-locale'
+import locale from '../helpers/abe-locale.js'
 
 function renderAbeAdmin(EditorVariables, obj, filePath) {
   var manager = {}

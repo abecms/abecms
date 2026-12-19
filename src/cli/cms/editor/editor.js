@@ -1,5 +1,11 @@
-import {cmsData, cmsEditor, abeEngine, cmsTemplates, abeExtend} from '../../'
-import * as objectPath from '../../core/utils/objectPath'
+import {
+  cmsData,
+  cmsEditor,
+  abeEngine,
+  cmsTemplates,
+  abeExtend,
+} from '../../index.js'
+import * as objectPath from '../../core/utils/objectPath.js'
 
 /**
  * updates the tag value depending on its structure

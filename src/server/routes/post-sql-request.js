@@ -1,5 +1,5 @@
 import url from 'url'
-import {cmsData, abeExtend} from '../../cli'
+import {cmsData, abeExtend} from '../../cli/index.js'
 
 var route = function (req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)

@@ -1,7 +1,6 @@
-var chai = require('chai')
+import chai from 'chai'
 var expect = chai.expect
-var hbs = require('../../../../../src/cli').Handlebars
-
+import {Handlebars as hbs} from '../../../../../src/cli/index.js'
 describe('moduloIf 1', function () {
   it('should modulo', function () {
     var fn = hbs.compile('{{#moduloIf val1 val2}}a{{else}}b{{/moduloIf}}')

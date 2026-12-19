@@ -2,7 +2,7 @@ import fse from 'fs-extra'
 import xss from 'xss'
 import path from 'path'
 
-import {config, mongo, cmsData} from '../../'
+import {config, mongo, cmsData} from '../../index.js'
 
 export async function saveJson(jsonPath, json) {
   let result = false

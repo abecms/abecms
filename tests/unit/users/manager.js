@@ -1,17 +1,16 @@
-var chai = require('chai')
-var sinonChai = require('sinon-chai')
+import os from 'os'
+import chai from 'chai'
+import sinonChai from 'sinon-chai'
 var expect = chai.expect
 chai.use(sinonChai)
-var sinon = require('sinon')
-var fs = require('fs-extra')
-var path = require('path')
-
-var coreUtils = require('../../../src/cli').coreUtils
-var config = require('../../../src/cli').config
+import sinon from 'sinon'
+import fs from 'fs-extra'
+import path from 'path'
+import {coreUtils} from '../../../src/cli/index.js'
+import {config} from '../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
-var User = require('../../../src/cli').User
-
+import {User} from '../../../src/cli/index.js'
 describe('User.manager', function () {
   let fixture
   before(function () {
@@ -72,7 +71,6 @@ describe('User.manager', function () {
   })
 
   describe('SQLite store', function () {
-    var os = require('os')
     var manager
     var dir
     var saved

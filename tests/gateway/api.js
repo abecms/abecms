@@ -1,7 +1,6 @@
-const chai = require('chai')
-
-const {start, call, post} = require('./helpers')
-const {MAX_PAYLOAD_BYTES} = require('../../src/demo/schema')
+import chai from 'chai'
+import {start, call, post} from './helpers.js'
+import {MAX_PAYLOAD_BYTES} from '../../src/demo/schema.js'
 
 describe('Demo gateway / HTTP API', function () {
   this.timeout(10000)

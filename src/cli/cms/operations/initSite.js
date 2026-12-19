@@ -4,7 +4,7 @@ import slug from 'slugify'
 import inquirer from 'inquirer'
 import clc from 'cli-color'
 
-import {config, Manager, coreUtils, cmsThemes, User} from '../../'
+import {config, Manager, coreUtils, cmsThemes, User} from '../../index.js'
 
 export default class initSite {
   constructor() {}

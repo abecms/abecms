@@ -2,7 +2,7 @@
 
 import Nanoajax from 'nanoajax'
 import qs from 'qs'
-import Json from '../modules/EditorJson'
+import Json from '../modules/EditorJson.js'
 let singleton = Symbol()
 let singletonEnforcer = Symbol()
 

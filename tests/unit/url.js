@@ -1,14 +1,13 @@
-var chai = require('chai')
-var path = require('path')
-
-var coreUtils = require('../../src/cli').coreUtils
-var fse = require('fs-extra')
-var config = require('../../src/cli').config
-config.set({root: path.join(__dirname, 'fixtures')})
+import chai from 'chai'
+import path from 'path'
+import {coreUtils} from '../../src/cli/index.js'
+import fse from 'fs-extra'
+import {config} from '../../src/cli/index.js'
+config.set({root: path.join(import.meta.dirname, 'fixtures')})
 
 describe('Url', function () {
   var urls = fse.readJsonSync(
-    path.join(__dirname, 'fixtures', 'string', 'urls.json'),
+    path.join(import.meta.dirname, 'fixtures', 'string', 'urls.json'),
     'utf8',
   )
 

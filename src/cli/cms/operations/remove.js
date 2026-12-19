@@ -9,7 +9,7 @@ import {
   coreUtils,
   cmsOperations,
   Manager,
-} from '../../'
+} from '../../index.js'
 
 export async function remove(postUrl) {
   postUrl = abeExtend.hooks.instance.trigger('beforeDeleteFile', postUrl)

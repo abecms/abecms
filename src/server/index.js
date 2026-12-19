@@ -1,4 +1,4 @@
-import {mongo, config} from '../cli'
+import {mongo, config} from '../cli/index.js'
 
 if (config.database && config.database.type == 'mongo') {
   mongo.connectToServer(function (err) {
@@ -8,8 +8,8 @@ if (config.database && config.database.type == 'mongo') {
       return process.exit(1)
     }
     console.log('Mongo DB connected !')
-    require('./app.js')
+    import('./app.js')
   })
 } else {
-  require('./app')
+  await import('./app.js')
 }

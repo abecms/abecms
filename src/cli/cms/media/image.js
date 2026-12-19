@@ -1,10 +1,10 @@
 import fs from 'fs'
 import slug from 'slugify'
 import sharp from 'sharp'
-import * as smartcrop from './smartcrop'
+import * as smartcrop from './smartcrop.js'
 import path from 'path'
 
-import {abeExtend, coreUtils, cmsData, config, Manager} from '../../'
+import {abeExtend, coreUtils, cmsData, config, Manager} from '../../index.js'
 
 export function cropAndSaveFile(imageSize, file, newFile) {
   var p = new Promise((resolve) => {

@@ -1,22 +1,20 @@
 #!/usr/bin/env node
-import {initSite} from './cli/cms/operations'
-import plugins from './cli/extend/plugins'
-import config from './cli/core/config/config'
+import {initSite} from './cli/cms/operations/index.js'
+import plugins from './cli/extend/plugins.js'
+import config from './cli/core/config/config.js'
 import {exec, execSync} from 'child_process'
 import {spawn} from 'child_process'
 import fs from 'fs'
 import path from 'path'
 import {Command} from 'commander'
-import pkg from '../package'
+import pkg from '../package.json' with {type: 'json'}
 import clc from 'cli-color'
 import Surge from 'surge'
 
 const program = new Command()
 
-function ensureFrontBundles(projectRoot, fromDist) {
-  const prefix = fromDist
-    ? 'dist/server/public/abecms/scripts'
-    : 'src/server/public/abecms/scripts'
+function ensureFrontBundles(projectRoot) {
+  const prefix = 'src/server/public/abecms/scripts'
   const bundles = [
     `${prefix}/admin-compiled.js`,
     `${prefix}/template-engine-compiled.js`,
@@ -181,7 +179,7 @@ const installPlugins = function () {
 
 program.version(pkg.version)
 
-// Dev: ./node_modules/.bin/babel-node --presets @babel/preset-env src/index.js init
+// Dev: node src/index.js init
 program
   .command('init')
   .alias('i')
@@ -241,7 +239,7 @@ program
     }
     process.env.DEBUG = 'generate-posts:*'
     var generateArgs = [
-      __dirname + '/cli/process/generate-posts.js',
+      import.meta.dirname + '/cli/process/generate-posts.js',
       'ABE_WEBSITE=' + dir,
     ]
     if (options.destination != null) {
@@ -254,16 +252,7 @@ program
       generateArgs.push('ABE_STATUS=' + options.type)
     }
 
-    var generate
-    if (__dirname.indexOf('dist') > -1) {
-      generate = spawn('node', generateArgs, {shell: true, stdio: 'inherit'})
-    } else {
-      generate = spawn(
-        path.join(__dirname, '..', 'node_modules', '.bin', 'babel'),
-        generateArgs,
-        {shell: true, stdio: 'inherit'},
-      )
-    }
+    var generate = spawn('node', generateArgs, {shell: true, stdio: 'inherit'})
 
     generate.on('close', (code) => {
       console.log('child process exited with code ' + code)
@@ -349,23 +338,16 @@ program
       environment.ABE_JSON_PATH = options.json
     }
 
-    if (__dirname.indexOf('dist') > -1) {
-      command = 'node ./dist/server/index.js'
-    } else {
-      command =
-        path.join(__dirname, '..', 'node_modules', '.bin', 'babel') +
-        ' ./src/server/index.js'
-    }
+    command = 'node ./src/server/index.js'
 
     if (options.interactive != null) {
       command = 'OPENURL=1 ' + command
     }
 
-    process.chdir(__dirname + '/../')
+    process.chdir(import.meta.dirname + '/../')
 
     const projectRoot = process.cwd()
-    const fromDist = __dirname.indexOf('dist') > -1
-    ensureFrontBundles(projectRoot, fromDist)
+    ensureFrontBundles(projectRoot)
 
     console.log('website started : ' + dir)
 

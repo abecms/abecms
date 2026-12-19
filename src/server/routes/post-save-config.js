@@ -1,4 +1,4 @@
-import {config, abeExtend, User} from '../../cli'
+import {config, abeExtend, User} from '../../cli/index.js'
 
 // Sections of abe.json the back office config form shows and may change.
 const EDITABLE = [

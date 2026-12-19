@@ -1,6 +1,9 @@
-import {createApp, DEFAULTS} from './app'
-import {resolveAuthConfig} from './auth'
-import {engine} from './renderer'
+import path from 'path'
+import {fileURLToPath} from 'url'
+
+import {createApp, DEFAULTS} from './app.js'
+import {resolveAuthConfig} from './auth.js'
+import {engine} from './renderer.js'
 
 function intFromEnv(name, fallback) {
   const raw = process.env[name]
@@ -61,7 +64,11 @@ export function startServer() {
   return server
 }
 
-if (require.main === module) {
+// started directly (node src/demo/index.js), not imported by the tests
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
+) {
   try {
     startServer()
   } catch (err) {

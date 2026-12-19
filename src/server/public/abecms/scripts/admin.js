@@ -1,7 +1,7 @@
 /*global document */
 
-import FormCreate from './modules/FormCreate'
-import FormList from './modules/FormList'
+import FormCreate from './modules/FormCreate.js'
+import FormList from './modules/FormList.js'
 
 class Admin {
   constructor() {

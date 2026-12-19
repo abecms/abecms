@@ -4,7 +4,12 @@ import sinonChai from 'sinon-chai'
 chai.use(sinonChai)
 import sinon from 'sinon'
 
-import {coreUtils, abeExtend, cmsData, config} from '../../../../src/cli'
+import {
+  coreUtils,
+  abeExtend,
+  cmsData,
+  config,
+} from '../../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
 describe('coreUtils.slug', function () {

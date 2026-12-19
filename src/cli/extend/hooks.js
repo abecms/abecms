@@ -1,11 +1,13 @@
 import extend from 'extend'
 import path from 'path'
 
-import hooksDefault from '../../hooks/hooks'
+import hooksDefault from '../../hooks/hooks.js'
 
-import {config, coreUtils, abeExtend} from '../'
+import {config, coreUtils, abeExtend} from '../index.js'
 
-import * as abe from '../'
+import * as abe from '../index.js'
+import {createRequire} from 'module'
+const require = createRequire(import.meta.url)
 
 let singleton = Symbol()
 let singletonEnforcer = Symbol()

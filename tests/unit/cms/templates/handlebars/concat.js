@@ -1,7 +1,6 @@
-var chai = require('chai')
+import chai from 'chai'
 var expect = chai.expect
-var hbs = require('../../../../../src/cli').Handlebars
-
+import {Handlebars as hbs} from '../../../../../src/cli/index.js'
 describe('concat 1', function () {
   it('concat strings', function () {
     var fn = hbs.compile('{{concat v1 v2 v3}}')

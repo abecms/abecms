@@ -1,7 +1,7 @@
 import path from 'path'
 import fse from 'fs-extra'
 
-import {coreUtils, config} from '../../'
+import {coreUtils, config} from '../../index.js'
 
 export function getFiles(name = '') {
   const pathToReferences = path.join(config.root, config.reference.url)

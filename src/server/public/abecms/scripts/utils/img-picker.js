@@ -1,5 +1,5 @@
 import on from 'on'
-import Popup from './popup'
+import Popup from './popup.js'
 
 // allow override from plugins
 window.ImagePickerUpload = {

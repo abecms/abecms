@@ -1,5 +1,5 @@
-import {printInput} from './printInput'
-import abeEngine from './abeEngine'
+import {printInput} from './printInput.js'
+import abeEngine from './abeEngine.js'
 
 export default function printBlock(ctx, root) {
   var res = ''
