@@ -1,37 +1,4 @@
-import {config} from '../../'
-
-export function getAbeTags() {
-  let abeTags = ''
-  Object.keys(config.abeTags).map(function(key, index) {
-    abeTags += index > 0 ? '|' + key : key
-  })
-
-  return abeTags
-}
-
 export let abeTag = /({{abe .*?[\s\S].*?['|"] *}})/g
-
-
-// pattern to detect every abe tags
-//var patt = /abe [^{{}}]+?(?=\}})/g
-export function abePattern() {
-  return new RegExp(
-    '(--->(\\*\\/)?{{abe .*?type=[\'|"][' +
-      getAbeTags() +
-      ']+[\'|"][\\s\\S].*?}})',
-    'g'
-  )
-}
-
-export function abeAsTagPattern() {
-  return new RegExp(
-    '({{abe .*?type=[\'|"][' + getAbeTags() + ']+[\'|"][\\s\\S].*?}})',
-    'g'
-  )
-}
-
-// This pattern finds all abe tags enclosed in a HTML tag attribute
-export let abeAsAttributePattern = /( [A-Za-z0-9\-\_]+=["|']{1})([^=]*?)({{abe .*?["|'| ]}})["|']/g
 
 // This pattern finds all {{#each ...}}...{{/each}} blocks
 export let eachBlockPattern = /(\{\{#each ([\s\S]*?)}}[\s\S]*?\/each\}\})/g
@@ -89,24 +56,6 @@ export function isSingleAbe(str, text) {
 }
 
 /**
- * Test if a string contains string key from ABE block statement
- * @param  {String}  str string to test
- * @return {Boolean} true = this is a block content
- */
-export function isBlockAbe(str) {
-  return str.indexOf('abe') > -1 && getAttr(str, 'key').indexOf('.') > -1
-}
-
-/**
- * Test if a string contains string key from {{#each}} block statement
- * @param  {String}  str string to test
- * @return {Boolean} true = this is a block content
- */
-export function isEachStatement(str) {
-  return str.indexOf('#each') > -1 || str.indexOf('/each') > -1
-}
-
-/**
  * Returns the array of Abe type 'data' tags
  *
  * @param String text (the html template)
@@ -126,16 +75,6 @@ export function getAbeTypeDataList(text) {
  */
 export function getTagAbeWithType(text, type) {
   var listReg = new RegExp(`({{abe .*type=[\\'|\\"]${type}.*}})`, 'g')
-  var matches = []
-  var match
-  while ((match = listReg.exec(text))) {
-    matches.push(match[0])
-  }
-  return matches
-}
-
-export function getTagAbeWithKey(text, key) {
-  var listReg = new RegExp(`({{abe .*key=[\\'|\\"]${key}.*}})`, 'g')
   var matches = []
   var match
   while ((match = listReg.exec(text))) {

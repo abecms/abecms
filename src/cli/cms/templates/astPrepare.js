@@ -6,8 +6,8 @@ import encodeAbeTagAsComment from './encodeAbeTagAsComment'
 /**
  * AST-based preparation of an Abe template.
  *
- * The historical pipeline (prepare.js) rewrites the template with a series of
- * regular expressions applied to the whole text. This module does the same job
+ * It replaces the historical pipeline, which rewrote the template with a series
+ * of regular expressions applied to the whole text. This module does the job
  * in one pass:
  *
  *  1. Handlebars parses the template once. Every {{abe ...}} tag comes with its
@@ -24,8 +24,8 @@ import encodeAbeTagAsComment from './encodeAbeTagAsComment'
  * comments, `data-abe-attr-<id>` / `data-abe-<id>` attributes,
  * `data-abe-block` attributes and `<!-- [[key]] ... -->` item templates.
  *
- * prepareTemplate returns null when Handlebars cannot parse the template: the
- * caller then falls back to the historical pipeline.
+ * When Handlebars cannot parse the template, its parse error is thrown, as
+ * Handlebars.compile would.
  */
 
 // Types that receive a text marker in the editor. The historical pattern used a
@@ -367,15 +367,11 @@ function rewriteEachTag(text, tag) {
  * @param {String} template
  * @param {Object} json      page JSON (only abe_source keys are read)
  * @param {String} mode      'html' | 'editor' | 'item' (item template of an each)
- * @return {String|null}     prepared template, or null if it cannot be parsed
+ * @return {String}          prepared template
+ * @throws  the Handlebars parse error when the template cannot be parsed
  */
 export function prepareTemplate(template, json, mode = 'html') {
-  let ast
-  try {
-    ast = Handlebars.parseWithoutProcessing(template)
-  } catch {
-    return null
-  }
+  const ast = Handlebars.parseWithoutProcessing(template)
 
   const starts = lineStarts(template)
   const {tags, eaches} = collect(ast, template, starts)
@@ -493,9 +489,8 @@ export function prepareTemplate(template, json, mode = 'html') {
  * front end expects in the `<!-- [[key]] ... -->` comment.
  */
 function renderItemTemplate(body, json, path) {
-  const prepared = prepareTemplate(body, json, 'item')
-  if (prepared == null) return ''
   try {
+    const prepared = prepareTemplate(body, json, 'item')
     const voidData = {[path]: [{}]}
     return Handlebars.compile(`{{#each [${path}]}}${prepared}{{/each}}`)(
       voidData,
@@ -518,7 +513,6 @@ const cache = new Map()
 /**
  * Prepared and compiled template, cached by template text, mode and the keys
  * of abe_source (the only part of the JSON that changes the preparation).
- * Returns null if the template cannot be parsed.
  */
 export function getCompiled(template, json, onlyHTML, wrap = (t) => t) {
   const sourceKeys =
@@ -532,7 +526,6 @@ export function getCompiled(template, json, onlyHTML, wrap = (t) => t) {
   }
 
   let prepared = prepareTemplate(template, json, onlyHTML ? 'html' : 'editor')
-  if (prepared == null) return null
   if (onlyHTML) prepared = prepared.replace(/\{\{\{\{\/?raw\}\}\}\}/g, '')
   prepared = wrap(prepared)
 

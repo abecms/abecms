@@ -41,7 +41,7 @@ describe('Demo gateway / ABECMS engine binding', function () {
   it('applies ABECMS-specific Abe tag preparation (hidden tags are removed)', function () {
     const template = fs.readFileSync(renderer.DEMO_TEMPLATE_PATH, 'utf8')
     // The template carries an Abe tag flagged visible='false'. Only ABECMS'
-    // cmsTemplates.prepare.removeHiddenAbeTag strips it; plain Handlebars would
+    // template preparation (cmsTemplates.astPrepare) strips it; plain Handlebars would
     // leave the tag (or fail) in place.
     chai.expect(template).to.contain("key='internalNote'")
 

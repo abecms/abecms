@@ -173,7 +173,6 @@
   "websocket": {
     "active": false
   },
-  "templateEngine": "regex",
   "abeTags":{
     "text": "text",
     "rich": "rich",

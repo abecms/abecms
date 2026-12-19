@@ -52,26 +52,6 @@ describe('regex', function() {
   });
 
   /**
-   * cmsData.regex.isBlockAbe
-   */
-  it('cmsData.regex.isBlockAbe()', function() {
-    var bool = cmsData.regex.isBlockAbe(fixture.articleSingle)
-    chai.expect(bool).to.be.false;
-    bool = cmsData.regex.isBlockAbe(fixture.articleEach)
-    chai.expect(bool).to.be.true;
-  });
-
-  /**
-   * cmsData.regex.isEachStatement
-   */
-  it('cmsData.regex.isEachStatement()', function() {
-    var bool = cmsData.regex.isEachStatement(fixture.articleSingle)
-    chai.expect(bool).to.be.false;
-    bool = cmsData.regex.isEachStatement(fixture.articleEach)
-    chai.expect(bool).to.be.true;
-  });
-
-  /**
    * cmsData.regex.abeTag
    */
   it('cmsData.regex.abeTag', function() {
