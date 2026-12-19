@@ -9,7 +9,9 @@ component takes over one element of it.
 Migrated so far: the post list of the manager (`/abe/editor`) and the members
 (`/abe/users/list`), which both used DataTables, the structure editor
 (`/abe/structure`), which used fancytree, and the template builder
-(`/abe/build-template`), which used jQuery UI.
+(`/abe/build-template`), which used jQuery UI. The post editor is moved in
+three steps: its header (`editor-header`) first, then the form, then the
+rich text editor.
 
 ## Layout
 

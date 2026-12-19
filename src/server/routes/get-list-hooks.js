@@ -1,25 +1,10 @@
-import path from 'path'
-import fs from 'fs'
-import Handlebars from 'handlebars'
+import pkg from '../../../package.json' with {type: 'json'}
 import hooksDefault from '../../hooks/hooks.js'
-import {abeExtend, coreUtils} from '../../cli/index.js'
+import {abeExtend, config} from '../../cli/index.js'
 
-/**
- * This route returns the hooks list as html
- * @param  {[type]}   req  [description]
- * @param  {[type]}   res  [description]
- * @param  {Function} next [description]
- * @return {[type]}        [description]
- */
+// The hooks a plugin can use, with their parameters and what they return
 var route = function (req, res, next) {
-  var html = ''
-
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
-
-  var page = path.join(import.meta.dirname + '/../views/list-hooks.html')
-  if (coreUtils.file.exist(page)) {
-    html = fs.readFileSync(page, 'utf8')
-  }
 
   var allHooks = []
 
@@ -34,12 +19,13 @@ var route = function (req, res, next) {
     })
   })
 
-  var template = Handlebars.compile(html)
-  var tmp = template({
+  res.render('../views/list-hooks.html', {
+    user: res.user,
+    config,
+    manager: {config: JSON.stringify(config)},
     hooks: allHooks,
+    abeVersion: pkg.version,
   })
-
-  return res.send(tmp)
 }
 
 export default route

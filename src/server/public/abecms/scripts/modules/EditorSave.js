@@ -225,9 +225,14 @@ export default class EditorSave {
         target.removeAttribute('disabled')
 
         if (result.success === 1) {
-          console.log(result)
-          this._abeDisplayStatus.innerHTML = result.json.abe_meta.status
+          this._abeDisplayStatus.textContent = result.json.abe_meta.status
           window.json = result.json
+          // the editor header shows the new status
+          document.dispatchEvent(
+            new CustomEvent('abe:status', {
+              detail: result.json.abe_meta.status,
+            }),
+          )
         }
         var formWrapper = document.querySelector('#abeForm')
         Array.prototype.forEach.call(formWrapper.classList, (classStr) => {

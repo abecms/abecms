@@ -1,47 +1,37 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <title></title>
-    <link rel="stylesheet" href="/abecms/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/abecms/css/styles.css">
-    <link rel="stylesheet" href="/abecms/css/wysiwyg-editor.min.css">
-    <!-- This line below is specific to Electron  -->
-    <script nonce="{{cspNonce}}">if (typeof module === 'object') {window.module = module; module = undefined;}</script>
-    <script nonce="{{cspNonce}}" type="text/javascript" src="/abecms/libs/jquery-2.1.0.min.js"></script>
-</head>
-<body>
-  
-  <div class="user-list row col-xs-offset-1 col-xs-10">
-    <ol class="breadcrumb">
-      <li><a href="/abe/editor">Home</a></li>
-      <li class="active">Hooks list</li>
-    </ol>
+{{#extend "layout"}}
+  {{#content "head" mode="append"}}
+  <link rel="stylesheet" href="/abecms/ui/ui.css" />
+  {{/content}}
 
-    <div class="panel panel-default">
-  
-      <form classs="form-inline">
-        <table class="table table-striped">
-          <thead>
+  {{#content "breadcrumbs"}} {{/content}}
+
+  {{#content "body"}}
+    <div data-abe-ui class="mx-auto max-w-5xl p-6 text-sm">
+      <h1 class="text-2xl font-semibold tracking-tight">Hooks</h1>
+      <p class="text-muted-foreground mt-1 mb-6">
+        What a plugin can hook into, with the parameters each hook receives
+        and what it returns.
+      </p>
+      <div class="bg-card overflow-hidden rounded-lg border shadow-xs">
+        <table class="w-full text-left">
+          <thead class="bg-muted/50 text-muted-foreground border-b">
             <tr>
-              <th>name</th>
-              <th>params</th>
-              <th>return</th>
+              <th class="px-3 py-2 font-medium">Hook</th>
+              <th class="px-3 py-2 font-medium">Parameters</th>
+              <th class="px-3 py-2 font-medium">Returns</th>
             </tr>
           </thead>
           <tbody>
             {{#each hooks}}
-            <tr>
-              <td>{{name}}</td>
-              <td>{{params}}</td>
-              <td>{{back}}</td>
+            <tr class="border-b last:border-0">
+              <td class="px-3 py-2 font-mono">{{name}}</td>
+              <td class="text-muted-foreground px-3 py-2 font-mono">{{params}}</td>
+              <td class="text-muted-foreground px-3 py-2 font-mono">{{back}}</td>
             </tr>
             {{/each}}
           </tbody>
         </table>
-      </form>
+      </div>
     </div>
-  </div>
-  <!-- This line below is specific to Electron  -->
-  <script nonce="{{cspNonce}}">if (window.module) module = window.module;</script>
-</body>
-</html>
+  {{/content}}
+{{/extend}}
