@@ -1,0 +1,35 @@
+{
+  "title": "Le titre",
+  "shown": "Visible",
+  "hidden": "Caché",
+  "text_visible": "Texte visible",
+  "text": "Texte",
+  "text2": "Texte 2",
+  "text3": "Texte 3",
+  "image_key": "/img/photo.png",
+  "alternate": "texte alternatif",
+  "color": "red",
+  "tip": "Une astuce",
+  "body": "Le corps",
+  "multi": "Multi",
+  "footer": "<b>pied</b>",
+  "status": "draft",
+  "introduction": "Intro",
+  "ctaLabel": "Go",
+  "name": "nom",
+  "test": [
+    {"title": "T0", "img": "/i0.png", "alternate": "alt0"},
+    {"title": "T1", "img": "/i1.png", "alternate": "alt1"}
+  ],
+  "another": {"test": [{"label": "L0"}]},
+  "article": [{"title": "Article 0"}, {"title": "Article 1"}],
+  "stores": [{"name": "S0", "lat": "1"}, {"name": "S1", "lat": "2"}],
+  "stores2": [{"name": "Z0", "lat": "3"}],
+  "items": [{"url": "/a", "label": "A"}, {"url": "/b", "label": "B"}],
+  "colors": ["rouge", "vert"],
+  "data_key": [{"title": "D0"}],
+  "abe_source": {
+    "data_key": [{"title": "D0"}],
+    "colors": ["rouge", "vert"]
+  }
+}

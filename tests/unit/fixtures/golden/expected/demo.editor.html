@@ -1,0 +1,28 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Le titre</title>
+    
+  </head>
+  <body data-abe-attr-status="class" data-abe-status="status" class="abe-demo abe-demo--draft">
+    <main class="abe-demo__page">
+      <h1 class="abe-demo__title"><!--ABE data-abe-title="title" --->Le titre<!--/ABE---></h1>
+      <p class="abe-demo__introduction"><!--ABE data-abe-introduction="introduction" --->Intro<!--/ABE---></p>
+      <p class="abe-demo__cta">
+        <span class="abe-demo__cta-label"><!--ABE data-abe-ctaLabel="ctaLabel" --->Go<!--/ABE---></span>
+      </p>
+      <p class="abe-demo__status"><!--ABE data-abe-status="status" --->draft<!--/ABE---></p>
+    </main>
+  <style>
+          body [data-abe]{ transition: box-shadow 600ms ease-in-out; box-shadow: 0; }
+          body .select-border{ border-color: #007CDE; box-shadow: 0 3px 13px #7CBAEF; }
+          body img.display-attr:before { content: attr(alt); }
+          body a.display-attr:before { content: attr(title); }
+          body .display-attr:before { position: absolute; display: block; z-index: 555; font-size: 10px; background-color: rgba(255, 255, 255, 0.75); padding: 2px 5px; color: #5D5D5D; }
+          .hidden-abe{ display: none!important; width: 0px !important; height: 0px!important; position: absolute; left: -10000px; top: -10000px; visibility: hidden;}
+        </style>
+      </body>
+</html>

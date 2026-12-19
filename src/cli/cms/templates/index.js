@@ -27,6 +27,7 @@ import getCurrentuserRole from './handlebars/getCurrentuserRole'
 import * as template from './template'
 import * as prepare from './prepare'
 import * as assets from './assets'
+import * as astPrepare from './astPrepare'
 import encodeAbeTagAsComment from './encodeAbeTagAsComment'
 import insertDebugtoolUtilities from './insertDebugtoolUtilities'
 
@@ -68,6 +69,7 @@ export {
   template,
   prepare,
   assets,
+  astPrepare,
   encodeAbeTagAsComment,
   insertDebugtoolUtilities,
   attrAbe,
