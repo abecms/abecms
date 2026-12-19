@@ -34,7 +34,7 @@ var route = function(req, res, next) {
     })
   })
 
-  var template = Handlebars.compile(html, {noEscape: true})
+  var template = Handlebars.compile(html)
   var tmp = template({
     hooks: allHooks
   })

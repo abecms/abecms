@@ -1,7 +1,5 @@
-import redis from 'redis'
 import path from 'path'
 import fse from 'fs-extra'
-import Limiter from 'ratelimiter'
 import owasp from 'owasp-password-strength-test'
 import bcrypt from 'bcryptjs'
 import Cookies from 'cookies'
@@ -166,7 +164,10 @@ export function findByEmail(email, done) {
 }
 
 export function findByResetPasswordToken(resetPasswordToken, done) {
-  var user = User.manager.instance.resetPasswordToken(resetPasswordToken)
+  var user =
+    typeof resetPasswordToken === 'string' && resetPasswordToken !== ''
+      ? User.manager.instance.findByResetPasswordToken(resetPasswordToken)
+      : false
 
   if (user) {
     return done(null, user)
@@ -184,34 +185,76 @@ export function isValid(user, password) {
   return false
 }
 
+const TOKEN_COOKIE = 'x-access-token'
+const TOKEN_ALGORITHM = 'HS256'
+const TOKEN_LIFETIME_SECONDS = 7 * 24 * 3600
+
+/**
+ * Signed session token of a user (JWT, HS256, expires after 7 days).
+ */
+export function createToken(user) {
+  return jwt.encode(
+    {
+      iss: user.id,
+      exp: Math.floor(Date.now() / 1000) + TOKEN_LIFETIME_SECONDS,
+      username: user.username,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+    config.users.secret,
+    TOKEN_ALGORITHM,
+  )
+}
+
+/**
+ * Verified payload of a token, or null when it is missing, forged or expired.
+ */
+export function verifyToken(token) {
+  if (typeof token !== 'string' || token === '') return null
+  try {
+    return jwt.decode(token, config.users.secret, false, TOKEN_ALGORITHM)
+  } catch {
+    return null
+  }
+}
+
+function tokenCookies(req, res) {
+  return new Cookies(req, res, {secure: config.cookie.secure})
+}
+
+export function setTokenCookie(req, res, token) {
+  tokenCookies(req, res).set(TOKEN_COOKIE, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: !!config.cookie.secure,
+    maxAge: token ? TOKEN_LIFETIME_SECONDS * 1000 : undefined,
+  })
+}
+
+export function clearTokenCookie(req, res) {
+  tokenCookies(req, res).set(TOKEN_COOKIE, null)
+}
+
+/**
+ * The token sent with a request: the session cookie, or for API clients an
+ * `Authorization: Bearer` or `x-access-token` header. Never the query string
+ * or the body, which end up in logs and Referer headers.
+ */
+export function getRequestToken(req, res) {
+  return (
+    getTokenFromCookies(req, res) ||
+    getTokenFromAuthHeader(req, res) ||
+    (req.headers && req.headers['x-access-token']) ||
+    null
+  )
+}
+
 export function decodeUser(req, res) {
-  var decoded = {}
-  var token =
-    User.utils.getTokenFromQuery(req, res) ||
-    User.utils.getTokenFromCookies(req, res) ||
-    User.utils.getTokenFromAuthHeader(req, res)
-
-  if (typeof token !== 'undefined' && token !== null && token !== '') {
-    try {
-      var secret = config.users.secret
-      decoded = jwt.decode(token, secret)
-    } catch (err) {}
-  }
-
-  return decoded
+  return verifyToken(getRequestToken(req, res)) || {}
 }
 
-export function getTokenFromQuery(req, res) {
-  if (req.body && req.body.token) {
-    return req.body.token
-  } else if (req.query && req.query.token) {
-    return req.query.token
-  } else if (req.headers && req.headers['x-access-token']) {
-    return req.headers['x-access-token']
-  }
-}
-
-export function getTokenFromAuthHeader(req, res) {
+export function getTokenFromAuthHeader(req) {
   if (
     req.headers &&
     req.headers.authorization &&
@@ -222,62 +265,76 @@ export function getTokenFromAuthHeader(req, res) {
 }
 
 export function getTokenFromCookies(req, res) {
-  var cookies = new Cookies(req, res, {
-    secure: config.cookie.secure,
-  })
-  return cookies.get('x-access-token')
+  return tokenCookies(req, res).get(TOKEN_COOKIE)
 }
 
-// the last test !/^\/abe\//.test(currentRoute + '/') has a "+ '/'" to take /abe route into account
+/**
+ * Path used for access decisions: Express routes ignore case and repeated
+ * slashes are kept as is, so both are normalised before any comparison. The
+ * query string is never part of it.
+ */
+export function normalizeRoute(route) {
+  var p = String(route || '/').split('?')[0].split('#')[0]
+  try {
+    p = decodeURIComponent(p)
+  } catch {
+    // keep the raw path when it is not valid percent-encoding
+  }
+  return p.replace(/\/{2,}/g, '/').toLowerCase()
+}
+
+// Routes of /abe that need no session: the login pages and the public API.
+const PUBLIC_ABE_ROUTES = new Set([
+  '/abe/users/login',
+  '/abe/users/forgot',
+  '/abe/users/reset',
+  '/abe/rest/authenticate',
+])
+
+export function isPublicAbeRoute(route) {
+  var p = normalizeRoute(route).replace(/\/$/, '')
+  // a single post (its published version) is public, not the list of posts
+  return PUBLIC_ABE_ROUTES.has(p) || p.startsWith('/abe/rest/post/')
+}
+
+/**
+ * true for every route of the back office (anything that starts with /abe,
+ * /abe itself included) except the public ones.
+ */
 export function isAbeRestrictedUrl(currentRoute) {
-  if (
-    currentRoute.indexOf('/abe/users/forgot') > -1 ||
-    currentRoute.indexOf('/abe/users/login') > -1 ||
-    currentRoute.indexOf('/abe/users/reset') > -1 ||
-    currentRoute.indexOf('/abe/rest/') > -1 ||
-    !/^\/abe\//.test(currentRoute + '/')
-  ) {
-    return false
-  }
-
-  return true
+  var p = normalizeRoute(currentRoute)
+  return p.startsWith('/abe') && !isPublicAbeRoute(p)
 }
 
+/**
+ * Whether a role may open a route. The patterns of config.users.routes match
+ * the whole path, case-insensitively.
+ */
 export function isUserAllowedOnRoute(workflow, currentRoute) {
-  var isAllowed = false
+  if (!config.users.enable) return true
+  if (!isAbeRestrictedUrl(currentRoute)) return true
 
-  if (config.users.enable) {
-    if (
-      currentRoute.indexOf('/abe/users/forgot') > -1 ||
-      currentRoute.indexOf('/abe/users/login') > -1 ||
-      !/^\/abe/.test(currentRoute)
-    ) {
-      return true
+  var p = normalizeRoute(currentRoute)
+  var routes = config.users.routes || {}
+  if (workflow == null || !Array.isArray(routes[workflow])) return false
+
+  return routes[workflow].some((route) => {
+    try {
+      return new RegExp(`^(?:${route})$`, 'i').test(p)
+    } catch {
+      return false
     }
+  })
+}
 
-    if (currentRoute.indexOf('/abe') === -1) {
-      isAllowed = true
-    }
-
-    if (workflow != null) {
-      var routes = config.users.routes
-      if (
-        typeof routes[workflow] !== 'undefined' &&
-        routes[workflow] !== null
-      ) {
-        Array.prototype.forEach.call(routes[workflow], (route) => {
-          var reg = new RegExp(route)
-          if (reg.test(currentRoute)) {
-            isAllowed = true
-          }
-        })
-      }
-    }
-  } else {
-    isAllowed = true
-  }
-
-  return isAllowed
+/**
+ * Whether the user may manage other users (config.users.manage roles).
+ */
+export function canManageUsers(user) {
+  var manage = config.users.manage || []
+  return (
+    user != null && user.role != null && manage.includes(user.role.workflow)
+  )
 }
 
 export function getAll() {
@@ -327,40 +384,45 @@ export function getUserWorkflow(status) {
   return flows
 }
 
-export function loginLimitTry(username) {
-  var p = new Promise((resolve) => {
-    var isNexted = false
-    try {
-      var limiterConfig = config.users.limiter
+const loginAttempts = new Map()
 
-      var client = redis.createClient({legacyMode: true})
-      client.connect().catch(function () {
-        if (!isNexted) {
-          isNexted = true
-          resolve()
-        }
-      })
+/**
+ * In-process login rate limit, keyed on the client and the username.
+ * Resolves to {remaining} like the previous Redis limiter, and never fails
+ * open.
+ */
+export function loginLimitTry(key) {
+  var limiterConfig = config.users.limiter || {}
+  var duration = limiterConfig.duration || 15 * 60 * 1000
+  var max = limiterConfig.max || 10
+  var now = Date.now()
 
-      var limit = new Limiter({
-        id: username,
-        db: client,
-        duration: limiterConfig.duration,
-        max: limiterConfig.max,
-      })
+  for (var [k, entry] of loginAttempts) {
+    if (entry.reset <= now) loginAttempts.delete(k)
+  }
 
-      limit.get(function (err, limit) {
-        if (err) {
-          resolve()
-        } else {
-          resolve(limit)
-        }
-      })
-    } catch (e) {
-      resolve()
-    }
+  var entry = loginAttempts.get(key)
+  if (entry == null) {
+    entry = {count: 0, reset: now + duration}
+    loginAttempts.set(key, entry)
+  }
+  entry.count++
+
+  return Promise.resolve({
+    total: max,
+    // the attempt being checked counts once it is over the limit
+    remaining: Math.max(0, max - entry.count + 1),
+    reset: entry.reset,
   })
+}
 
-  return p
+export function loginLimitKey(req) {
+  var username = req.body && req.body.username ? String(req.body.username) : ''
+  return `${req.ip}|${username.toLowerCase()}`
+}
+
+export function resetLoginLimit(key) {
+  loginAttempts.delete(key)
 }
 
 /**

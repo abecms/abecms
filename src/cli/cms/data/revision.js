@@ -176,6 +176,8 @@ export async function exist(jsonPath) {
   } else if (config.database.type == "mongo") {
     exists = await mongo.exist(jsonPath);
   }
+
+  return exists;
 }
 
 export function getFileObject(relativePath, json) {

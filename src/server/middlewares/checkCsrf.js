@@ -1,31 +1,26 @@
 import {invalidCsrfTokenError} from './csrf'
+import {User} from '../../cli'
+
+/**
+ * A request may skip the CSRF check only when it cannot ride on a browser
+ * session: the public login routes (no session yet), and API clients that
+ * authenticate with an Authorization header instead of the session cookie.
+ */
+function mayBypassCsrf(req) {
+  if (User.utils.isPublicAbeRoute(req.path)) return true
+  return /^Bearer\s+\S+/.test(req.get('authorization') || '')
+}
 
 var middleware = function (err, req, res, next) {
   if (err !== invalidCsrfTokenError && err.code !== 'EBADCSRFTOKEN') {
     return next(err)
-  } else {
-    if (
-      req.url.indexOf('/abe/users/forgot') > -1 ||
-      req.url.indexOf('/abe/users/login') > -1 ||
-      req.url.indexOf('/abe/plugin/') > -1 ||
-      req.url.indexOf('/abe/rest/') > -1 ||
-      !/^\/abe/.test(req.url) ||
-      typeof req.header('Referer') === 'undefined' // to be removed once all routes are under /abe/rest
-    ) {
-      return next()
-    }
   }
+  if (mayBypassCsrf(req)) return next()
 
-  var isHtml = /text\/html/.test(req.get('accept')) ? true : false
-  if (isHtml) {
+  if (/text\/html/.test(req.get('accept') || '')) {
     res.redirect('/abe/users/login')
   } else {
-    var notAuthorized = {
-      success: 0,
-      message: 'form tampered with !'
-    }
-    res.set('Content-Type', 'application/json')
-    res.send(JSON.stringify(notAuthorized))
+    res.status(403).json({success: 0, message: 'form tampered with !'})
   }
 }
 

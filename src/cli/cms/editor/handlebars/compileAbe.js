@@ -3,6 +3,7 @@ import abeEngine from './abeEngine'
 import xss from 'xss'
 
 import {config} from '../../../'
+import * as objectPath from '../../../core/utils/objectPath'
 
 /**
  * Abe handlebar helper, that retrieve text to add to handlebars templating engine
@@ -27,11 +28,12 @@ export default function compileAbe() {
     )
     try {
       value = content
-        ? eval(
-            `content["${hash.dictionnary}"][${arguments[0].data.index}].${key}`
-          )
+        ? objectPath.resolve(content, [
+            hash.dictionnary,
+            String(arguments[0].data.index),
+            ...objectPath.parse(key),
+          ])
         : hash.key
-      // value = content ? content[hash['dictionnary']][arguments[0].data.index][key] : hash.key
     } catch (e) {
       console.log(e.stack)
       value = ''
@@ -59,9 +61,7 @@ export default function compileAbe() {
   hash = arguments[0].hash
   if (content) {
     try {
-      if (hash.key.indexOf('.') > -1)
-        value = eval(`content["${hash.key.split('.').join('"]["')}"]`)
-      else value = eval(`content["${hash.key}"]`)
+      value = objectPath.resolve(content, hash.key.split('.'))
     } catch (e) {
       value = ''
     }

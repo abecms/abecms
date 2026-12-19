@@ -27,7 +27,6 @@ export default class RichTextarea {
           var node = window.getSelection().anchorNode.parentNode
           if (node.tagName === 'A') {
             var parentTextarea = node.parentNode
-            var i = 10
             while (!parentTextarea.classList.contains('wysiwyg-container')) {
               parentTextarea = parentTextarea.parentNode
             }

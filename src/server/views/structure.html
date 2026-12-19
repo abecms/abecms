@@ -30,7 +30,7 @@
       var tree = $("#tree");
       tree.fancytree({
         extensions: ["edit"],
-        source: JSON.parse('{{{@root.s2}}}'),
+        source: {{{@root.s2}}},
         edit: {
           triggerStart: ["f2", "dblclick", "shift+click", "mac+enter"],
           beforeEdit: function (event, data) {

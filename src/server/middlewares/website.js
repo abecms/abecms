@@ -4,23 +4,22 @@ import fs from 'fs'
 import {coreUtils, config, abeExtend, Manager} from '../../cli'
 
 var middleware = function(req, res, next) {
-  if (req.originalUrl.indexOf('/abe') > -1) {
+  if (req.path.toLowerCase().startsWith('/abe')) {
     return next()
   }
 
-  if (
-    req.originalUrl === '' ||
-    req.originalUrl === '/' ||
-    req.originalUrl.indexOf('.') === -1
-  ) {
+  if (req.path === '/' || req.path.indexOf('.') === -1) {
     res.redirect('/abe')
-  } else if (
-    req.originalUrl.indexOf('.' + config.files.templates.extension) > -1
-  ) {
+  } else if (path.extname(req.path) === '.' + config.files.templates.extension) {
     var html = ''
 
-    var page = path.join(Manager.instance.pathPublish, req.originalUrl)
-    if (coreUtils.file.exist(page)) {
+    // only files of the published site, never outside of it
+    var page = coreUtils.safePath.resolveInside(
+      Manager.instance.pathPublish,
+      req.path,
+      {decode: true},
+    )
+    if (page != null && coreUtils.file.exist(page)) {
       html = fs.readFileSync(page, 'utf8')
     } else {
       return next()

@@ -138,8 +138,6 @@
     "passport": "^0.7.0",
     "passport-local": "^1.0.0",
     "qs": "^6.16.0",
-    "ratelimiter": "^3.4.1",
-    "redis": "^4.7.0",
     "sharp": "^0.32.6",
     "slugify": "^1.6.6",
     "smartcrop-sharp": "^2.0.8",

@@ -7,8 +7,8 @@ var route = function(req, res) {
     cmsThemes.themes
       .downloadTheme(req.body.zipUrl)
       .then(function(resp) {
-        res.set('Content-Type', 'application/json')
-        res.send(JSON.stringify(resp))
+        if (resp.res === 'ko') return res.status(400).json({error: 1})
+        res.json(resp)
       })
       .catch(function(e) {
         res.set('Content-Type', 'application/json')

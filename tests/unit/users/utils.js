@@ -123,18 +123,48 @@ describe('User.utils', function () {
   // })
 
   it('User.utils.decodeUser', function () {
-    // sub
-    var stubGetTokenFromCookies = sinon.stub(User.utils, 'getTokenFromCookies')
-    stubGetTokenFromCookies.returns('test')
-    var stubJwt = sinon.stub(jwt, 'decode')
-    stubJwt.returns(JSON.parse(JSON.stringify(fixture.users))[0])
+    var secret = config.users.secret
+    config.users.secret = 'a-test-secret-that-is-long-enough-123456'
+    var user = JSON.parse(JSON.stringify(fixture.users))[0]
+    var token = User.utils.createToken(user)
 
-    var user = User.utils.decodeUser(1)
-    chai.expect(user.id).to.not.be.null
+    var fromCookie = User.utils.decodeUser({headers: {cookie: 'x-access-token=' + token}}, {})
+    chai.expect(fromCookie.iss).to.equal(user.id)
+    var fromBearer = User.utils.decodeUser({headers: {authorization: 'Bearer ' + token}}, {})
+    chai.expect(fromBearer.iss).to.equal(user.id)
+    // never from the query string
+    var fromQuery = User.utils.decodeUser({headers: {}, query: {token: token}}, {})
+    chai.expect(fromQuery).to.deep.equal({})
 
-    sinon.assert.calledOnce(User.utils.getTokenFromCookies)
-    sinon.assert.calledOnce(jwt.decode)
-    sinon.restore()
+    config.users.secret = secret
+  })
+
+  it('User.utils.verifyToken', function () {
+    var secret = config.users.secret
+    config.users.secret = 'a-test-secret-that-is-long-enough-123456'
+    var good = jwt.encode({iss: 1, exp: Math.floor(Date.now() / 1000) + 60}, config.users.secret, 'HS256')
+    chai.expect(User.utils.verifyToken(good).iss).to.equal(1)
+
+    var expired = jwt.encode({iss: 1, exp: Math.floor(Date.now() / 1000) - 60}, config.users.secret, 'HS256')
+    chai.expect(User.utils.verifyToken(expired)).to.equal(null)
+    var forged = jwt.encode({iss: 1}, 'another-secret', 'HS256')
+    chai.expect(User.utils.verifyToken(forged)).to.equal(null)
+    chai.expect(User.utils.verifyToken('')).to.equal(null)
+    chai.expect(User.utils.verifyToken(undefined)).to.equal(null)
+    config.users.secret = secret
+  })
+
+  it('User.utils.normalizeRoute and isAbeRestrictedUrl', function () {
+    chai.expect(User.utils.normalizeRoute('/ABE//users/List?x=/abe/rest/')).to.equal('/abe/users/list')
+    chai.expect(User.utils.normalizeRoute('/abe/%55sers')).to.equal('/abe/users')
+
+    chai.expect(User.utils.isAbeRestrictedUrl('/abe/editor')).to.equal(true)
+    chai.expect(User.utils.isAbeRestrictedUrl('/ABE/editor')).to.equal(true)
+    chai.expect(User.utils.isAbeRestrictedUrl('/abe/editor?r=/abe/rest/')).to.equal(true)
+    chai.expect(User.utils.isAbeRestrictedUrl('/abe/rest/posts')).to.equal(true)
+    chai.expect(User.utils.isAbeRestrictedUrl('/abe/users/login')).to.equal(false)
+    chai.expect(User.utils.isAbeRestrictedUrl('/abe/rest/post/index.html')).to.equal(false)
+    chai.expect(User.utils.isAbeRestrictedUrl('/index.html')).to.equal(false)
   })
 
   it('User.utils.getAll', function () {
@@ -249,6 +279,13 @@ describe('User.utils', function () {
 
     var res = User.utils.isUserAllowedOnRoute('review', '/abe/truc')
     chai.expect(res).to.be.equal(false)
+
+    // a role allowed on a route is not allowed on routes that only contain it
+    var roles = config.users.routes
+    config.users.routes = {review: ['/abe/editor.*']}
+    chai.expect(User.utils.isUserAllowedOnRoute('review', '/abe/editor/x')).to.be.equal(true)
+    chai.expect(User.utils.isUserAllowedOnRoute('review', '/abe/users/list?r=/abe/editor')).to.be.equal(false)
+    config.users.routes = roles
   })
 
   it('User.utils.getUserWorkflow', function () {

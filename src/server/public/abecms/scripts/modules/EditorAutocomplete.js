@@ -3,6 +3,7 @@
 import EditorUtils from '../modules/EditorUtils'
 import Json from '../modules/EditorJson'
 import {IframeCommentNode} from '../utils/iframe'
+import {assign} from '../../../../../cli/core/utils/objectPath'
 import Handlebars from 'handlebars'
 import Nanoajax from 'nanoajax'
 import on from 'on'
@@ -141,7 +142,7 @@ export default class EditorAutocomplete {
         }
       }
     })
-    eval(`json.${id} = ${JSON.stringify(toSave)}`)
+    assign(json, id, toSave)
 
     this._json.data = json
     if (

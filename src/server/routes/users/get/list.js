@@ -12,7 +12,7 @@ var route = function route(req, res) {
     resHtml = fs.readFileSync(page, 'utf8')
   }
 
-  var template = Handlebars.compile(resHtml, {noEscape: true})
+  var template = Handlebars.compile(resHtml)
 
   var roles = config.users.roles
   var tmp = template({

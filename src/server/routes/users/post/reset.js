@@ -22,7 +22,7 @@ var route = function(req, res) {
         resHtml = fs.readFileSync(page, 'utf8')
       }
 
-      template = Handlebars.compile(resHtml, {noEscape: true})
+      template = Handlebars.compile(resHtml)
 
       tmp = template({
         csrfToken: res.locals.csrfToken,
@@ -47,9 +47,9 @@ var route = function(req, res) {
       } else if (typeof userToReset === 'undefined' || userToReset === null) {
         msg = 'Invalid token'
       } else {
-        var d = new Date().getTime()
-        d = (d - userToReset.resetPasswordExpires) / 1000 / 60
-        if (d > 0) {
+        if (
+          !(userToReset.resetPasswordExpires > Date.now())
+        ) {
           msg = 'Token expired'
         }
       }
@@ -59,7 +59,7 @@ var route = function(req, res) {
           resHtml = fs.readFileSync(page, 'utf8')
         }
 
-        template = Handlebars.compile(resHtml, {noEscape: true})
+        template = Handlebars.compile(resHtml)
 
         tmp = template({
           csrfToken: res.locals.csrfToken,
@@ -81,6 +81,12 @@ var route = function(req, res) {
         req.body.password
       )
       if (resUpdatePassword.success === 1) {
+        // a reset link works once
+        User.operations.update({
+          id: userToReset.id,
+          resetPasswordToken: null,
+          resetPasswordExpires: null,
+        })
         var login = config.users.login
         res.redirect(login)
       } else {
@@ -89,7 +95,7 @@ var route = function(req, res) {
           resHtml = fs.readFileSync(page, 'utf8')
         }
 
-        template = Handlebars.compile(resHtml, {noEscape: true})
+        template = Handlebars.compile(resHtml)
 
         tmp = template({
           csrfToken: res.locals.csrfToken,
@@ -106,7 +112,9 @@ var route = function(req, res) {
       }
     })
   } else if (typeof req.body.token !== 'undefined' && req.body.token !== null) {
-    res.redirect('/abe/users/reset?token=' + req.body.token)
+    res.redirect(
+      '/abe/users/reset?token=' + encodeURIComponent(req.body.token),
+    )
   } else {
     res.redirect('/abe/users/forgot')
   }

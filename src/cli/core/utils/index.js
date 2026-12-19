@@ -6,5 +6,18 @@ import * as slug from './slug'
 import * as file from './file'
 import * as random from './random'
 import * as mail from './mail'
+import * as objectPath from './objectPath'
+import * as safePath from './safePath'
 
-export {array, sort, text, locales, slug, file, random, mail}
+export {
+  array,
+  sort,
+  text,
+  locales,
+  slug,
+  file,
+  random,
+  mail,
+  objectPath,
+  safePath,
+}

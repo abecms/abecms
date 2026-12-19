@@ -1,9 +1,21 @@
 import path from 'path'
-import {config, abeExtend, cmsReference, Manager} from '../../cli'
+import {config, abeExtend, cmsReference, coreUtils, Manager} from '../../cli'
 
 var route = function(req, res) {
   if (typeof res._header !== 'undefined' && res._header !== null) return
-  cmsReference.reference.saveFile(req.body.url, req.body.json)
+
+  // a reference is one JSON file directly in the reference folder
+  var name = req.body.url
+  if (!coreUtils.safePath.isSafeName(name) || path.extname(name) !== '.json') {
+    return res.status(400).json({success: 0, message: 'invalid reference name'})
+  }
+  var json
+  try {
+    json = JSON.parse(req.body.json)
+  } catch {
+    return res.status(400).json({success: 0, message: 'invalid JSON'})
+  }
+  cmsReference.reference.saveFile(name, json)
   if (
     config.publish['auto-republish'] &&
     config.publish['auto-republish'].active

@@ -51,6 +51,7 @@ import {
 
 //import getHome from './routes/get-home'
 import getHome from './routes/get-main'
+import {ensureSecrets, SECRETS_FILE} from '../cli/core/config/secrets'
 
 require('events').EventEmitter.defaultMaxListeners = 100
 
@@ -59,7 +60,6 @@ var abePort = null
 if (config.port) abePort = config.port
 if (process.env.PORT) abePort = process.env.PORT
 
-process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0'
 
 var partialsDir = [
   path.join(__dirname, 'views/partials/'),
@@ -122,6 +122,16 @@ var server
 
 // Instantiate Singleton Manager (which lists all blog files)
 const managerReady = Manager.instance.init()
+
+// Session/CSRF and JWT secrets: environment, then abe.json, then a random
+// secret kept in the site root. The old hard-coded defaults are refused.
+const secretsOrigin = ensureSecrets(config)
+if (Object.values(secretsOrigin).includes('file')) {
+  console.log(
+    clc.yellow('[ Info ]'),
+    `secrets kept in ${SECRETS_FILE} (keep it out of version control)`,
+  )
+}
 app.set('config', config.getConfigByWebsite())
 
 app.use(flash())
@@ -139,9 +149,9 @@ app.use(
 app.use(passport.initialize())
 app.use(passport.session())
 app.use(
-  bodyParser.urlencoded({limit: '1gb', extended: true, parameterLimit: 50000}),
+  bodyParser.urlencoded({limit: '10mb', extended: true, parameterLimit: 5000}),
 )
-app.use(bodyParser.json({limit: '1gb'}))
+app.use(bodyParser.json({limit: '10mb'}))
 app.use(doubleCsrfProtection)
 app.use(attachCsrfToken)
 

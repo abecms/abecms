@@ -1,7 +1,6 @@
 /*global document, top, $, location, confirm, alert */
 
 import Nanoajax from 'nanoajax'
-import qs from 'qs'
 import {Promise} from 'bluebird'
 import extend from 'extend'
 import on from 'on'
@@ -112,7 +111,7 @@ export default class EditorManager {
     this._ajax(
       {
         url: href,
-        method: 'get'
+        method: 'post'
       },
       (e, responseText) => {
         var response = JSON.parse(responseText)
@@ -134,7 +133,7 @@ export default class EditorManager {
     this._ajax(
       {
         url: href,
-        method: 'get'
+        method: 'post'
       },
       (e, responseText) => {
         var response = JSON.parse(responseText)
@@ -153,15 +152,12 @@ export default class EditorManager {
 
   _save(website, json, path) {
     var p = new Promise(resolve => {
-      var toSave = qs.stringify({
-        website: website,
-        json: json
-      })
-
       this._ajax(
         {
-          url: document.location.origin + path + '?' + toSave,
-          method: 'get'
+          url: document.location.origin + path,
+          method: 'post',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({website: website, json: json})
         },
         () => {
           resolve()

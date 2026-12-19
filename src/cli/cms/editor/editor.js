@@ -1,5 +1,6 @@
 
 import {cmsData, cmsEditor, abeEngine, cmsTemplates, abeExtend} from '../../'
+import * as objectPath from '../../core/utils/objectPath'
 
 /**
  * updates the tag value depending on its structure
@@ -19,10 +20,10 @@ export function add(tag, json, form) {
     var prop = tag.key.replace(/[^\.]+?\./, '')
 
     try {
-      tag.value = eval(`json[key][index].${prop}`)
+      tag.value = objectPath.resolve(json, [key, index, ...objectPath.parse(prop)])
     } catch (e) {
       try {
-        eval(`json[key][index].${prop} = ` + JSON.stringify(value))
+        objectPath.assign(json, [key, index, ...objectPath.parse(prop)], value)
       } catch (e) {
         // no value found inside json KEY
       }
@@ -30,11 +31,7 @@ export function add(tag, json, form) {
   // If the key doesn't represent an array
   } else {
     try {
-      if (tag.key.indexOf('.') > -1) {
-        tag.value = eval(`json["${tag.key.split('.').join('"]["')}"]`)
-      } else {
-        tag.value = eval(`json["${tag.key}"]`)
-      }
+      tag.value = objectPath.resolve(json, tag.key.split('.'))
     } catch (e) {
       // no value found inside json KEY
     }

@@ -520,7 +520,6 @@ export default class initSite {
             type: 'password',
             name: 'password',
             message: 'Enter the password',
-            default: 'Adm1n@test',
             when: function(answers) {
               return answers.security
             },

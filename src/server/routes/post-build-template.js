@@ -7,9 +7,18 @@ var route = function(req, res) {
   if (typeof res._header !== 'undefined' && res._header !== null) return
 
   if (req.body.name != null) {
-    console.log(req.body.name, req.body.partials)
+    // a template name, optionally in sub-folders, and partial paths that can
+    // neither leave the site nor break out of the generated abe tags
+    const name = String(req.body.name)
+    const partialsAr = String(req.body.partials || '').split(',').filter(Boolean)
+    const safeName = /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/.test(name)
+    const safePartials = partialsAr.every(
+      (elt) => /^[A-Za-z0-9_./-]+$/.test(elt) && !elt.includes('..'),
+    )
+    if (!safeName || !safePartials) {
+      return res.status(400).json({success: 0, message: 'invalid template'})
+    }
 
-    let partialsAr = req.body.partials.split(',')
     let partials = ''
     partialsAr.map(function(elt, index){
       partials += '{{abe type="import" file="' + elt.replace('.png', '.html').replace(/^\/+/g, '') + '"}}\n'
@@ -20,8 +29,6 @@ var route = function(req, res) {
       let text = fs.readFileSync(file, 'utf8')
       let regions = cmsData.regex.getTagAbeWithType(text, 'region')
       if (regions.length > 0) {
-        let obj = cmsData.attributes.getAll(regions[0], {})
-        console.log(obj.key)
         text = text.replace(regions[0], partials)
       }
       mkdirp.sync(path.dirname(saveFile))

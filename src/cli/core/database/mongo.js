@@ -14,7 +14,6 @@ const url = `${_.get(
 )}`;
 
 let _db;
-let _client;
 
 export function connectToServer(callback) {
   if (!url) {
@@ -23,7 +22,6 @@ export function connectToServer(callback) {
 
   MongoClient.connect(url)
     .then(client => {
-      _client = client;
       _db = client.db(_.get(config, "database.mongo.database", "abe"));
       callback(null);
     })

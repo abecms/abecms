@@ -1,8 +1,11 @@
 import {User} from '../../../../cli'
 
+// The only fields a user may change on their own profile.
+export const PROFILE_FIELDS = ['name', 'email']
+
 var route = function(req, res) {
-  var decoded = User.utils.decodeUser(req, res)
-  var user = User.utils.findSync(decoded.iss)
+  var user = res.user
+  if (user == null) return res.redirect('/abe/users/login')
   var body = req.body
 
   if (
@@ -38,13 +41,16 @@ var route = function(req, res) {
     }
   }
 
-  delete body.password
-  delete body._csrf
-  delete body.oldpassword
-  delete body['repeat-password']
-  body.id = user.id
+  var changes = {id: user.id}
+  PROFILE_FIELDS.forEach((field) => {
+    if (typeof body[field] === 'string') changes[field] = body[field]
+  })
 
-  User.operations.update(body)
+  var result = User.operations.update(changes)
+  if (result.success === 0) {
+    req.flash('error', result.message)
+    return res.redirect('/abe/users/profile')
+  }
   req.flash('info', 'Profile updated')
   return res.redirect('/abe/users/profile')
 }

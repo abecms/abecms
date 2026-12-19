@@ -9,6 +9,7 @@
       </div>
       <div class="manager-tab-content">
         <form classs="form-inline" action="/abe/list-url/save" data-user-role="true" method="post" id="filtered-list-url">
+          <input type="hidden" name="_csrf" value="{{@root.csrfToken}}" />
           <div class="form-group">
             <input class='btn btn-info btn-save pull-right' type="submit" value="save" data-save-user-role="true" />
             <br />

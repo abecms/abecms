@@ -11,7 +11,7 @@ function showHtml(res, req, info) {
     resHtml = fs.readFileSync(page, 'utf8')
   }
 
-  var template = Handlebars.compile(resHtml, {noEscape: true})
+  var template = Handlebars.compile(resHtml)
 
   var tmp = template({
     csrfToken: res.locals.csrfToken,
@@ -27,20 +27,31 @@ function showHtml(res, req, info) {
   return res.send(tmp)
 }
 
+// Same answer whether the email exists or not: no account enumeration.
+const SENT_MESSAGE =
+  'If an account uses this email, a link to reset its password has been sent.'
+
+// Base URL of the reset link: the configured site URL, so that a forged Host
+// header cannot send users to another site.
+function baseUrl(req) {
+  if (typeof config.siteUrl === 'string' && config.siteUrl !== '') {
+    return config.siteUrl.replace(/\/$/, '')
+  }
+  return req.protocol + '://' + req.get('Host')
+}
+
 var route = function route(req, res) {
-  if (typeof req.query.email !== 'undefined' && req.query.email !== null) {
-    User.utils.findByEmail(req.query.email, function(err, user) {
-      if (err) {
-        return res.status(200).json({success: 1})
+  var email = req.method === 'POST' && req.body ? req.body.email : null
+  if (typeof email === 'string' && email !== '') {
+    User.utils.findByEmail(email, function(err, user) {
+      if (err || !user) {
+        return showHtml(res, req, SENT_MESSAGE)
       }
 
-      if (!user) {
-        return showHtml(res, req, 'Email not found')
-      }
-
-      crypto.randomBytes(20, function(err, buf) {
+      crypto.randomBytes(32, function(err, buf) {
+        if (err) return showHtml(res, req, SENT_MESSAGE)
         var resetPasswordToken = buf.toString('hex')
-        var forgotExpire = config.forgotExpire
+        var forgotExpire = config.users.forgotExpire || 60
 
         User.operations.update({
           id: user.id,
@@ -49,11 +60,7 @@ var route = function route(req, res) {
         })
 
         var requestedUrl =
-          req.protocol +
-          '://' +
-          req.get('Host') +
-          '/abe/users/reset?token=' +
-          resetPasswordToken
+          baseUrl(req) + '/abe/users/reset?token=' + resetPasswordToken
 
         var emailConf = config.users.email
         html = emailConf.html || ''
@@ -68,7 +75,7 @@ var route = function route(req, res) {
           }
         }
 
-        var template = Handlebars.compile(html, {noEscape: true})
+        var template = Handlebars.compile(html)
 
         html = template({
           express: {
@@ -76,7 +83,7 @@ var route = function route(req, res) {
             res: res
           },
           forgotUrl: requestedUrl,
-          siteUrl: req.protocol + '://' + req.get('Host'),
+          siteUrl: baseUrl(req),
           user: user
         })
 
@@ -87,7 +94,7 @@ var route = function route(req, res) {
         var html = html.replace(/\{\{forgotUrl\}\}/g, requestedUrl)
 
         coreUtils.mail.send(from, to, subject, text, html)
-        showHtml(res, req, 'Check your inbox')
+        showHtml(res, req, SENT_MESSAGE)
       })
     })
   } else {

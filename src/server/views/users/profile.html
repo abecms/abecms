@@ -43,6 +43,7 @@
 
         <div class="">
           <form action="/abe/users/profile" method="post">
+            <input type="hidden" name="_csrf" value="{{@root.csrfToken}}" />
             {{#each userEditable}}
               {{#ifCond @key 'password'}}
               {{else}}

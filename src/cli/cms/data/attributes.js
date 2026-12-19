@@ -1,4 +1,5 @@
 import {abeExtend} from '../../'
+import * as objectPath from '../../core/utils/objectPath'
 import * as sourceAttr from '../../cms/editor/handlebars/sourceAttr'
 /**
 * Get All attributes from an Abe tag
@@ -63,7 +64,7 @@ export function sanitizeSourceAttribute(obj, jsonPage) {
         val = val.replace('}}', '')
 
         try {
-          val = eval('jsonPage.' + val)
+          val = objectPath.resolve(jsonPage, val)
           obj.sourceString = obj.sourceString.replace(match, val)
         } catch (e) {
           val = ''
@@ -115,20 +116,20 @@ export function getValueFromAttribute(value, json) {
         if (isAr) {
           result = []
           var properties = key.split('[]')
-          var jsonAr = eval(`json.${properties[0]}`)
+          var jsonAr = objectPath.resolve(json, properties[0])
           Array.prototype.forEach.call(jsonAr, (prop, index) => {
             var resTemp = value
             result.push(
               resTemp.replace(
                 new RegExp(`\{\{${toEval}\}\}`, 'g'),
-                eval(`prop${properties[1]}`)
+                objectPath.resolve(prop, properties[1])
               )
             )
           })
         } else {
           result = result.replace(
             new RegExp(`\{\{${toEval}\}\}`, 'g'),
-            eval(`json.${key}`)
+            objectPath.resolve(json, key)
           )
         }
       } catch (e) {}

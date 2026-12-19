@@ -43,60 +43,69 @@ export function deleteTheme() {
   })
 }
 
-export function downloadTheme(url, name) {
-  const pathToThemes = path.join(config.root, config.themes.path)
-  const PathToTmpTheme = path.join(pathToThemes, 'tmp-download')
-  mkdirp.sync(PathToTmpTheme)
+const MAX_THEME_SIZE = 50 * 1024 * 1024
 
-  const p = new Promise((resolve) => {
+/**
+ * The theme archive URL, accepted only from the configured theme repository
+ * over https, so the server cannot be used to fetch internal addresses.
+ * Returns {url, name} or null.
+ */
+export function checkThemeUrl(value) {
+  const repository = config.themes.repository || {}
+  if (!repository.active || typeof repository.url !== 'string') return null
+  let url
+  let allowed
+  try {
+    url = new URL(String(value))
+    allowed = new URL(repository.url)
+  } catch {
+    return null
+  }
+  if (url.protocol !== 'https:' || url.origin !== allowed.origin) return null
+  const name = path.basename(url.pathname, '.zip')
+  if (!coreUtils.safePath.isSafeName(name)) return null
+  return {url: url.href, name}
+}
+
+export async function downloadTheme(value) {
+  const checked = checkThemeUrl(value)
+  if (checked == null) return {res: 'ko', error: 'theme URL not allowed'}
+  const {url, name} = checked
+
+  const pathToThemes = path.join(config.root, config.themes.path)
+  const PathToTmpTheme = path.resolve(pathToThemes, 'tmp-download')
+  try {
+    fse.removeSync(PathToTmpTheme)
+    mkdirp.sync(PathToTmpTheme)
     const pathToZip = path.join(PathToTmpTheme, name + '.zip')
 
-    fetch(url)
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`)
-        }
-        return res.arrayBuffer()
-      })
-      .then((buffer) => {
-        fse.writeFileSync(pathToZip, Buffer.from(buffer))
-        extract(pathToZip, {dir: PathToTmpTheme}, function (err) {
-          const dirs = coreUtils.file.getFoldersSync(PathToTmpTheme, false)
-          const currentPathToTheme = dirs[0].path
-          fse.removeSync(path.join(pathToThemes, name), (err) => {
-            if (err) return console.error(err)
-          })
-          fse.renameSync(currentPathToTheme, path.join(pathToThemes, name))
+    const res = await fetch(url, {redirect: 'error'})
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    if (Number(res.headers.get('content-length')) > MAX_THEME_SIZE) {
+      throw new Error('theme archive too large')
+    }
+    const buffer = Buffer.from(await res.arrayBuffer())
+    if (buffer.length > MAX_THEME_SIZE) throw new Error('theme archive too large')
+    fse.writeFileSync(pathToZip, buffer)
 
-          fse.remove(PathToTmpTheme, (err) => {
-            if (err) return console.error(err)
-          })
+    // extract-zip 2 is promise-based and refuses entries outside `dir`
+    await extract(pathToZip, {dir: PathToTmpTheme})
+    fse.removeSync(pathToZip)
 
-          if (err != null) {
-            console.log(err)
-            resolve({res: 'ko', error: 'err'})
-            return
-          }
+    const dirs = coreUtils.file.getFoldersSync(PathToTmpTheme, false)
+    if (dirs.length === 0) throw new Error('empty theme archive')
+    fse.removeSync(path.join(pathToThemes, name))
+    fse.renameSync(dirs[0].path, path.join(pathToThemes, name))
 
-          let json = config.getLocalConfig()
-          json.themes = {
-            name: name,
-          }
-          config.save(json)
-          cmsTemplates.assets.copy()
-          getThemeInfos().then((json) => {
-            resolve({success: 'ok', theme: json})
-          })
-        })
-      })
-      .catch((e) => {
-        resolve({res: 'ko', error: e})
-        console.error(e)
-      })
-  }).catch(function (e) {
+    let json = config.getLocalConfig()
+    json.themes = {name: name}
+    config.save(json)
+    cmsTemplates.assets.copy()
+    return {success: 'ok', theme: await getThemeInfos()}
+  } catch (e) {
     console.error(e)
-    return {res: 'ko', error: e}
-  })
-
-  return p
+    return {res: 'ko', error: e.message}
+  } finally {
+    fse.removeSync(PathToTmpTheme)
+  }
 }

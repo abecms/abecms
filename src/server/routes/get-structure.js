@@ -31,7 +31,11 @@ var route = async function(req, res) {
     manager: manager,
     config: config,
     structure: structure,
-    s2: JSON.stringify(s2),
+    // inlined in a <script>: no '<' (</script>) nor line separators
+    s2: JSON.stringify(s2)
+      .replace(/</g, '\\u003c')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029'),
     isStructure: true,
     abeVersion: pkg.version
   }

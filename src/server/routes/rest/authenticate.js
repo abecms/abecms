@@ -1,10 +1,7 @@
-import Cookies from 'cookies'
-import moment from 'moment'
 import Strategy from 'passport-local'
 import passport from 'passport'
-import jwt from 'jwt-simple'
 
-import {config, User} from '../../../cli'
+import {User} from '../../../cli'
 
 /**
  * Strategy
@@ -37,7 +34,8 @@ passport.deserializeUser(function(id, done) {
 })
 
 var route = function(req, res, next) {
-  User.utils.loginLimitTry(req.body.username).then(limit => {
+  var limitKey = User.utils.loginLimitKey(req)
+  User.utils.loginLimitTry(limitKey).then(limit => {
     if (limit != null) {
       // all good
       if (!limit.remaining) {
@@ -51,7 +49,6 @@ var route = function(req, res, next) {
     }
 
     passport.authenticate('local', {session: false}, function(err, user, info) {
-      var secret = config.users.secret
       if (err) {
         return next(err)
       }
@@ -64,23 +61,9 @@ var route = function(req, res, next) {
         })
         return
       }
-      var expires = moment().add(7, 'days').valueOf()
-      var token = jwt.encode(
-        {
-          iss: user.id,
-          exp: expires,
-          username: user.username,
-          name: user.name,
-          email: user.email,
-          role: user.role
-        },
-        secret
-      )
-
-      var cookies = new Cookies(req, res, {
-        secure: config.cookie.secure
-      })
-      cookies.set('x-access-token', token)
+      User.utils.resetLoginLimit(limitKey)
+      var token = User.utils.createToken(user)
+      User.utils.setTokenCookie(req, res, token)
 
       var result = {id_token: token}
       res.set('Content-Type', 'application/json')
