@@ -122,13 +122,10 @@ export function saveFile(req) {
     var resp = {success: 1}
     var filePath
     req.pipe(req.busboy)
-    req.busboy.on('file', function (
-      fieldname,
-      file,
-      filename,
-      encoding,
-      mimetype
-    ) {
+    // busboy 1.x: (fieldname, stream, {filename, encoding, mimeType})
+    req.busboy.on('file', function (fieldname, file, info) {
+      var filename = path.basename(String((info && info.filename) || ''))
+      var mimetype = info && info.mimeType
       var ext = path.extname(filename).toLowerCase()
       var slug = createMediaSlug(filename, ext, keepName)
       var mediaType = getMediaType(ext)
@@ -160,7 +157,17 @@ export function saveFile(req) {
 
       var fstream = fs.createWriteStream(filePath)
       fstream.on('finish', async () => {
-        if (hasSentHeader) return
+        if (hasSentHeader) {
+          fs.rmSync(filePath, {force: true})
+          return
+        }
+        // the content must be what the extension says, whatever the
+        // client-supplied mime type
+        if (!hasExpectedSignature(filePath, ext)) {
+          fs.rmSync(filePath, {force: true})
+          resolve({error: 1, response: ext + ' content does not match its type'})
+          return
+        }
         if (mediaType === 'image') {
           const thumbResp = await generateThumbnail(filePath)
           resp.thumbnail = /^win/.test(process.platform)
@@ -176,8 +183,10 @@ export function saveFile(req) {
           ) {
             var thumbsSizes = cmsData.regex
               .getAttr(req.query.input, 'data-size')
-              .replace(' ', '')
+              .replace(/\s/g, '')
               .split(',')
+              .filter(isValidThumbSize)
+              .slice(0, MAX_THUMBS)
             cropAndSaveFiles(thumbsSizes, filePath, resp).then(function (resp) {
               if (/^win/.test(process.platform)) {
                 for (var i = 0; i < resp.thumbs.length; i++) {
@@ -196,6 +205,56 @@ export function saveFile(req) {
   })
 
   return p
+}
+
+const MAX_THUMBS = 10
+const MAX_THUMB_SIDE = 4000
+
+/**
+ * A thumbnail size from data-size: `W`, `xH` or `WxH`, each side at most
+ * 4000 pixels.
+ */
+export function isValidThumbSize(size) {
+  var m = /^(\d{1,4})?x?(\d{1,4})?$/.exec(size)
+  if (!m || (m[1] == null && m[2] == null)) return false
+  return [m[1], m[2]].every(
+    (side) => side == null || (+side > 0 && +side <= MAX_THUMB_SIDE),
+  )
+}
+
+// First bytes of each accepted binary format.
+const SIGNATURES = {
+  '.jpg': [[0xff, 0xd8, 0xff]],
+  '.jpeg': [[0xff, 0xd8, 0xff]],
+  '.png': [[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+  '.gif': [[0x47, 0x49, 0x46, 0x38]],
+  '.webp': [[0x52, 0x49, 0x46, 0x46]],
+  '.pdf': [[0x25, 0x50, 0x44, 0x46]],
+}
+
+/**
+ * Whether a saved file starts with the signature of its extension. Formats
+ * without a known signature are accepted; mp4 is checked on its `ftyp` box.
+ */
+export function hasExpectedSignature(file, ext) {
+  var fd
+  try {
+    fd = fs.openSync(file, 'r')
+    var head = Buffer.alloc(12)
+    var read = fs.readSync(fd, head, 0, 12, 0)
+    if (ext === '.mp4' || ext === '.mov') {
+      return read >= 8 && head.toString('latin1', 4, 8) === 'ftyp'
+    }
+    var expected = SIGNATURES[ext]
+    if (expected == null) return true
+    return expected.some(
+      (sig) => read >= sig.length && sig.every((b, i) => head[i] === b),
+    )
+  } catch {
+    return false
+  } finally {
+    if (fd != null) fs.closeSync(fd)
+  }
 }
 
 export function isValidMedia(mimetype, ext) {
@@ -226,12 +285,15 @@ export function getMediaType(ext) {
 }
 
 export function createMediaSlug(filename, ext, keepName = false) {
+  const filenameNoExt = path.basename(filename, ext)
   if (!keepName) {
-    const filenameNoExt = path.basename(filename, ext).toLowerCase()
-    return `${slug(filenameNoExt, {remove: /[$*+~.()'"!\:@§^,;]/g})}-${coreUtils.random.generateUniqueIdentifier(2)}${ext}`
+    return `${slug(filenameNoExt.toLowerCase(), {remove: /[$*+~.()'"!\:@§^,;]/g})}-${coreUtils.random.generateUniqueIdentifier(2)}${ext}`
   }
 
-  return filename
+  // keep the name, but never a directory part or a character that could
+  // change the path
+  const safe = filenameNoExt.replace(/[^A-Za-z0-9._-]/g, '-').replace(/^\.+/, '')
+  return `${safe || 'file'}${ext}`
 }
 
 export function createMediaFolder(mediaType) {

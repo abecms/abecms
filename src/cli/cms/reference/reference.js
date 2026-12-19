@@ -20,20 +20,24 @@ export function getFiles(name = '') {
   return res
 }
 
+/**
+ * @param {String} url   file name inside the reference folder (checked by the caller)
+ * @param {Object} json  parsed content
+ */
 export function saveFile(url, json) {
   fse.exists(path.join(config.root, config.reference.url), function(exists) {
     if (!exists) {
       fse.mkdir(path.join(config.root, config.reference.url), function() {
         fse.writeJson(
           path.join(config.root, config.reference.url, url),
-          JSON.parse(json),
+          json,
           { space: 2, encoding: "utf-8" }
         )
       })
     } else {
       fse.writeJson(
         path.join(config.root, config.reference.url, url),
-        JSON.parse(json),
+        json,
         function(err) {
           if (err) console.log('saveFile reference error: ', err)
         }
