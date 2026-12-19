@@ -32,7 +32,7 @@
     "watch:sass": "chokidar 'src/server/sass/**/*' -c 'npm run sass' --initial",
     "build:front": "node ./src/tasks/esbuild-front.js && npm run sass",
     "sass": "node ./src/tasks/sass.js",
-    "mvasset": "mkdirp dist/server/public/abecms && cp -r src/server/locale dist/server && cp -r src/server/views dist/server && cp -r src/server/public/abecms/css dist/server/public/abecms && cp -r src/server/public/abecms/libs dist/server/public/abecms && cp -r src/server/public/abecms/vendors dist/server/public/abecms && cp -r src/server/public/abecms/fonts dist/server/public/abecms && cp -r src/server/public/abecms/image dist/server/public/abecms && cp -r src/server/public/abecms/scripts dist/server/public/abecms && cp -r src/cli/core/config/config.json dist/cli/core/config/config.json",
+    "mvasset": "mkdir -p dist/server/public/abecms dist/cli/core/config && cp -r src/server/locale dist/server && cp -r src/server/views dist/server && cp -r src/server/public/abecms/css dist/server/public/abecms && cp -r src/server/public/abecms/libs dist/server/public/abecms && cp -r src/server/public/abecms/vendors dist/server/public/abecms && cp -r src/server/public/abecms/fonts dist/server/public/abecms && cp -r src/server/public/abecms/image dist/server/public/abecms && cp -r src/server/public/abecms/scripts dist/server/public/abecms && cp -r src/cli/core/config/config.json dist/cli/core/config/config.json",
     "compile": "./node_modules/.bin/babel -d dist/ src/",
     "distribute": "npm run build:front && npm run compile && npm run mvasset",
     "dev": "npm run build:front && concurrently -k \"node src/tasks/nodemon.js\" \"npm run watch\""
