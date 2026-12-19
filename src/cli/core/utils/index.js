@@ -10,6 +10,7 @@ import * as mailModule from './mail.js'
 import * as objectPathModule from './objectPath.js'
 import * as safePathModule from './safePath.js'
 import * as unzipModule from './unzip.js'
+import * as sharedModule from '../store/shared.js'
 
 // plain objects, not frozen module namespaces: plugins and tests can
 // replace one of their functions
@@ -23,6 +24,7 @@ const mail = {...mailModule}
 const objectPath = {...objectPathModule}
 const safePath = {...safePathModule}
 const unzip = {...unzipModule}
+const shared = {...sharedModule}
 
 export {
   array,
@@ -36,4 +38,5 @@ export {
   objectPath,
   safePath,
   unzip,
+  shared,
 }

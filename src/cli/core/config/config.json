@@ -115,6 +115,9 @@
   "custom": "custom",
   "siteUrl": false,
   "sitePort": false,
+  "shared": {
+    "database": "data/abe/state.sqlite"
+  },
   "users": {
     "enable": true,
     "path": "data/users/users.json",
