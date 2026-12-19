@@ -2,6 +2,7 @@ import fs from 'fs-extra'
 import path from 'path'
 import crypto from 'crypto'
 import clc from 'cli-color'
+import {DatabaseSync} from 'node:sqlite'
 
 import {config, coreUtils, User} from '../../cli/index.js'
 
