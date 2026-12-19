@@ -1,6 +1,4 @@
-import Promise from 'bluebird'
 import path from 'path'
-import mkdirp from 'mkdirp'
 import fse from 'fs-extra'
 
 import {config, cmsData, coreUtils} from '../../'
@@ -197,7 +195,7 @@ export async function getFiles(dirname, recursive = true, filterExt = '') {
 }
 
 export function addFolder(folderPath) {
-  mkdirp.sync(path.join(config.root, folderPath))
+  fse.mkdirSync(path.join(config.root, folderPath), {recursive: true})
 
   return folderPath
 }

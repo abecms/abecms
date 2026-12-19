@@ -1,7 +1,5 @@
 import path from 'path'
 import fs from 'fs'
-import mkdirp from 'mkdirp'
-import {Promise} from 'bluebird'
 import slug from 'slugify'
 import inquirer from 'inquirer'
 import clc from 'cli-color'
@@ -72,7 +70,7 @@ export default class initSite {
 
   addFolder(folder, addEmptyFile = false) {
     var p = new Promise((resolve) => {
-      mkdirp.sync(folder)
+      fs.mkdirSync(folder, {recursive: true})
       if (addEmptyFile) {
         const filename = path.join(folder, '.gitkeep')
         fs.closeSync(fs.openSync(filename, 'w'))

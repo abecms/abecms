@@ -2,7 +2,6 @@ var chai = require('chai')
 var sinonChai = require('sinon-chai')
 var expect = chai.expect
 chai.use(sinonChai)
-var mkdirp = require('mkdirp')
 var sinon = require('sinon')
 var path = require('path')
 var fse = require('fs-extra')
@@ -50,9 +49,7 @@ describe('cmsOperations', function () {
     sinon.stub(fse, 'writeFile').callsFake(() => {
       return null
     })
-    sinon.stub(mkdirp, 'sync').callsFake(() => {
-      return null
-    })
+    sinon.stub(fse, 'ensureDir').resolves()
 
     var res = await cmsOperations.save.saveHtml('test.json', {})
     chai.expect(res).to.be.equal(true)

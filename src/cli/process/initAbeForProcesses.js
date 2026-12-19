@@ -1,5 +1,4 @@
 import extend from 'extend'
-import moment from 'moment'
 import debug from 'debug'
 
 var Manager = require('../../cli').Manager
@@ -14,10 +13,13 @@ export var processConfig
 export var dateStart
 
 export function getTime() {
-  return moment(moment() - dateStart).format('mm:ss') + 'sec'
+  const seconds = Math.floor((Date.now() - dateStart) / 1000)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}sec`
 }
 
 export async function init(processName, conf) {
+  dateStart = Date.now()
   log = debug(processName + ':log')
   log.color = 2
   trace = debug(processName + ':trace')

@@ -1,7 +1,6 @@
 /*global document, top, $, location, confirm, alert */
 
 import Nanoajax from 'nanoajax'
-import {Promise} from 'bluebird'
 import extend from 'extend'
 import on from 'on'
 

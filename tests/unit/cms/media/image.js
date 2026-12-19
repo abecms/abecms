@@ -4,10 +4,9 @@ var expect = chai.expect
 chai.use(sinonChai)
 import sinon from 'sinon'
 import path from 'path'
-import {Promise} from 'bluebird'
 import fse from 'fs-extra'
 import events from 'events'
-import mkdirp from 'mkdirp'
+import fs from 'fs'
 import {config, cmsMedia, coreUtils, abeExtend} from '../../../../src/cli'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
@@ -129,7 +128,7 @@ describe('image', function () {
     this.sinon = sinon.sandbox
     var stub = sinon.stub(abeExtend.hooks.instance, 'trigger')
     stub.returns('/myImageFolder')
-    var stubDir = sinon.stub(mkdirp, 'sync')
+    var stubDir = sinon.stub(fs, 'mkdirSync')
     stubDir.returns({})
     var result = cmsMedia.image.createMediaFolder({})
     chai.expect(result).to.not.be.undefined
@@ -139,8 +138,8 @@ describe('image', function () {
       .to.equal(path.join(config.root, config.publish.url, '/myImageFolder'))
     sinon.assert.calledOnce(abeExtend.hooks.instance.trigger)
     abeExtend.hooks.instance.trigger.restore()
-    sinon.assert.calledOnce(mkdirp.sync)
-    mkdirp.sync.restore()
+    sinon.assert.calledOnce(fs.mkdirSync)
+    fs.mkdirSync.restore()
   })
 
   /**

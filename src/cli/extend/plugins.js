@@ -1,5 +1,4 @@
 import {spawn} from 'child_process'
-import {Promise} from 'bluebird'
 import path from 'path'
 import fse from 'fs-extra'
 import clc from 'cli-color'

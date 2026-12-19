@@ -1,10 +1,8 @@
-import mkdirp from 'mkdirp'
 import fs from 'fs'
 import slug from 'slugify'
 import sharp from 'sharp'
-import smartcrop from 'smartcrop-sharp'
+import * as smartcrop from './smartcrop'
 import path from 'path'
-import {Promise} from 'bluebird'
 
 import {abeExtend, coreUtils, cmsData, config, Manager} from '../../'
 
@@ -311,7 +309,7 @@ export function createMediaFolder(mediaType) {
     folderWebPath,
   )
   var folderFilePath = path.join(Manager.instance.pathPublish, folderWebPath)
-  mkdirp.sync(folderFilePath)
+  fs.mkdirSync(folderFilePath, {recursive: true})
 
   return folderFilePath
 }

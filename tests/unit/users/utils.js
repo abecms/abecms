@@ -4,11 +4,10 @@ var expect = chai.expect
 chai.use(sinonChai)
 var sinon = require('sinon')
 var fs = require('fs-extra')
-var mkdirp = require('mkdirp')
 var path = require('path')
 var bcrypt = require('bcryptjs')
 var Cookies = require('cookies')
-var jwt = require('jwt-simple')
+var jwt = require('../../../src/cli/users/jwt')
 var Handlebars = require('../../../src/cli').Handlebars
 
 var coreUtils = require('../../../src/cli').coreUtils
@@ -154,17 +153,15 @@ describe('User.utils', function () {
     var good = jwt.encode(
       {iss: 1, exp: Math.floor(Date.now() / 1000) + 60},
       config.users.secret,
-      'HS256',
     )
     chai.expect(User.utils.verifyToken(good).iss).to.equal(1)
 
     var expired = jwt.encode(
       {iss: 1, exp: Math.floor(Date.now() / 1000) - 60},
       config.users.secret,
-      'HS256',
     )
     chai.expect(User.utils.verifyToken(expired)).to.equal(null)
-    var forged = jwt.encode({iss: 1}, 'another-secret', 'HS256')
+    var forged = jwt.encode({iss: 1}, 'another-secret')
     chai.expect(User.utils.verifyToken(forged)).to.equal(null)
     chai.expect(User.utils.verifyToken('')).to.equal(null)
     chai.expect(User.utils.verifyToken(undefined)).to.equal(null)

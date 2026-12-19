@@ -1,7 +1,5 @@
 import path from 'path'
 import fse from 'fs-extra'
-import mkdirp from 'mkdirp'
-import extract from 'extract-zip'
 
 import {config, cmsTemplates, coreUtils} from '../../'
 
@@ -76,7 +74,7 @@ export async function downloadTheme(value) {
   const PathToTmpTheme = path.resolve(pathToThemes, 'tmp-download')
   try {
     fse.removeSync(PathToTmpTheme)
-    mkdirp.sync(PathToTmpTheme)
+    fse.mkdirSync(PathToTmpTheme, {recursive: true})
     const pathToZip = path.join(PathToTmpTheme, name + '.zip')
 
     const res = await fetch(url, {redirect: 'error'})
@@ -89,8 +87,7 @@ export async function downloadTheme(value) {
       throw new Error('theme archive too large')
     fse.writeFileSync(pathToZip, buffer)
 
-    // extract-zip 2 is promise-based and refuses entries outside `dir`
-    await extract(pathToZip, {dir: PathToTmpTheme})
+    await coreUtils.unzip.extract(pathToZip, PathToTmpTheme)
     fse.removeSync(pathToZip)
 
     const dirs = coreUtils.file.getFoldersSync(PathToTmpTheme, false)

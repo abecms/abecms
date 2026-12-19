@@ -64,7 +64,5 @@ jobs:
         with:
           node-version: '22'
 
-      # Report only until the remaining major upgrades land; then this
-      # becomes a gate with --audit-level=high.
       - name: Audit runtime dependencies
-        run: npm audit --omit=dev || true
+        run: npm audit --omit=dev --audit-level=high

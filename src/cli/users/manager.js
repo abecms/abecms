@@ -1,5 +1,4 @@
 import fs from 'fs-extra'
-import mkdirp from 'mkdirp'
 import path from 'path'
 import crypto from 'crypto'
 import clc from 'cli-color'
@@ -63,7 +62,7 @@ class Manager {
   /** TODO MONGO */
   save() {
     if (this.isActive()) {
-      mkdirp.sync(path.dirname(this._file))
+      fs.mkdirSync(path.dirname(this._file), {recursive: true})
       fs.writeJsonSync(this._file, this._users, {space: 2, encoding: 'utf-8'})
     }
   }
