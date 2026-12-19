@@ -57,6 +57,32 @@ function toUser(row) {
  * to the database, so several processes serving one site see the same
  * users. The first open imports a legacy users.json once.
  */
+/**
+ * Open a SQLite file in WAL mode. Instances starting together on a new file
+ * all try to switch it to WAL, and SQLite answers "database is locked" to
+ * the losers without waiting: they try again shortly.
+ */
+function openWal(file) {
+  for (let attempt = 1; ; attempt++) {
+    const db = new DatabaseSync(file)
+    try {
+      db.exec('PRAGMA busy_timeout = 5000')
+      const row = db.prepare('PRAGMA journal_mode').get()
+      if (row.journal_mode !== 'wal') db.exec('PRAGMA journal_mode = WAL')
+      return db
+    } catch (err) {
+      db.close()
+      if (attempt >= 50 || !/locked|busy/i.test(String(err))) throw err
+      Atomics.wait(
+        new Int32Array(new SharedArrayBuffer(4)),
+        0,
+        0,
+        20 + Math.random() * 80,
+      )
+    }
+  }
+}
+
 class Manager {
   constructor(enforcer) {
     if (enforcer != singletonEnforcer) throw 'Cannot construct Json singleton'
@@ -80,11 +106,7 @@ class Manager {
   db() {
     if (this._db != null) return this._db
     fs.mkdirSync(path.dirname(this._dbFile), {recursive: true})
-    const db = new DatabaseSync(this._dbFile)
-    // busy_timeout first: switching to WAL waits for another instance
-    // opening the same file at the same time
-    db.exec('PRAGMA busy_timeout = 5000')
-    db.exec('PRAGMA journal_mode = WAL')
+    const db = openWal(this._dbFile)
     db.exec(SCHEMA)
     try {
       fs.chmodSync(this._dbFile, 0o600)
