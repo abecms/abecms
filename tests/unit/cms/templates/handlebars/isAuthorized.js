@@ -4,11 +4,9 @@ var expect = chai.expect
 chai.use(sinonChai)
 var sinon = require('sinon')
 var fs = require('fs-extra')
-var mkdirp = require('mkdirp')
 var path = require('path')
 var bcrypt = require('bcryptjs')
 var Cookies = require('cookies')
-var jwt = require('jwt-simple')
 var Handlebars = require('../../../../../src/cli').Handlebars
 
 var coreUtils = require('../../../../../src/cli').coreUtils

@@ -8,6 +8,7 @@ import * as random from './random'
 import * as mail from './mail'
 import * as objectPath from './objectPath'
 import * as safePath from './safePath'
+import * as unzip from './unzip'
 
 export {
   array,
@@ -20,4 +21,5 @@ export {
   mail,
   objectPath,
   safePath,
+  unzip,
 }

@@ -1,5 +1,4 @@
 import fs from 'fs'
-import {Promise} from 'bluebird'
 import path from 'path'
 import {
   config,

@@ -1,5 +1,4 @@
 import fse from 'fs-extra'
-import mkdirp from 'mkdirp'
 import xss from 'xss'
 import path from 'path'
 
@@ -18,7 +17,7 @@ export async function saveJson(jsonPath, json) {
 
 export async function saveJsonFile(jsonPath, json) {
   jsonPath = cmsData.utils.getRevisionPath(jsonPath)
-  mkdirp.sync(path.dirname(jsonPath))
+  fse.mkdirSync(path.dirname(jsonPath), {recursive: true})
 
   if (json.abe_source != null) delete json.abe_source
   if (json.abeEditor != null) delete json.abeEditor
@@ -50,7 +49,7 @@ export async function saveJsonFile(jsonPath, json) {
 }
 
 export async function saveHtml(pathFile, html) {
-  await mkdirp(path.dirname(pathFile))
+  await fse.ensureDir(path.dirname(pathFile))
   await fse.writeFile(pathFile, html)
 
   return true

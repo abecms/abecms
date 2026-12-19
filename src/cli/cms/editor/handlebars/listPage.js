@@ -1,6 +1,10 @@
 import Handlebars from 'handlebars'
-import moment from 'moment'
 import {math, abeExtend, config} from '../../../'
+
+// "YYYY-MM-DD HH:mm:ss" in UTC
+function utcDate(date) {
+  return new Date(date).toISOString().slice(0, 19).replace('T', ' ')
+}
 
 export default function listPage(file, index, text) {
   var res = ''
@@ -23,7 +27,7 @@ export default function listPage(file, index, text) {
   }
 
   if (file.date) {
-    var dateSearch = moment(file.date).utcOffset(0).format('YYYY-MM-DD')
+    var dateSearch = utcDate(file.date).slice(0, 10)
     var dateOrder = new Date(file.date).getTime()
     res += `<td align="center" data-search="${dateSearch}" data-order="${dateOrder}">
               ${dateSearch}
@@ -44,9 +48,7 @@ export default function listPage(file, index, text) {
 
     workflow += `<td align="center" class="${flow}">`
     if (file[flow]) {
-      var fDate = moment(file[flow].date)
-        .utcOffset(0)
-        .format('YYYY-MM-DD HH:mm:ss')
+      var fDate = utcDate(file[flow].date)
       if (flow === 'publish') {
         workflow += `<a href="/abe/editor${
           file[flow].link

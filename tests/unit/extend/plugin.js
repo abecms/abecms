@@ -5,7 +5,6 @@ chai.use(sinonChai)
 var sinon = require('sinon')
 var path = require('path')
 var child_process = require('child_process')
-import {Promise} from 'bluebird'
 var events = require('events')
 import which from 'which'
 const npm = which.sync('npm')

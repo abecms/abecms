@@ -1,7 +1,5 @@
 import Handlebars from 'handlebars'
-import moment from 'moment'
 import fs from 'fs'
-import mkdirp from 'mkdirp'
 import clc from 'cli-color'
 
 import {
@@ -47,6 +45,12 @@ import * as coreUtils from './core/utils'
 import * as abeExtend from './extend'
 import * as User from './users'
 
+// Kept for plugins that used the mkdirp package through the abe API.
+const mkdirp = Object.assign(
+  (dir) => fs.promises.mkdir(dir, {recursive: true}),
+  {sync: (dir) => fs.mkdirSync(dir, {recursive: true})},
+)
+
 export {
   cmsData,
   cmsOperations,
@@ -59,7 +63,6 @@ export {
   cmsEditor,
   abeExtend,
   mkdirp,
-  moment,
   fs,
   Handlebars,
   clc,

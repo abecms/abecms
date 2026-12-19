@@ -1,7 +1,6 @@
 import fse from 'fs-extra'
 import fsCompare from 'fs-compare'
 import {compareSync} from 'dir-compare'
-import mkdirp from 'mkdirp'
 import path from 'path'
 
 import {config, Manager} from '../../'
@@ -13,10 +12,10 @@ export function copy() {
   try {
     directory = fse.lstatSync(dest)
     if (!directory.isDirectory() && !directory.isSymbolicLink()) {
-      mkdirp.sync(dest)
+      fse.mkdirSync(dest, {recursive: true})
     }
   } catch (e) {
-    mkdirp.sync(dest)
+    fse.mkdirSync(dest, {recursive: true})
   }
 
   try {

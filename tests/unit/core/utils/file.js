@@ -3,7 +3,6 @@ import path from 'path'
 import sinonChai from 'sinon-chai'
 chai.use(sinonChai)
 import sinon from 'sinon'
-import mkdirp from 'mkdirp'
 import fse from 'fs-extra'
 
 import {

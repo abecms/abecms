@@ -1,5 +1,4 @@
 import {parse} from 'node-sqlparser'
-import {Promise} from 'bluebird'
 import path from 'path'
 import _ from 'lodash'
 import {coreUtils, Manager, cmsData} from '../../'

@@ -2,7 +2,6 @@
 
 import Nanoajax from 'nanoajax'
 import qs from 'qs'
-import {Promise} from 'bluebird'
 import on from 'on'
 let singleton = Symbol()
 let singletonEnforcer = Symbol()

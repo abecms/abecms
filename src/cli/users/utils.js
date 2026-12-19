@@ -3,7 +3,7 @@ import fse from 'fs-extra'
 import owasp from 'owasp-password-strength-test'
 import bcrypt from 'bcryptjs'
 import Cookies from 'cookies'
-import jwt from 'jwt-simple'
+import * as jwt from './jwt'
 
 import {User, config, coreUtils} from '../../cli'
 
@@ -186,7 +186,6 @@ export function isValid(user, password) {
 }
 
 const TOKEN_COOKIE = 'x-access-token'
-const TOKEN_ALGORITHM = 'HS256'
 const TOKEN_LIFETIME_SECONDS = 7 * 24 * 3600
 
 /**
@@ -203,7 +202,6 @@ export function createToken(user) {
       role: user.role,
     },
     config.users.secret,
-    TOKEN_ALGORITHM,
   )
 }
 
@@ -213,7 +211,7 @@ export function createToken(user) {
 export function verifyToken(token) {
   if (typeof token !== 'string' || token === '') return null
   try {
-    return jwt.decode(token, config.users.secret, false, TOKEN_ALGORITHM)
+    return jwt.decode(token, config.users.secret)
   } catch {
     return null
   }

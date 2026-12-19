@@ -1,5 +1,4 @@
 import path from 'path'
-import mkdirp from 'mkdirp'
 import fs from 'fs'
 import {config, coreUtils, cmsData, Manager} from '../../cli'
 
@@ -42,7 +41,7 @@ var route = function (req, res) {
       if (regions.length > 0) {
         text = text.replace(regions[0], partials)
       }
-      mkdirp.sync(path.dirname(saveFile))
+      fs.mkdirSync(path.dirname(saveFile), {recursive: true})
       fs.writeFileSync(saveFile, text)
     }
   }
