@@ -12,54 +12,18 @@ export function editStructure(type, folderPath, oldFolderPath = null) {
   return folderPath
 }
 
-export function list(dir) {
-  const walk = (entry) => {
-    return new Promise((resolve, reject) => {
-      fs.exists(entry, (exists) => {
-        if (!exists) {
-          return resolve({})
-        }
-        return resolve(
-          new Promise((resolve, reject) => {
-            fs.lstat(entry, (err, stats) => {
-              if (err) {
-                return reject(err)
-              }
-              if (!stats.isDirectory()) {
-                return resolve({
-                  title: path.basename(entry),
-                  key: path.basename(entry),
-                })
-              }
-              resolve(
-                new Promise((resolve, reject) => {
-                  fs.readdir(entry, (err, files) => {
-                    if (err) {
-                      return reject(err)
-                    }
-                    Promise.all(
-                      files.map((child) => walk(path.join(entry, child))),
-                    )
-                      .then((children) => {
-                        resolve({
-                          title: path.basename(entry),
-                          key: path.basename(entry),
-                          folder: true,
-                          children: children,
-                        })
-                      })
-                      .catch((err) => {
-                        reject(err)
-                      })
-                  })
-                }),
-              )
-            })
-          }),
-        )
-      })
-    })
-  }
-
-  return walk(dir)
+/**
+ * The folders of the structure as a tree, sorted by name: what the back
+ * office edits. Files and hidden folders are left out.
+ * @param {string} dir
+ * @returns {{name: string, children: any[]}[]}
+ */
+export function folders(dir) {
+  if (!fs.existsSync(dir)) return []
+  return fs
+    .readdirSync(dir, {withFileTypes: true})
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => ({name, children: folders(path.join(dir, name))}))
 }
