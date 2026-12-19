@@ -1,5 +1,3 @@
-import path from 'path'
-import {config, Manager} from '../../cli'
 
 var middleware = function(req, res, next) {
   var port = process.env.LIVERELOAD_PORT || 35729

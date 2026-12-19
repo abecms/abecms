@@ -167,7 +167,9 @@ export default class EditorAutocomplete {
       }
     } else if (typeof id !== 'undefined' && id !== null) {
       if (this._currentInput.getAttribute('visible') === true) {
-        var nodes = EditorUtils.getNode(attr)
+        var nodes = EditorUtils.getNode(
+          EditorUtils.getAttr(this._currentInput)
+        )
         Array.prototype.forEach.call(nodes, node => {
           EditorUtils.formToHtml(node, this._currentInput)
         })

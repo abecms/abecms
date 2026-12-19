@@ -4,11 +4,10 @@ import extend from 'extend'
 import {
   abeExtend,
   Manager,
-  config,
   coreUtils,
   cmsData,
   cmsTemplates,
-  cmsOperations
+  cmsOperations,
 } from '../../'
 
 async function duplicate(

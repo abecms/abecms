@@ -1,5 +1,4 @@
 import path from 'path'
-import xss from 'xss'
 import pkg from '../../../package'
 
 import {
@@ -125,15 +124,6 @@ var route = async function(req, res, next) {
     next()
     return
   }
-  // if (filePath != null) {
-  //   var filePath = xss(filePath, {
-  //     whiteList: [],
-  //     stripIgnoreTag: true
-  //   })
-  //   if (testXSS !== filePath) {
-  //     filePath = testXSS
-  //   }
-  // }
 
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
   if (typeof res._header !== 'undefined' && res._header !== null) return

@@ -84,7 +84,6 @@ export default class RichTextarea {
         range.insertNode(frag)
       } else if (document.selection && document.selection.createRange) {
         range = document.selection.createRange()
-        html = node.nodeType == 3 ? node.data : node.outerHTML
         range.pasteHTML(html)
       }
     } else {

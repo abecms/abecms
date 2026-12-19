@@ -2,7 +2,7 @@ import {parse} from 'node-sqlparser'
 import {Promise} from 'bluebird'
 import path from 'path'
 import _ from 'lodash'
-import {coreUtils, config, Manager, cmsData} from '../../'
+import {coreUtils, Manager, cmsData} from '../../'
 
 /**
  * take a string and json to escape sql character and convert to sql like syntax
@@ -309,10 +309,6 @@ export function execQuery(match, jsonPage) {
   files = executeLimitClause(files, request.limit)
 
   return files
-}
-
-export function executeQuerySync(match, jsonPage) {
-  return execQuery(match, jsonPage)
 }
 
 export function executeQuery(match, jsonPage) {

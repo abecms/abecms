@@ -1,8 +1,6 @@
-import fs from 'fs-extra'
-import path from 'path'
 import pkg from '../../../package'
 
-import {Manager, coreUtils, config, Handlebars, cmsThemes} from '../../cli'
+import {Manager, coreUtils, config, cmsThemes} from '../../cli'
 
 /**
  * This route returns the references files in HTML format
@@ -16,12 +14,6 @@ var route = function(req, res) {
   manager.list = Manager.instance.getStructureAndTemplates()
   manager.config = JSON.stringify(config)
 
-  var isHome = true
-  var jsonPath = null
-  var linkPath = null
-  var template = null
-  var fileName = null
-  var folderPath = null
 
   var EditorVariables = {
     user: res.user,

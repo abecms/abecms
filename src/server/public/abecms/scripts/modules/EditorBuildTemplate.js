@@ -20,9 +20,6 @@ export default class EditorBuildTemplate {
 
   nameAlreadyExist(name) {
     var res = false
-    // Array.prototype.forEach.call(this.templates, template => {
-    //   if (template.getAttribute('data-href') == name) res = true
-    // })
     return false //res
   }
 
@@ -67,10 +64,6 @@ export default class EditorBuildTemplate {
         method: 'post'
       },
       () => {
-        // this.textArea.classList.add('saved')
-        // setTimeout(() => {
-        //   this.textArea.classList.remove('saved')
-        // }, 400)
       }
     )
   }

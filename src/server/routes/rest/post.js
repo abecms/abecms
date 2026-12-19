@@ -1,6 +1,5 @@
-import path from 'path'
 
-import {cmsData, coreUtils, abeExtend} from '../../../cli'
+import {cmsData, abeExtend} from '../../../cli'
 
 /**
  * This route returns the editor page as HTML

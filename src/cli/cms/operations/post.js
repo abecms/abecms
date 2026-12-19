@@ -142,10 +142,6 @@ export async function unpublish(postUrl, user) {
       const relatedTemplate = result.json.abe_meta.relatedTemplates[key]
 
       if (relatedTemplate.template && relatedTemplate.path) {
-        const relTemplate = cmsTemplates.template.getTemplate(
-          relatedTemplate.template,
-          json
-        )
         let extension = config.files.templates.extension
         if (relatedTemplate.extension)
           extension = relatedTemplate.extension

@@ -94,8 +94,8 @@ export function downloadTheme(url, name) {
         console.error(e)
       })
   }).catch(function (e) {
-    resolve({res: 'ko', error: e})
     console.error(e)
+    return {res: 'ko', error: e}
   })
 
   return p

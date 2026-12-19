@@ -1,5 +1,4 @@
-import path from 'path'
-import {cmsData, config, Page, cmsTemplates, coreUtils} from '../../cli'
+import {cmsData, config, Page, cmsTemplates} from '../../cli'
 
 var page = async function(req, res) {
   var html = req.query.html ? true : false
@@ -18,12 +17,10 @@ var page = async function(req, res) {
 
   if (typeof filepath !== 'undefined' && filepath !== null) {
     var jsonPath = null
-    var linkPath = null
 
     var filePathTest = cmsData.revision.getDocumentRevision(filepath)
     if (typeof filePathTest !== 'undefined' && filePathTest !== null) {
       jsonPath = filePathTest.path
-      linkPath = filePathTest.abe_meta.link
     }
 
     if (jsonPath === null) {

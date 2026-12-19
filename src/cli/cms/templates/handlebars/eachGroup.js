@@ -70,7 +70,6 @@ export default function eachGroup(context, groups, options) {
             // and iterate on the result array
             if (distribIndex === Object.keys(groups).length - 1) {
               distribIndex = 0
-              var ar = []
             } else {
               distribIndex++
             }

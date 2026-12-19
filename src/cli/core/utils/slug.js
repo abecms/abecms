@@ -1,5 +1,4 @@
 import slug from 'slugify'
-import path from 'path'
 
 import {config} from '../../'
 

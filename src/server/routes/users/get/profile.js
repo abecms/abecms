@@ -2,9 +2,14 @@ import pkg from '../../../../../package'
 import fs from 'fs-extra'
 import path from 'path'
 
-import {coreUtils, config, Handlebars, User} from '../../../../cli'
+import {coreUtils, config, Handlebars} from '../../../../cli'
 
 var route = function route(req, res) {
+  // without user management there is no profile to show
+  if (res.user == null) {
+    return res.redirect('/abe/editor')
+  }
+
   var resHtml = ''
 
   var page = path.join(__dirname + '/../../../views/users/profile.html')

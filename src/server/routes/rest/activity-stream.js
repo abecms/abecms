@@ -1,4 +1,4 @@
-import {abeExtend, Manager} from '../../../cli'
+import {Manager} from '../../../cli'
 
 var eventOnActivity = function(data) {
   var activities = Manager.instance.getActivities()
@@ -17,7 +17,6 @@ var eventOnActivity = function(data) {
   this.write('data: }\n\n')
 }
 
-var count = 0
 var route = function(req, res) {
   // if event-stream
   if (req.accepts('text/event-stream')) {

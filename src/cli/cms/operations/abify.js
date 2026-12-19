@@ -1,4 +1,3 @@
-import path from 'path'
 
 import {cmsData, Page, cmsTemplates, abeExtend} from '../../'
 

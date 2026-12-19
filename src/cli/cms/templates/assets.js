@@ -4,7 +4,7 @@ import { compareSync } from 'dir-compare'
 import mkdirp from 'mkdirp'
 import path from 'path'
 
-import {coreUtils, cmsTemplates, config, Manager} from '../../'
+import {config, Manager} from '../../'
 
 export function copy() {
   let dest = Manager.instance.pathPublish
@@ -37,13 +37,6 @@ export function copy() {
     })
 
     res.diffSet.forEach(function(entry) {
-      var state = {
-        equal: '==',
-        left: '->',
-        right: '<-',
-        distinct: '<>'
-      }[entry.state]
-
       var name1 = entry.name1 ? entry.name1 : ''
       var name2 = entry.name2 ? entry.name2 : ''
 

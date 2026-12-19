@@ -1,4 +1,3 @@
-import path from 'path'
 import url from 'url'
 import {cmsData, abeExtend} from '../../cli'
 

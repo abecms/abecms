@@ -405,10 +405,6 @@ export default class EditorBlock {
       textarea.value = ''
     })
 
-    // var contenteditables = [].slice.call(block.querySelectorAll('[contenteditable]'))
-    // Array.prototype.forEach.call(contenteditables, (contenteditable) => {
-    //   contenteditable.innerHTML = ''
-    // })
 
     var selects = [].slice.call(block.querySelectorAll('select'))
     Array.prototype.forEach.call(selects, select => {

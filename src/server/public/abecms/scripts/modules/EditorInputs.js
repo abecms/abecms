@@ -2,7 +2,7 @@
 
 import EditorUtils from '../modules/EditorUtils'
 import Json from '../modules/EditorJson'
-import {IframeNode, IframeCommentNode} from '../utils/iframe'
+import {IframeCommentNode} from '../utils/iframe'
 import Handlebars from 'handlebars'
 import RichText from '../utils/rich-textarea'
 import Color from '../utils/color-picker'
@@ -100,27 +100,6 @@ export default class EditorInputs {
 
     this.rebind()
   }
-
-  // _hideIfEmpty(node, value) {
-  //   let attr
-
-  //   //attr = node.getAttribute('data-abe-')
-  //   attr = /data-abe-(.*?)=/.exec(node.nodeValue)
-  //   if (Array.isArray(attr) && attr.length > 1) attr = attr[1]
-
-  //   var hide = IframeNode(
-  //     '#page-template',
-  //     '[data-if-empty-clear="' + attr + '"]'
-  //   )[0]
-
-  //   if (typeof hide !== 'undefined' && hide !== null) {
-  //     if (value === '') {
-  //       hide.style.display = 'none'
-  //     } else {
-  //       hide.style.display = ''
-  //     }
-  //   }
-  // }
 
   /**
    * [_inputBlur description]

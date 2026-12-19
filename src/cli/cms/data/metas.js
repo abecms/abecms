@@ -1,4 +1,4 @@
-import {cmsData, config} from '../../'
+import {config} from '../../'
 
 export function add(json, type, date = null, user = null) {
   const meta = config.meta.name

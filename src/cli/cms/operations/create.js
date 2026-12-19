@@ -1,11 +1,4 @@
-import path from 'path'
-import {
-  coreUtils,
-  cmsTemplates,
-  cmsOperations,
-  abeExtend,
-  cmsData
-} from '../../'
+import {coreUtils, cmsOperations, abeExtend, cmsData} from '../../'
 
 var create = async function create(template, postUrl, forceJson = {}, user) {
 

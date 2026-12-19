@@ -13,12 +13,10 @@ import flash from 'connect-flash'
 import cookieParser from 'cookie-parser'
 import passport from 'passport'
 import layouts from 'handlebars-layouts'
-import {check, validationResult} from 'express-validator'
 
 import {
   config,
   coreUtils,
-  cmsTemplates,
   printInput,
   abeImport,
   testObj,

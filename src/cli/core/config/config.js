@@ -1,5 +1,4 @@
 import fse from 'fs-extra'
-import clc from 'cli-color'
 import extend from 'extend'
 import path from 'path'
 
@@ -11,7 +10,6 @@ if (process.env.ROOT) {
   result.root = process.env.ROOT.replace(/\/$/, '')
 }
 
-var hintAbeJson = false
 
 var loadLocalConfig = result => {
   const abeConfigPath = path.join(result.root, 'abe.json')
@@ -26,14 +24,7 @@ var loadLocalConfig = result => {
             result = extend(true, result, json)
           }
         } catch (e) {
-          if (!hintAbeJson) {
-            hintAbeJson = true
-            // console.log(
-            //   clc.green('[ Hint ]'),
-            //   'you can create a specific config file named abe.json to customize your abe install',
-            //   clc.cyan.underline('https://github.com/abecms/abecms/blob/master/docs/abe-config.md')
-            // )
-          }
+          // no abe.json in the site root: the defaults apply
         }
       }
     } catch (e) {
