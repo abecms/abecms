@@ -23,5 +23,5 @@ export {
   metas,
   file,
   utils,
-  sort
+  sort,
 }

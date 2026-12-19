@@ -1,7 +1,7 @@
 import path from 'path'
 import {config, abeExtend, cmsReference, coreUtils, Manager} from '../../cli'
 
-var route = function(req, res) {
+var route = function (req, res) {
   if (typeof res._header !== 'undefined' && res._header !== null) return
 
   // a reference is one JSON file directly in the reference folder
@@ -26,11 +26,11 @@ var route = function(req, res) {
       generateArgs.push(
         `ABE_DESTINATION=${path.relative(
           config.root,
-          Manager.instance.pathPublish
-        )}`
+          Manager.instance.pathPublish,
+        )}`,
       )
 
-      var proc = abeExtend.process('generate-posts', generateArgs, data => {
+      var proc = abeExtend.process('generate-posts', generateArgs, (data) => {
         res.app.emit('generate-posts', data)
       })
       if (proc) {

@@ -3,14 +3,17 @@ import fs from 'fs'
 
 import {coreUtils, config, abeExtend, Manager} from '../../cli'
 
-var middleware = function(req, res, next) {
+var middleware = function (req, res, next) {
   if (req.path.toLowerCase().startsWith('/abe')) {
     return next()
   }
 
   if (req.path === '/' || req.path.indexOf('.') === -1) {
     res.redirect('/abe')
-  } else if (path.extname(req.path) === '.' + config.files.templates.extension) {
+  } else if (
+    path.extname(req.path) ===
+    '.' + config.files.templates.extension
+  ) {
     var html = ''
 
     // only files of the published site, never outside of it
@@ -30,7 +33,7 @@ var middleware = function(req, res, next) {
       html,
       req,
       res,
-      next
+      next,
     )
     res.set('Content-Type', 'text/html')
     return res.send(html)

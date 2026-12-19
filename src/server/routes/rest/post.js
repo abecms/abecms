@@ -7,7 +7,7 @@ import {config, cmsData, abeExtend, Manager} from '../../../cli'
  * @param  {Function} next [description]
  * @return {[type]}        [description]
  */
-var route = async function(req, res, next) {
+var route = async function (req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
   if (typeof res._header !== 'undefined' && res._header !== null) return
 
@@ -28,7 +28,8 @@ var route = async function(req, res, next) {
       '.json',
     )
     var entry = (Manager.instance.getList() || []).find(
-      (file) => file.path != null && file.path.endsWith(jsonPath) && file.publish,
+      (file) =>
+        file.path != null && file.path.endsWith(jsonPath) && file.publish,
     )
     revision = entry ? entry.publish : null
   }

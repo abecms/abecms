@@ -4,7 +4,7 @@ import Nanoajax from 'nanoajax'
 import qs from 'qs'
 
 var usersList = {
-  init: function() {
+  init: function () {
     var scope = document.querySelector('.user-list')
     if (scope != null) {
       this._ajax = Nanoajax.ajax
@@ -26,7 +26,7 @@ var usersList = {
     if (document.querySelectorAll('#filtered-list').length > 0) {
       var orderables = document.querySelectorAll('#filtered-list thead th')
       var columns = []
-      Array.prototype.forEach.call(orderables, orderable => {
+      Array.prototype.forEach.call(orderables, (orderable) => {
         var order = orderable.getAttribute('data-orderable')
         if (order != null) {
           columns.push({orderable: order == 'true' ? true : false})
@@ -37,7 +37,7 @@ var usersList = {
       this.table = $('#filtered-list').DataTable({
         paging: false,
         info: false,
-        columns: columns
+        columns: columns,
       })
     }
 
@@ -53,12 +53,12 @@ var usersList = {
       ) {
         this._formUserRole.addEventListener(
           'submit',
-          this._handleFormUserRoleSubmit
+          this._handleFormUserRoleSubmit,
         )
       }
     }
   },
-  _bindEvents: function() {
+  _bindEvents: function () {
     this._activateBtn = this._scope.querySelectorAll('[data-activate]')
     this._deactivateBtn = this._scope.querySelectorAll('[data-deactivate]')
     this._removeBtn = this._scope.querySelectorAll('[data-remove]')
@@ -66,27 +66,27 @@ var usersList = {
     this._updateBtn = this._scope.querySelectorAll('[data-update]')
     this._addBtn = this._scope.querySelector('[data-add-user]')
 
-    Array.prototype.forEach.call(this._activateBtn, btn => {
+    Array.prototype.forEach.call(this._activateBtn, (btn) => {
       btn.removeEventListener('click', this._handleActivate)
       btn.addEventListener('click', this._handleActivate)
     })
 
-    Array.prototype.forEach.call(this._deactivateBtn, btn => {
+    Array.prototype.forEach.call(this._deactivateBtn, (btn) => {
       btn.removeEventListener('click', this._handleDeactivate)
       btn.addEventListener('click', this._handleDeactivate)
     })
 
-    Array.prototype.forEach.call(this._removeBtn, btn => {
+    Array.prototype.forEach.call(this._removeBtn, (btn) => {
       btn.removeEventListener('click', this._handleRemove)
       btn.addEventListener('click', this._handleRemove)
     })
 
-    Array.prototype.forEach.call(this._editBtn, btn => {
+    Array.prototype.forEach.call(this._editBtn, (btn) => {
       btn.removeEventListener('click', this._handleEdit, true)
       btn.addEventListener('click', this._handleEdit, true)
     })
 
-    Array.prototype.forEach.call(this._updateBtn, btn => {
+    Array.prototype.forEach.call(this._updateBtn, (btn) => {
       btn.removeEventListener('click', this._handleUpdate, true)
       btn.addEventListener('click', this._handleUpdate, true)
     })
@@ -95,12 +95,12 @@ var usersList = {
       this._addBtn.addEventListener('click', this._handleAdd)
     }
   },
-  _formUserRoleSubmit: function(e) {
+  _formUserRoleSubmit: function (e) {
     e.preventDefault()
 
     var inputs = this._formUserRole.querySelectorAll('input[type=checkbox]')
     var data = {}
-    Array.prototype.forEach.call(inputs, input => {
+    Array.prototype.forEach.call(inputs, (input) => {
       if (!input.disabled) {
         var name = input.getAttribute('name')
         if (data[name] == null) {
@@ -118,24 +118,24 @@ var usersList = {
       {
         url: '/abe/list-url/save',
         body: toSave,
-        method: 'post'
+        method: 'post',
       },
-      () => {}
+      () => {},
     )
   },
-  _activate: function(e) {
+  _activate: function (e) {
     var target = e.currentTarget
     var id = target.getAttribute('data-user-id')
 
     var toSave = qs.stringify({
-      id: id
+      id: id,
     })
 
     this._ajax(
       {
         url: '/abe/users/activate',
         body: toSave,
-        method: 'post'
+        method: 'post',
       },
       () => {
         var childGlyph = target.querySelector('.fa')
@@ -145,22 +145,22 @@ var usersList = {
         target.classList.add('fa-eye', 'text-info')
         target.removeEventListener('click', this._handleActivate)
         target.addEventListener('click', this._handleDeactivate)
-      }
+      },
     )
   },
-  _deactivate: function(e) {
+  _deactivate: function (e) {
     var target = e.currentTarget
     var id = target.getAttribute('data-user-id')
 
     var toSave = qs.stringify({
-      id: id
+      id: id,
     })
 
     this._ajax(
       {
         url: '/abe/users/deactivate',
         body: toSave,
-        method: 'post'
+        method: 'post',
       },
       () => {
         var childGlyph = target.querySelector('.fa')
@@ -170,10 +170,10 @@ var usersList = {
         target.classList.add('fa-eye-slash', 'text-danger')
         target.removeEventListener('click', this._handleDeactivate)
         target.addEventListener('click', this._handleActivate)
-      }
+      },
     )
   },
-  _edit: function(e) {
+  _edit: function (e) {
     var parent = e.currentTarget.parentNode.parentNode
     e.currentTarget.removeEventListener('click', this._handleEdit, true)
 
@@ -189,14 +189,14 @@ var usersList = {
     edit.addEventListener('click', this._handleEdit, true)
     target.removeEventListener('click', this._handleCloseUpdate)
   },
-  _closeUpdate: function(e) {
+  _closeUpdate: function (e) {
     this._closeFormUpdate(e.currentTarget)
   },
-  _update: function(e) {
+  _update: function (e) {
     var parent = e.currentTarget.parentNode.parentNode.parentNode
     var target = e.currentTarget
     var data = {
-      id: target.getAttribute('data-user-id')
+      id: target.getAttribute('data-user-id'),
     }
 
     var inputs = parent.querySelectorAll('.form-control')
@@ -204,7 +204,7 @@ var usersList = {
     var hasError = false
     Array.prototype.forEach.call(
       inputs,
-      function(input) {
+      function (input) {
         data[input.name] = input.value
 
         if (input.name === 'email' && !this._validateEmail(input.value)) {
@@ -222,7 +222,7 @@ var usersList = {
         } else {
           input.parentNode.classList.remove('has-error')
         }
-      }.bind(this)
+      }.bind(this),
     )
 
     if (hasError) {
@@ -238,12 +238,12 @@ var usersList = {
       {
         url: '/abe/users/update',
         body: toSave,
-        method: 'post'
+        method: 'post',
       },
       (code, responseText) => {
         var response = JSON.parse(responseText)
         if (response.success === 1) {
-          Array.prototype.forEach.call(inputs, function(input) {
+          Array.prototype.forEach.call(inputs, function (input) {
             input.parentNode.parentNode.querySelector('.value').innerHTML =
               input.value
           })
@@ -252,35 +252,36 @@ var usersList = {
           this._alert.classList.remove('hidden')
           this._alert.innerHTML = response.message
         }
-      }
+      },
     )
   },
-  _remove: function(e) {
+  _remove: function (e) {
     var confirmDelete = confirm(e.currentTarget.getAttribute('data-text'))
     if (!confirmDelete) return
 
     var target = e.currentTarget
     var id = target.getAttribute('data-user-id')
     var toSave = qs.stringify({
-      id: id
+      id: id,
     })
 
     this._ajax(
       {
         url: '/abe/users/remove',
         body: toSave,
-        method: 'post'
+        method: 'post',
       },
       () => {
         target.parentNode.parentNode.remove()
-      }
+      },
     )
   },
-  _validateEmail: function(email) {
-    var re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+  _validateEmail: function (email) {
+    var re =
+      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
     return re.test(email)
   },
-  _add: function() {
+  _add: function () {
     this._alert.classList.add('hidden')
     var username = document.querySelector('[data-add-user-username]')
     if (
@@ -339,14 +340,14 @@ var usersList = {
       name: name.value,
       email: email.value,
       password: password.value,
-      role: role.value
+      role: role.value,
     })
 
     this._ajax(
       {
         url: '/abe/users/add',
         body: toSave,
-        method: 'post'
+        method: 'post',
       },
       (code, responseText) => {
         var data = JSON.parse(responseText)
@@ -371,7 +372,7 @@ var usersList = {
             var tdRole = tr.querySelector('.td-role')
             tdRole.querySelector('.value').innerHTML = data.user.role.name
             var tdRoleOptions = tdRole.querySelectorAll('select option')
-            Array.prototype.forEach.call(tdRoleOptions, function(option) {
+            Array.prototype.forEach.call(tdRoleOptions, function (option) {
               if (option.value === data.user.role.name) {
                 option.selected = 'selected'
               }
@@ -410,10 +411,9 @@ var usersList = {
           this._alert.classList.remove('hidden')
           this._alert.innerHTML = data.message
         }
-      }
+      },
     )
-  }
+  },
 }
 
 export default usersList
-

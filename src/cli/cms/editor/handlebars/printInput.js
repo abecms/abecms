@@ -7,10 +7,10 @@ export function getAttributes(params) {
   if (params.key != null)
     attributes += `id="${params.key}" data-id="${params.key}"`
   if (
-    (
-      (params.type && params.type.indexOf('checkbox') < 0 ) &&
-      (params.type && params.type.indexOf('radio') < 0)
-    ) ||
+    (params.type &&
+      params.type.indexOf('checkbox') < 0 &&
+      params.type &&
+      params.type.indexOf('radio') < 0) ||
     !params.type
   ) {
     if (params.value != null) attributes += ` value="${params.value}"`
@@ -72,16 +72,16 @@ export function createInputSource(attributes, inputClass, params) {
       inputSource += `<div  class="autocomplete-refresh" value=''
                             data-autocomplete-refresh="true"
                             data-autocomplete-refresh-sourcestring="${params.sourceString}"
-                            data-autocomplete-refresh-prefill-quantity="${params[
-                              'prefill-quantity'
-                            ]}"
+                            data-autocomplete-refresh-prefill-quantity="${
+                              params['prefill-quantity']
+                            }"
                             data-autocomplete-refresh-key="${params.key}"
                             data-autocomplete-data-display="${params.display}" >
                         <span class="fa fa-refresh"></span>
                       </div>`
     }
     if (Array.isArray(params.value)) {
-      Array.prototype.forEach.call(params.value, val => {
+      Array.prototype.forEach.call(params.value, (val) => {
         inputSource += sourceAutocomplete(val, params)
       })
     } else if (params.value != '' && params.value === params.value + '') {
@@ -103,7 +103,7 @@ export function createInputSource(attributes, inputClass, params) {
       typeof params.source === 'object' &&
       Object.prototype.toString.call(params.source) === '[object Array]'
     ) {
-      Array.prototype.forEach.call(params.source, val => {
+      Array.prototype.forEach.call(params.source, (val) => {
         options += sourceOption(val, params)
       })
     } else {
@@ -135,117 +135,117 @@ export function createInputRich(attributes, inputClass, params) {
       action: 'bold',
       param: '',
       hotkey: 'b',
-      key: 'b'
+      key: 'b',
     },
     {
       icon: 'ti-Italic',
       title: 'Italic (Ctrl+I)',
       action: 'italic',
       param: '',
-      hotkey: 'i'
+      hotkey: 'i',
     },
     {
       icon: 'ti-underline',
       title: 'Underline (Ctrl+U)',
       action: 'underline',
       param: '',
-      hotkey: 'u'
+      hotkey: 'u',
     },
     {
       icon: 'strikethrough',
       title: 'Strikethrough',
       action: 'strikethrough',
       param: '',
-      key: 's'
+      key: 's',
     },
     {
       icon: 'ti-paint-bucket',
       title: 'Text color',
       action: 'forecolor',
       param: '',
-      popup: 'color'
+      popup: 'color',
     },
     {
       icon: 'ti-paint-bucket bg',
       title: 'Background color',
       action: 'highlight',
       param: '',
-      popup: 'color'
+      popup: 'color',
     },
     {icon: 'ti-align-left', title: 'Left', action: 'align', param: 'left'},
     {
       icon: 'ti-align-center',
       title: 'Center',
       action: 'align',
-      param: 'center'
+      param: 'center',
     },
     {icon: 'ti-align-right', title: 'Right', action: 'align', param: 'right'},
     {
       icon: 'ti-align-justify',
       title: 'Justify',
       action: 'align',
-      param: 'justify'
+      param: 'justify',
     },
     {
       icon: 'ti-text ti-text-sub',
       title: 'Subscript',
       action: 'subscript',
-      param: ''
+      param: '',
     },
     {
       icon: 'ti-text ti-text-sup',
       title: 'Superscript',
       action: 'superscript',
-      param: ''
+      param: '',
     },
     {icon: 'ti-shift-right-alt', title: 'Indent', action: 'indent', param: ''},
     {
       icon: 'ti-shift-left-alt',
       title: 'Outdent',
       action: 'indent',
-      param: 'outdent'
+      param: 'outdent',
     },
     {icon: 'ti-list', title: 'Unordered list', action: 'list', param: ''},
     {
       icon: 'ti-list-ol',
       title: 'Ordered list',
       action: 'list',
-      param: 'ordered'
+      param: 'ordered',
     },
     {
       icon: 'ti-eraser',
       title: 'Remove format',
       action: 'removeFormat',
-      param: ''
+      param: '',
     },
     {
       icon: 'ti-link',
       title: 'Add link',
       action: 'insertLink',
       param: '',
-      popup: 'link'
+      popup: 'link',
     },
     {
       icon: 'console',
       title: 'Code style',
       action: 'code',
       param: '',
-      key: '{code}'
+      key: '{code}',
     },
     {
       icon: 'ti-image',
       title: 'media',
       action: 'media',
       param: '',
-      popup: 'image'
+      popup: 'image',
     },
     {
       icon: 'ti-face-smile',
       title: 'smiley',
       action: 'smiley',
       param: '',
-      popup: 'smiley'
-    }
+      popup: 'smiley',
+    },
   ]
 
   var selects = [
@@ -259,8 +259,8 @@ export function createInputRich(attributes, inputClass, params) {
         {name: 'Heading 4', regexp: '<h4>$1</h4>'},
         {name: 'Heading 5', regexp: '<h5>$1</h5>'},
         {name: 'Heading 6', regexp: '<h6>$1</h6>'},
-        {name: 'Paragraph', regexp: '<p>$1</p>'}
-      ]
+        {name: 'Paragraph', regexp: '<p>$1</p>'},
+      ],
     },
     {
       name: 'Font',
@@ -268,36 +268,36 @@ export function createInputRich(attributes, inputClass, params) {
       options: [
         {
           name: 'Georgia',
-          regexp: '<span style="font-family:Georgia;">$1</span>'
+          regexp: '<span style="font-family:Georgia;">$1</span>',
         },
         {name: 'serif', regexp: '<span style="font-family:serif;">$1</span>'},
         {
           name: 'Helvetica',
-          regexp: '<span style="font-family:Helvetica;">$1</span>'
+          regexp: '<span style="font-family:Helvetica;">$1</span>',
         },
         {name: 'Times', regexp: '<span style="font-family:Times;">$1</span>'},
         {
           name: 'Times New Roman',
-          regexp: '<span style="font-family:Times New Roman;">$1</span>'
+          regexp: '<span style="font-family:Times New Roman;">$1</span>',
         },
         {name: 'Arial', regexp: '<span style="font-family:Arial;">$1</span>'},
         {
           name: 'Arial Black',
-          regexp: '<span style="font-family:Arial Black;">$1</span>'
+          regexp: '<span style="font-family:Arial Black;">$1</span>',
         },
         {
           name: 'Verdana',
-          regexp: '<span style="font-family:Verdana;">$1</span>'
+          regexp: '<span style="font-family:Verdana;">$1</span>',
         },
         {
           name: 'monospace',
-          regexp: '<span style="font-family:monospace;">$1</span>'
+          regexp: '<span style="font-family:monospace;">$1</span>',
         },
         {
           name: 'fantasy',
-          regexp: '<span style="font-family:fantasy;">$1</span>'
-        }
-      ]
+          regexp: '<span style="font-family:fantasy;">$1</span>',
+        },
+      ],
     },
     {
       name: 'Font size',
@@ -321,9 +321,9 @@ export function createInputRich(attributes, inputClass, params) {
         {name: '28', regexp: '<span style="font-size:28px;">$1</span>'},
         {name: '36', regexp: '<span style="font-size:36px;">$1</span>'},
         {name: '48', regexp: '<span style="font-size:48px;">$1</span>'},
-        {name: '72', regexp: '<span style="font-size:72px;">$1</span>'}
-      ]
-    }
+        {name: '72', regexp: '<span style="font-size:72px;">$1</span>'},
+      ],
+    },
   ]
 
   if (params.toolbar !== '*') params.toolbar = params.toolbar.split(',')
@@ -331,7 +331,7 @@ export function createInputRich(attributes, inputClass, params) {
                   <div class="wysiwyg-container rich">
                     <div class="wysiwyg-toolbar wysiwyg-toolbar-top">`
 
-  selects.forEach(function(select) {
+  selects.forEach(function (select) {
     if (params.toolbar === '*' || params.toolbar.indexOf(select.id) > -1) {
       inputRich += `<div class="dropdown">
                       <button id="${select.id}" class="dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -339,7 +339,7 @@ export function createInputRich(attributes, inputClass, params) {
                         <span class="caret"></span>
                       </button>
                     <ul class="dropdown-menu" aria-labelledby="${select.id}">`
-      select.options.forEach(function(option) {
+      select.options.forEach(function (option) {
         inputRich += `<li>
                         <a href='#' class='wysiwyg-dropdown-option' data-regexp='${option.regexp}'>
                           ${option.name}
@@ -351,7 +351,7 @@ export function createInputRich(attributes, inputClass, params) {
     }
   })
 
-  buttons.forEach(function(button) {
+  buttons.forEach(function (button) {
     if (params.toolbar === '*' || params.toolbar.indexOf(button.action) > -1) {
       var hotkey = button.hotkey != null ? `hotkey="${button.hotkey}"` : ''
       var popup = button.popup != null ? `data-popup="${button.popup}"` : ''
@@ -364,9 +364,9 @@ export function createInputRich(attributes, inputClass, params) {
                         ${hotkey}
                         ${popup}
                         href="#">
-                      <span class="fa theme-icon ${button.icon}">${button.key
-        ? button.key
-        : ''}</span>
+                      <span class="fa theme-icon ${button.icon}">${
+                        button.key ? button.key : ''
+                      }</span>
                     </a>`
     }
   })
@@ -381,7 +381,7 @@ export function createInputRich(attributes, inputClass, params) {
 
 export function createInputFile(attributes, inputClass, params) {
   return `<div class="parent-${params.type} parent-${params.key}" data-parent="${params.key}">
-          <div class="input-group file-upload" data-keep-name="${(params.keepName === undefined) ? false : params.keepName}">
+          <div class="input-group file-upload" data-keep-name="${params.keepName === undefined ? false : params.keepName}">
             <div class="input-group-addon my-auto image">
               <span class="fa fa-file" aria-hidden="true"></span>
             </div>
@@ -426,7 +426,7 @@ export function createInputLink(attributes, inputClass, params) {
 
 export function createInputImage(attributes, inputClass, params) {
   return `<div class="parent-${params.type} parent-${params.key}" data-parent="${params.key}">
-          <div class="input-group img-upload" data-keep-name="${(params.keepName === undefined) ? false : params.keepName}">
+          <div class="input-group img-upload" data-keep-name="${params.keepName === undefined ? false : params.keepName}">
             <input type="text" ${attributes} class="${inputClass} file-input" />
             <div class="input-group-append">
               <span class="border">
@@ -472,7 +472,7 @@ export function createInputDate(attributes, inputClass, params) {
                 <div class="input-group-addon my-auto">
                   <span class="fa fa-calendar" aria-hidden="true"></span>
                 </div>
-                <input data-format="${((params.format != null) ? params.format : 'DD/MM/YYYY')}" type="text" ${attributes} class="${inputClass} datepicker" />
+                <input data-format="${params.format != null ? params.format : 'DD/MM/YYYY'}" type="text" ${attributes} class="${inputClass} datepicker" />
               </div>
               ${hint(params)}
             </div>`
@@ -490,8 +490,8 @@ export function createCheckbox(attributes, inputClass, params) {
     const options = params.options.split(',')
     let str = `<div class="parent-${params.type} parent-${params.key}" data-parent="${params.key}">
               <div class="form-group">`
-    options.map(option => {
-      str = `${str}\n<label style="margin-right: 10px;">${option.trim()}</label><input type="checkbox" name=${params.key} ${attributes} value="${option.trim()}" class="${inputClass}"${(values.includes(option.trim())) ? " checked" : ""}/><br/>`
+    options.map((option) => {
+      str = `${str}\n<label style="margin-right: 10px;">${option.trim()}</label><input type="checkbox" name=${params.key} ${attributes} value="${option.trim()}" class="${inputClass}"${values.includes(option.trim()) ? ' checked' : ''}/><br/>`
     })
     str = `${str}\n</div>
       ${hint(params)}
@@ -513,8 +513,8 @@ export function createRadio(attributes, inputClass, params) {
     const options = params.options.split(',')
     let str = `<div class="parent-${params.type} parent-${params.key}" data-parent="${params.key}">
               <div class="form-group">`
-    options.map(option => {
-      str = `${str}\n<label style="margin-right: 10px;">${option.trim()}</label><input type="radio" name=${params.key} ${attributes} value="${option.trim()}" class="${inputClass}"${(values.includes(option.trim())) ? " checked" : ""}/><br/>`
+    options.map((option) => {
+      str = `${str}\n<label style="margin-right: 10px;">${option.trim()}</label><input type="radio" name=${params.key} ${attributes} value="${option.trim()}" class="${inputClass}"${values.includes(option.trim()) ? ' checked' : ''}/><br/>`
     })
     str = `${str}\n</div>
       ${hint(params)}
@@ -562,7 +562,7 @@ export function printInput(params, root) {
     params.tab !== 'slug' &&
     !User.utils.isUserAllowedOnRoute(
       userWorkflow,
-      `/abe/operations/edit/${params.status}`
+      `/abe/operations/edit/${params.status}`,
     )
   ) {
     params.disabled = 'disabled="disabled"'

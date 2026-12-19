@@ -8,7 +8,7 @@ import {
   cmsData,
   coreUtils,
   cmsOperations,
-  Manager
+  Manager,
 } from '../../'
 
 export async function remove(postUrl) {
@@ -17,16 +17,18 @@ export async function remove(postUrl) {
   const docRelativePath = cmsData.utils.getDocRelativePathFromPostUrl(postUrl)
   const revisions = cmsData.revision.getVersions(docRelativePath)
 
-  await Promise.all(revisions.map(async revision => {
-    const postPath = cmsData.utils.getPostPath(revision.path)
-    await cmsOperations.remove.removeRevision(revision.path)
-    await cmsOperations.remove.removePost(postPath)
-  }));
+  await Promise.all(
+    revisions.map(async (revision) => {
+      const postPath = cmsData.utils.getPostPath(revision.path)
+      await cmsOperations.remove.removeRevision(revision.path)
+      await cmsOperations.remove.removePost(postPath)
+    }),
+  )
 
   postUrl = abeExtend.hooks.instance.trigger('afterDeleteFile', postUrl, {})
 
   Manager.instance.removePostFromList(
-    postUrl.replace(new RegExp('\\/', 'g'), path.sep)
+    postUrl.replace(new RegExp('\\/', 'g'), path.sep),
   )
 }
 
@@ -37,13 +39,11 @@ export async function removePost(file) {
 }
 
 export async function removeRevision(jsonPath) {
-
-  let result = false;
-  if (config.database.type == "file") {
-    result = await removeRevisionFile(jsonPath);
-  }
-  else if (config.database.type == "mongo") {
-    result = await mongo.removeRevision(jsonPath);
+  let result = false
+  if (config.database.type == 'file') {
+    result = await removeRevisionFile(jsonPath)
+  } else if (config.database.type == 'mongo') {
+    result = await mongo.removeRevision(jsonPath)
   }
 
   return result

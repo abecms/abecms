@@ -11,7 +11,9 @@ export function registerIntlHelpers(Handlebars) {
   Handlebars.registerHelper('formatDate', function (value, options) {
     if (value == null) return ''
     const locale = getLocale(options)
-    return new Intl.DateTimeFormat(locale, options.hash).format(parseDate(value))
+    return new Intl.DateTimeFormat(locale, options.hash).format(
+      parseDate(value),
+    )
   })
 
   Handlebars.registerHelper('formatTime', function (value, options) {
@@ -55,6 +57,9 @@ export function registerIntlHelpers(Handlebars) {
       }
     }
 
-    return new Intl.RelativeTimeFormat(locale, {numeric: 'auto'}).format(0, 'second')
+    return new Intl.RelativeTimeFormat(locale, {numeric: 'auto'}).format(
+      0,
+      'second',
+    )
   })
 }

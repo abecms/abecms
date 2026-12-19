@@ -34,14 +34,14 @@ export default class EditorAutocomplete {
     this._visible = false
 
     this._dragAutocomplete = document.querySelectorAll(
-      '.autocomplete-result-wrapper'
+      '.autocomplete-result-wrapper',
     )
-    Array.prototype.forEach.call(this._dragAutocomplete, drag => {
+    Array.prototype.forEach.call(this._dragAutocomplete, (drag) => {
       var drake = dragula([drag])
       drake.on('drag', (el, source) => {
         el.classList.add('moving')
       })
-      drake.on('dragend', el => {
+      drake.on('dragend', (el) => {
         el.classList.remove('moving')
         var input = el.parentNode.parentNode.querySelector('input')
         if (input == null) {
@@ -57,16 +57,16 @@ export default class EditorAutocomplete {
 
   rebind() {
     this._selectsMultiple = [].slice.call(
-      document.querySelectorAll('select[data-multiple="multiple"]')
+      document.querySelectorAll('select[data-multiple="multiple"]'),
     )
     this._autocompletesRemove = [].slice.call(
-      document.querySelectorAll('[data-autocomplete-remove=true]')
+      document.querySelectorAll('[data-autocomplete-remove=true]'),
     )
     this._autocompletes = [].slice.call(
-      document.querySelectorAll('[data-autocomplete=true]')
+      document.querySelectorAll('[data-autocomplete=true]'),
     )
     this._autocompletesRefresh = [].slice.call(
-      document.querySelectorAll('[data-autocomplete-refresh=true]')
+      document.querySelectorAll('[data-autocomplete-refresh=true]'),
     )
 
     document.body.removeEventListener('mouseup', this._handleDocumentClick)
@@ -74,20 +74,20 @@ export default class EditorAutocomplete {
 
     Array.prototype.forEach.call(
       this._autocompletesRemove,
-      autocompleteRemove => {
+      (autocompleteRemove) => {
         autocompleteRemove.addEventListener('click', this._handleRemove)
-      }
+      },
     )
 
     Array.prototype.forEach.call(
       this._autocompletesRefresh,
-      autocompletesRefresh => {
+      (autocompletesRefresh) => {
         autocompletesRefresh.removeEventListener('click', this._handleRefresh)
         autocompletesRefresh.addEventListener('click', this._handleRefresh)
-      }
+      },
     )
 
-    Array.prototype.forEach.call(this._autocompletes, autocomplete => {
+    Array.prototype.forEach.call(this._autocompletes, (autocomplete) => {
       document.body.removeEventListener('keydown', this._handleKeyDown)
       document.body.addEventListener('keydown', this._handleKeyDown)
       autocomplete.removeEventListener('keyup', this._handleKeyUp)
@@ -98,7 +98,7 @@ export default class EditorAutocomplete {
       autocomplete.addEventListener('blur', this._handleBlur)
     })
 
-    Array.prototype.forEach.call(this._selectsMultiple, select => {
+    Array.prototype.forEach.call(this._selectsMultiple, (select) => {
       select.removeEventListener('change', this._handleChangeSelect)
       select.addEventListener('change', this._handleChangeSelect)
     })
@@ -111,7 +111,7 @@ export default class EditorAutocomplete {
     this._addResult(
       option,
       target.getAttribute('data-display'),
-      target.parentNode.querySelector('.autocomplete-result-wrapper')
+      target.parentNode.querySelector('.autocomplete-result-wrapper'),
     )
     target.selectedIndex = 0
   }
@@ -120,19 +120,19 @@ export default class EditorAutocomplete {
     var id = this._currentInput.getAttribute('data-id')
     var nodeComments = IframeCommentNode(
       '#page-template',
-      id.replace(/\./g, '-')
+      id.replace(/\./g, '-'),
     )
     var maxLength = this._currentInput.getAttribute('data-maxlength')
 
     var results = [].slice.call(
       this._currentInput.parentNode.querySelectorAll(
-        '.autocomplete-result-wrapper .autocomplete-result'
-      )
+        '.autocomplete-result-wrapper .autocomplete-result',
+      ),
     )
     var json = this._json.data
 
     var toSave = []
-    Array.prototype.forEach.call(results, result => {
+    Array.prototype.forEach.call(results, (result) => {
       var value = result.getAttribute('value')
       if (value !== '') {
         if (value.indexOf('{') > -1 || value.indexOf('[') > -1) {
@@ -151,9 +151,9 @@ export default class EditorAutocomplete {
       nodeComments.length > 0
     ) {
       try {
-        Array.prototype.forEach.call(nodeComments, nodeComment => {
+        Array.prototype.forEach.call(nodeComments, (nodeComment) => {
           var blockHtml = unescape(
-            nodeComment.textContent.replace(/\[\[([\S\s]*?)\]\]/, '')
+            nodeComment.textContent.replace(/\[\[([\S\s]*?)\]\]/, ''),
           ).replace(/\[0\]-/g, '[0]-')
 
           // var blockHtml = unescape(blockContent.innerHTML).replace(/\[0\]-/g, '[0]-')
@@ -168,10 +168,8 @@ export default class EditorAutocomplete {
       }
     } else if (typeof id !== 'undefined' && id !== null) {
       if (this._currentInput.getAttribute('visible') === true) {
-        var nodes = EditorUtils.getNode(
-          EditorUtils.getAttr(this._currentInput)
-        )
-        Array.prototype.forEach.call(nodes, node => {
+        var nodes = EditorUtils.getNode(EditorUtils.getAttr(this._currentInput))
+        Array.prototype.forEach.call(nodes, (node) => {
           EditorUtils.formToHtml(node, this._currentInput)
         })
       }
@@ -185,8 +183,8 @@ export default class EditorAutocomplete {
       maxLength = parseInt(maxLength)
       var countLength = [].slice.call(
         this._currentInput.parentNode.querySelectorAll(
-          '.autocomplete-result-wrapper .autocomplete-result'
-        )
+          '.autocomplete-result-wrapper .autocomplete-result',
+        ),
       ).length
       if (countLength === maxLength) {
         this._currentInput.value = ''
@@ -216,7 +214,7 @@ export default class EditorAutocomplete {
     div.classList.add('autocomplete-result')
     div.setAttribute(
       'data-parent-id',
-      this._currentInput.getAttribute('data-id')
+      this._currentInput.getAttribute('data-id'),
     )
     div.setAttribute('value', value.replace(/&quote;/g, "'"))
     div.innerHTML = this._prepareDisplay(json, display)
@@ -234,7 +232,7 @@ export default class EditorAutocomplete {
     this._addResult(
       target,
       this._currentInput.getAttribute('data-display'),
-      this._divWrapper.parentNode.querySelector('.autocomplete-result-wrapper')
+      this._divWrapper.parentNode.querySelector('.autocomplete-result-wrapper'),
     )
   }
 
@@ -252,8 +250,8 @@ export default class EditorAutocomplete {
       maxLength = parseInt(maxLength)
       var countLength = [].slice.call(
         this._currentInput.parentNode.querySelectorAll(
-          '.autocomplete-result-wrapper .autocomplete-result'
-        )
+          '.autocomplete-result-wrapper .autocomplete-result',
+        ),
       ).length
       if (countLength + 1 > maxLength) {
         return
@@ -276,14 +274,14 @@ export default class EditorAutocomplete {
     var keys = this._getKeys(str)
     var key = keys[0]
     this._find(obj, key)
-    Array.prototype.forEach.call(this.result, o => {
+    Array.prototype.forEach.call(this.result, (o) => {
       var displayName = this._prepareDisplay(o, str, keys)
       if (displayName.toLowerCase().indexOf(val.toLowerCase()) > -1) {
         var div = document.createElement('div')
         div.addEventListener('mousedown', this._handleSelectValue)
         div.setAttribute(
           'data-value',
-          typeof o == 'object' ? JSON.stringify(o) : o
+          typeof o == 'object' ? JSON.stringify(o) : o,
         )
         div.setAttribute('data-display', displayName)
         if (first) {
@@ -292,7 +290,7 @@ export default class EditorAutocomplete {
         first = false
         div.innerHTML = displayName.replace(
           new RegExp(`(${val})`, 'i'),
-          '<span class="select">$1</span>'
+          '<span class="select">$1</span>',
         )
         this._divWrapper.appendChild(div)
       }
@@ -314,7 +312,7 @@ export default class EditorAutocomplete {
         this.result.push(obj)
       }
       for (var key in obj) {
-        if (obj.hasOwnProperty(key)) {
+        if (Object.hasOwn(obj, key)) {
           if ('object' == typeof obj[key] && !this._has(obj[key], path)) {
             this._find(obj[key], path)
           } else if (this._has(obj[key], path)) {
@@ -332,7 +330,7 @@ export default class EditorAutocomplete {
    * @return {Boolean}      is the path found in obj
    */
   _has(obj, path) {
-    return path.split('.').every(function(x) {
+    return path.split('.').every(function (x) {
       if (
         typeof obj != 'object' ||
         obj === null ||
@@ -351,7 +349,7 @@ export default class EditorAutocomplete {
    * @return {[type]}      the object containing the path object or undefined
    */
   _get(obj, path) {
-    return path.split('.').reduce(function(prev, curr) {
+    return path.split('.').reduce(function (prev, curr) {
       return prev ? prev[curr] : undefined
     }, obj || this)
   }
@@ -365,7 +363,7 @@ export default class EditorAutocomplete {
    */
   _prepareDisplay(obj, str = null) {
     var keys = this._getKeys(str)
-    Array.prototype.forEach.call(keys, key => {
+    Array.prototype.forEach.call(keys, (key) => {
       var val = this._get(obj, key)
       var pattern = new RegExp('{{' + key + '}}|' + key, 'g')
       str = str.replace(pattern, val)
@@ -435,7 +433,7 @@ export default class EditorAutocomplete {
         var match
         while ((match = /\{\{(.*?)\}\}/.exec(dataVal))) {
           var selector = target.form.querySelector(
-            '[data-id="' + match[1] + '"]'
+            '[data-id="' + match[1] + '"]',
           )
           if (selector != null) {
             dataVal = dataVal.replace('{{' + match[1] + '}}', selector.value)
@@ -449,15 +447,15 @@ export default class EditorAutocomplete {
             url: `${dataVal}${val}`,
             body: '',
             cors: true,
-            method: 'get'
+            method: 'get',
           },
           (code, responseText) => {
             this._showAutocomplete(JSON.parse(responseText), target, val)
-          }
+          },
         )
       } else {
         var sources = JSON.parse(
-          target.getAttribute('data-value').replace(/&quote;/g, "'")
+          target.getAttribute('data-value').replace(/&quote;/g, "'"),
         )
         this._showAutocomplete(sources, target, val)
       }
@@ -476,12 +474,12 @@ export default class EditorAutocomplete {
     var target = e.currentTarget
 
     var autocompleteResultWrapper = target.parentNode.parentNode.querySelector(
-      '.autocomplete-result-wrapper'
+      '.autocomplete-result-wrapper',
     )
     var autocompleteResult = autocompleteResultWrapper.querySelectorAll(
-      '.autocomplete-result'
+      '.autocomplete-result',
     )
-    Array.prototype.forEach.call(autocompleteResult, autocompleteResult => {
+    Array.prototype.forEach.call(autocompleteResult, (autocompleteResult) => {
       autocompleteResult.parentNode.removeChild(autocompleteResult)
     })
 
@@ -491,13 +489,13 @@ export default class EditorAutocomplete {
     var display = target.getAttribute('data-autocomplete-data-display')
     var body = qs.stringify({
       sourceString: target.getAttribute(
-        'data-autocomplete-refresh-sourcestring'
+        'data-autocomplete-refresh-sourcestring',
       ),
       prefillQuantity: target.getAttribute(
-        'data-autocomplete-refresh-prefill-quantity'
+        'data-autocomplete-refresh-prefill-quantity',
       ),
       key: target.getAttribute('data-autocomplete-refresh-key'),
-      json: jsonPost
+      json: jsonPost,
     })
 
     this._ajax(
@@ -505,34 +503,34 @@ export default class EditorAutocomplete {
         url: '/abe/sql-request',
         body: body,
         cors: true,
-        method: 'post'
+        method: 'post',
       },
       (code, responseText) => {
         var items = JSON.parse(responseText)
         Array.prototype.forEach.call(
           items,
-          function(item) {
+          function (item) {
             this._add(
               display,
               JSON.stringify(item),
               item,
-              autocompleteResultWrapper
+              autocompleteResultWrapper,
             )
-          }.bind(this)
+          }.bind(this),
         )
         this._saveData()
-      }
+      },
     )
   }
 
   _keyDown(e) {
     if (this._canSelect) {
       var parent = this._currentInput.parentNode.querySelector(
-        '.autocomplete-wrapper'
+        '.autocomplete-wrapper',
       )
       if (typeof parent !== 'undefined' && parent !== null) {
         var current = this._currentInput.parentNode.querySelector(
-          '.autocomplete-wrapper .selected'
+          '.autocomplete-wrapper .selected',
         )
 
         var newSelected = null

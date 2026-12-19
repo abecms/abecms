@@ -11,7 +11,7 @@ import {abeExtend, coreUtils} from '../../cli'
  * @param  {Function} next [description]
  * @return {[type]}        [description]
  */
-var route = function(req, res, next) {
+var route = function (req, res, next) {
   var html = ''
 
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
@@ -23,20 +23,20 @@ var route = function(req, res, next) {
 
   var allHooks = []
 
-  Array.prototype.forEach.call(Object.keys(hooksDefault), hook => {
+  Array.prototype.forEach.call(Object.keys(hooksDefault), (hook) => {
     var hookString = hooksDefault[hook] + ''
     var match = /\((.*?)\)/.exec(hookString)
     var matchReturn = /return ([a-z1-Z-1-9]+)/.exec(hookString)
     allHooks.push({
       name: hook,
       params: match ? match[1] : 'null',
-      back: matchReturn ? matchReturn[1].replace(';', '') : 'null'
+      back: matchReturn ? matchReturn[1].replace(';', '') : 'null',
     })
   })
 
   var template = Handlebars.compile(html)
   var tmp = template({
-    hooks: allHooks
+    hooks: allHooks,
   })
 
   return res.send(tmp)

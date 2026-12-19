@@ -26,7 +26,8 @@ export function parse(path) {
   let m
   while ((m = SEGMENT.exec(str)) !== null) {
     if (m[5] != null) throw new SyntaxError(`Invalid property path: ${str}`)
-    const key = m[1] != null ? m[1] : m[2] != null ? m[2] : m[3] != null ? m[3] : m[4]
+    const key =
+      m[1] != null ? m[1] : m[2] != null ? m[2] : m[3] != null ? m[3] : m[4]
     keys.push(key.trim())
   }
   return keys
@@ -45,7 +46,9 @@ export function resolve(obj, path) {
   for (const key of parse(path)) {
     check(key)
     if (current == null) {
-      throw new TypeError(`Cannot read properties of ${current} (reading '${key}')`)
+      throw new TypeError(
+        `Cannot read properties of ${current} (reading '${key}')`,
+      )
     }
     current = current[key]
   }
@@ -75,7 +78,9 @@ export function assign(obj, path, value) {
   check(last)
   const parent = resolve(obj, keys)
   if (parent == null) {
-    throw new TypeError(`Cannot set properties of ${parent} (setting '${last}')`)
+    throw new TypeError(
+      `Cannot set properties of ${parent} (setting '${last}')`,
+    )
   }
   parent[last] = value
   return value

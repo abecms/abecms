@@ -7,6 +7,6 @@ export default function math(lvalue, operator, rvalue) {
     '-': lvalue - rvalue,
     '*': lvalue * rvalue,
     '/': lvalue / rvalue,
-    '%': lvalue % rvalue
+    '%': lvalue % rvalue,
   }[operator]
 }

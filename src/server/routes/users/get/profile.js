@@ -31,16 +31,16 @@ var route = function route(req, res) {
     userEditable: userEditable,
     express: {
       req: req,
-      res: res
+      res: res,
     },
     info: req.flash('info'),
     error: req.flash('error'),
     isProfile: true,
     user: res.user,
     manager: {
-      config: JSON.stringify(config)
+      config: JSON.stringify(config),
     },
-    abeVersion: pkg.version
+    abeVersion: pkg.version,
   })
 
   return res.send(tmp)

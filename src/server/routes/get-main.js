@@ -10,7 +10,7 @@ import {
   coreUtils,
   abeExtend,
   Manager,
-  User
+  User,
 } from '../../cli'
 
 import locale from '../helpers/abe-locale'
@@ -19,7 +19,7 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
   var manager = {}
 
   manager.home = {
-    files: [] //Manager.instance.getList()
+    files: [], //Manager.instance.getList()
   }
   manager.nbPosts = (Manager.instance.getList() || []).length
   manager.list = Manager.instance.getStructureAndTemplates()
@@ -57,7 +57,7 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
     EditorVariables.express.req.headers.cookie &&
     EditorVariables.express.req.headers.cookie
       .split(';')
-      .forEach(function(cookie) {
+      .forEach(function (cookie) {
         var parts = cookie.match(/(.*?)=(.*)$/)
         if (
           typeof parts !== 'undefined' &&
@@ -79,13 +79,13 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
 
   if (_json != null && _json.abe_meta) {
     EditorVariables.workflows = User.utils.getUserWorkflow(
-      _json.abe_meta.status
+      _json.abe_meta.status,
     )
   }
 
   EditorVariables = abeExtend.hooks.instance.trigger(
     'afterVariables',
-    EditorVariables
+    EditorVariables,
   )
 
   if (filePath != null && filePath.indexOf('.json') > -1) {
@@ -94,10 +94,7 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
   } else if (EditorVariables.pageHtml != '') {
     EditorVariables.express.res.render(config.abeEngine, EditorVariables)
   } else {
-    EditorVariables.express.res.render(
-      '../views/manager',
-      EditorVariables
-    )
+    EditorVariables.express.res.render('../views/manager', EditorVariables)
   }
 }
 
@@ -108,7 +105,7 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
  * @param  {Function} next [description]
  * @return {[type]}        [description]
  */
-var route = async function(req, res, next) {
+var route = async function (req, res, next) {
   var filePath = req.originalUrl.replace('/abe/editor/', '')
   if (filePath === '/abe' || filePath === '/abe/') {
     filePath = filePath.replace('/abe', '')
@@ -139,7 +136,7 @@ var route = async function(req, res, next) {
     slugs: Manager.instance.getSlugs(),
     express: {
       res: res,
-      req: req
+      req: req,
     },
     filename: fileName,
     folderPath: folderPath,
@@ -147,12 +144,12 @@ var route = async function(req, res, next) {
     isHome: isHome,
     config: config,
     Locales: coreUtils.locales.instance.i18n,
-    abeVersion: pkg.version
+    abeVersion: pkg.version,
   }
 
   let obj = {
     json: {},
-    manager: {}
+    manager: {},
   }
 
   if (filePath != null) {
@@ -175,22 +172,24 @@ var route = async function(req, res, next) {
     let json = await cmsData.revision.getDoc(jsonPath)
     const text = cmsTemplates.template.getTemplate(template, json)
 
-    obj = await cmsEditor.editor.create(text, json)
-      .catch(function(e) {
-        console.error(e)
-      })
+    obj = await cmsEditor.editor.create(text, json).catch(function (e) {
+      console.error(e)
+    })
   }
 
   var precontribs = Manager.instance.getPrecontribution()
   EditorVariables.resultPrecontrib = []
   if (precontribs != null) {
-    await Promise.all(precontribs.map(async precontrib => {
-      let resultPrecontrib = await cmsEditor.editor.create(precontrib, obj.json, true)
-      .catch(function(e) {
-        console.error(e)
-      })
-      EditorVariables.resultPrecontrib.push(resultPrecontrib)
-    }));
+    await Promise.all(
+      precontribs.map(async (precontrib) => {
+        let resultPrecontrib = await cmsEditor.editor
+          .create(precontrib, obj.json, true)
+          .catch(function (e) {
+            console.error(e)
+          })
+        EditorVariables.resultPrecontrib.push(resultPrecontrib)
+      }),
+    )
   }
 
   renderAbeAdmin(EditorVariables, obj, filePath, isHome, template)

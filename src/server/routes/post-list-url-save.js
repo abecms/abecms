@@ -1,11 +1,11 @@
 import {config} from '../../cli'
 
-var route = function(req, res) {
+var route = function (req, res) {
   var authorizations = req.body
 
   let json = config.getLocalConfig()
 
-  Array.prototype.forEach.call(Object.keys(authorizations), key => {
+  Array.prototype.forEach.call(Object.keys(authorizations), (key) => {
     if (key != 'admin') {
       json.users.routes[key] = authorizations[key]
     }
@@ -18,8 +18,8 @@ var route = function(req, res) {
   res.send(
     JSON.stringify({
       success: 1,
-      message: 'config saved'
-    })
+      message: 'config saved',
+    }),
   )
 }
 

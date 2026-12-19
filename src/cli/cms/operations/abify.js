@@ -1,4 +1,3 @@
-
 import {cmsData, Page, cmsTemplates, abeExtend} from '../../'
 
 /**
@@ -8,14 +7,14 @@ import {cmsData, Page, cmsTemplates, abeExtend} from '../../'
  * @return {[type]}          [description]
  */
 export async function abify(json, template = null) {
-    abeExtend.hooks.instance.trigger('beforeAbify', json)
+  abeExtend.hooks.instance.trigger('beforeAbify', json)
 
-    if (template === null) {
-      template = cmsTemplates.template.getTemplate(json.abe_meta.template, json)
-    }
+  if (template === null) {
+    template = cmsTemplates.template.getTemplate(json.abe_meta.template, json)
+  }
 
-    await cmsData.source.updateJsonWithExternalData(template, json)
-    const page = new Page(template, json)
+  await cmsData.source.updateJsonWithExternalData(template, json)
+  const page = new Page(template, json)
 
-    return page.html
+  return page.html
 }

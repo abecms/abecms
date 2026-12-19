@@ -26,39 +26,39 @@ export default class UserLogin {
     this.isInit = true
     // const
     this._btnActions = [].slice.call(
-      document.querySelectorAll('.form-wrapper .btns [data-workflow]')
+      document.querySelectorAll('.form-wrapper .btns [data-workflow]'),
     )
     this._formWrapper = document.querySelector('.abeform-wrapper')
     if (this._btnActions.length > 0) {
       this._btnHidden = document.querySelector(
-        '.form-wrapper .btns [data-action="draft"]'
+        '.form-wrapper .btns [data-action="draft"]',
       )
       this._btnReject = document.querySelector(
-        '.form-wrapper .btns [data-extra-btn="reject"]'
+        '.form-wrapper .btns [data-extra-btn="reject"]',
       )
       this._btnEdit = document.querySelector(
-        '.form-wrapper .btns [data-extra-btn="edit"]'
+        '.form-wrapper .btns [data-extra-btn="edit"]',
       )
 
       this._inputs = [].slice.call(
         this._formWrapper.querySelectorAll(
-          '.tab-pane:not([id=slug]) input.form-abe'
-        )
+          '.tab-pane:not([id=slug]) input.form-abe',
+        ),
       )
       this._inputs = this._inputs.concat(
         [].slice.call(
           this._formWrapper.querySelectorAll(
-            '.tab-pane:not([id=slug]) textarea.form-abe'
-          )
-        )
+            '.tab-pane:not([id=slug]) textarea.form-abe',
+          ),
+        ),
       )
       this._inputsFile = [].slice.call(
         this._formWrapper.querySelectorAll(
-          '.tab-pane:not([id=slug]) .upload-wrapper input[type="file"]'
-        )
+          '.tab-pane:not([id=slug]) .upload-wrapper input[type="file"]',
+        ),
       )
       this._selects = [].slice.call(
-        this._formWrapper.querySelectorAll('.tab-pane:not([id=slug]) select')
+        this._formWrapper.querySelectorAll('.tab-pane:not([id=slug]) select'),
       )
       this._inputHasChanged = false
       this._checkInputChanged =
@@ -81,13 +81,13 @@ export default class UserLogin {
     var tokenInput = document.querySelector('#globalCsrfToken')
     if (tokenInput == null) return
     var csrfToken = tokenInput.value
-    ;(function(open) {
-      XMLHttpRequest.prototype.open = function(
+    ;(function (open) {
+      XMLHttpRequest.prototype.open = function (
         method,
         url,
         async,
         user,
-        password
+        password,
       ) {
         // extracting domain of the query
         var domain =
@@ -100,8 +100,8 @@ export default class UserLogin {
         open.call(this, method, url, async, user, password)
       }
     })(XMLHttpRequest.prototype.open)
-    ;(function(send) {
-      XMLHttpRequest.prototype.send = function(data) {
+    ;(function (send) {
+      XMLHttpRequest.prototype.send = function (data) {
         if (
           window.location.hostname == this._domain &&
           window.location.port == this._port
@@ -116,14 +116,14 @@ export default class UserLogin {
   _showHideBtn() {
     this._changeCurrentBtn(
       document.querySelector(
-        '.form-wrapper .btns [data-action="' + json.abe_meta.status + '"]'
-      )
+        '.form-wrapper .btns [data-action="' + json.abe_meta.status + '"]',
+      ),
     )
 
     var isCurrent = false
     Array.prototype.forEach.call(
       this._btnActions,
-      function(btn) {
+      function (btn) {
         if (btn.classList.contains('current')) {
           btn.classList.add('btn-hidden')
           // btn.classList.remove('btn-hidden')
@@ -136,7 +136,7 @@ export default class UserLogin {
             btn.classList.add('btn-hidden')
           }
         }
-      }.bind(this)
+      }.bind(this),
     )
 
     if (
@@ -164,9 +164,9 @@ export default class UserLogin {
   _changeCurrentBtn(currentBtn) {
     Array.prototype.forEach.call(
       this._btnActions,
-      function(btn) {
+      function (btn) {
         btn.classList.remove('current')
-      }.bind(this)
+      }.bind(this),
     )
     currentBtn.classList.add('current')
   }
@@ -174,42 +174,42 @@ export default class UserLogin {
   _disableInput() {
     Array.prototype.forEach.call(
       this._inputsFile,
-      function(input) {
+      function (input) {
         input.setAttribute('disabled', '')
-      }.bind(this)
+      }.bind(this),
     )
     Array.prototype.forEach.call(
       this._inputs,
-      function(input) {
+      function (input) {
         input.setAttribute('disabled', '')
-      }.bind(this)
+      }.bind(this),
     )
     Array.prototype.forEach.call(
       this._selects,
-      function(input) {
+      function (input) {
         input.setAttribute('disabled', '')
-      }.bind(this)
+      }.bind(this),
     )
   }
 
   _enableInput() {
     Array.prototype.forEach.call(
       this._inputsFile,
-      function(input) {
+      function (input) {
         input.removeAttribute('disabled')
-      }.bind(this)
+      }.bind(this),
     )
     Array.prototype.forEach.call(
       this._inputs,
-      function(input) {
+      function (input) {
         input.removeAttribute('disabled')
-      }.bind(this)
+      }.bind(this),
     )
     Array.prototype.forEach.call(
       this._selects,
-      function(input) {
+      function (input) {
         input.removeAttribute('disabled')
-      }.bind(this)
+      }.bind(this),
     )
   }
 
@@ -218,36 +218,36 @@ export default class UserLogin {
 
     Array.prototype.forEach.call(
       this._btnActions,
-      function(btn) {
+      function (btn) {
         btn.addEventListener('click', this._handleWillSave)
-      }.bind(this)
+      }.bind(this),
     )
 
     Array.prototype.forEach.call(
       this._inputsFile,
-      function(input) {
+      function (input) {
         if (!this._checkInputChanged) {
           input.setAttribute('disabled', '')
         }
-      }.bind(this)
+      }.bind(this),
     )
     Array.prototype.forEach.call(
       this._inputs,
-      function(input) {
+      function (input) {
         if (!this._checkInputChanged) {
           input.setAttribute('disabled', '')
         }
         input.addEventListener('keyup', this._handleInputChange)
-      }.bind(this)
+      }.bind(this),
     )
     Array.prototype.forEach.call(
       this._selects,
-      function(input) {
+      function (input) {
         if (!this._checkInputChanged) {
           input.setAttribute('disabled', '')
         }
         input.addEventListener('change', this._handleInputChange)
-      }.bind(this)
+      }.bind(this),
     )
   }
 
@@ -261,17 +261,17 @@ export default class UserLogin {
       this._inputHasChanged = true
       Array.prototype.forEach.call(
         document.querySelectorAll('.btn-save'),
-        function(btn) {
+        function (btn) {
           if (!btn.classList.contains('btn-hidden'))
             btn.classList.add('btn-hidden')
-        }.bind(this)
+        }.bind(this),
       )
       this._btnHidden.classList.remove('btn-hidden')
     }
   }
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
   UserLogin.instance
   UserLogin.instance._csrfToken()
 })

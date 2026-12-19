@@ -1,6 +1,6 @@
 import {cmsData, config, Page, cmsTemplates} from '../../cli'
 
-var page = async function(req, res) {
+var page = async function (req, res) {
   var html = req.query.html ? true : false
   var json = null
   var editor = false
@@ -50,7 +50,7 @@ var page = async function(req, res) {
           res.set('Content-Type', 'text/html')
           res.send(page.html)
         })
-        .catch(function(e) {
+        .catch(function (e) {
           console.error(e)
         })
     } else {
@@ -68,7 +68,7 @@ var page = async function(req, res) {
 
       res.writeHead(200, {
         'Content-Type': 'image/jpeg',
-        'Content-Length': img.length
+        'Content-Length': img.length,
       })
       res.end(img)
     } else {

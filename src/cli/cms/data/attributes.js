@@ -2,9 +2,9 @@ import {abeExtend} from '../../'
 import * as objectPath from '../../core/utils/objectPath'
 import * as sourceAttr from '../../cms/editor/handlebars/sourceAttr'
 /**
-* Get All attributes from an Abe tag
-* @return {Object} parsed attributes
-*/
+ * Get All attributes from an Abe tag
+ * @return {Object} parsed attributes
+ */
 export function getAll(str, json) {
   str = abeExtend.hooks.instance.trigger('beforeAbeAttributes', str, json)
 
@@ -30,7 +30,7 @@ export function getAll(str, json) {
     type: '',
     value: null,
     file: '',
-    visible: true
+    visible: true,
   }
 
   for (var match; (match = re.exec(str)); ) {
@@ -49,7 +49,7 @@ export function getAll(str, json) {
     'afterAbeAttributes',
     attrs,
     str,
-    json
+    json,
   )
 
   return attrs
@@ -59,7 +59,7 @@ export function sanitizeSourceAttribute(obj, jsonPage) {
   if (obj.sourceString != null && obj.sourceString.indexOf('{{') > -1) {
     var matches = obj.sourceString.match(/({{[a-zA-Z._]+}})/g)
     if (matches !== null) {
-      Array.prototype.forEach.call(matches, match => {
+      Array.prototype.forEach.call(matches, (match) => {
         var val = match.replace('{{', '')
         val = val.replace('}}', '')
 
@@ -93,7 +93,7 @@ export function getValueFromAttribute(value, json) {
   if (value.indexOf('{{') > -1) {
     var keys = sourceAttr.getKeys(value)
     var isAr = false
-    Array.prototype.forEach.call(keys, key => {
+    Array.prototype.forEach.call(keys, (key) => {
       var toEval = `${key.replace(/(\[|\.|\])/g, '\\$1')}`
       var properties = key.split('.')
       Array.prototype.forEach.call(properties, (prop, index) => {
@@ -122,14 +122,14 @@ export function getValueFromAttribute(value, json) {
             result.push(
               resTemp.replace(
                 new RegExp(`\{\{${toEval}\}\}`, 'g'),
-                objectPath.resolve(prop, properties[1])
-              )
+                objectPath.resolve(prop, properties[1]),
+              ),
             )
           })
         } else {
           result = result.replace(
             new RegExp(`\{\{${toEval}\}\}`, 'g'),
-            objectPath.resolve(json, key)
+            objectPath.resolve(json, key),
           )
         }
       } catch (e) {}

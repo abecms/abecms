@@ -8,7 +8,7 @@ import {Manager, cmsStructure, coreUtils, config} from '../../cli'
  * @param  {[type]} res [description]
  * @return {[type]}     [description]
  */
-var route = async function(req, res) {
+var route = async function (req, res) {
   var manager = {}
   manager.home = {files: []}
   manager.list = Manager.instance.getStructureAndTemplates()
@@ -20,7 +20,7 @@ var route = async function(req, res) {
 
   structure = JSON.stringify(structure).replace(
     new RegExp(config.root, 'g'),
-    ''
+    '',
   )
 
   var EditorVariables = {
@@ -37,7 +37,7 @@ var route = async function(req, res) {
       .replace(/\u2028/g, '\\u2028')
       .replace(/\u2029/g, '\\u2029'),
     isStructure: true,
-    abeVersion: pkg.version
+    abeVersion: pkg.version,
   }
   res.render('../views/structure.html', EditorVariables)
 }

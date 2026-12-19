@@ -41,13 +41,13 @@ export default class Page {
       this.html = abeExtend.hooks.instance.trigger(
         'afterPageSaveCompile',
         this.html,
-        json
+        json,
       )
     } else {
       this.html = abeExtend.hooks.instance.trigger(
         'afterPageEditorCompile',
         this.html,
-        json
+        json,
       )
     }
   }

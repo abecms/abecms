@@ -3,7 +3,7 @@
 export function nextSibling(parent, ele) {
   var next
   var found = false
-  Array.prototype.forEach.call(parent.childNodes, node => {
+  Array.prototype.forEach.call(parent.childNodes, (node) => {
     if (node.nodeName.indexOf('text') === -1) {
       if (found) {
         next = node

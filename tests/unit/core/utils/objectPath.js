@@ -40,13 +40,18 @@ describe('coreUtils.objectPath', function () {
     expect(o.a.b[0].d).to.equal(5)
     expect(() => op.assign(o, 'missing.leaf', 1)).to.throw(TypeError)
     expect(() => op.assign({}, '__proto__.polluted', 1)).to.throw(TypeError)
-    expect(() => op.assign({}, 'constructor.prototype.polluted', 1)).to.throw(TypeError)
+    expect(() => op.assign({}, 'constructor.prototype.polluted', 1)).to.throw(
+      TypeError,
+    )
     expect({}.polluted).to.equal(undefined)
   })
 
   it('treats code as literal keys and never executes it', function () {
     const o = data()
-    expect(op.parse('a;process.exit(1)')).to.deep.equal(['a;process', 'exit(1)'])
+    expect(op.parse('a;process.exit(1)')).to.deep.equal([
+      'a;process',
+      'exit(1)',
+    ])
     expect(op.get(o, 'a;process.exit(1)', 'x')).to.equal('x')
     expect(op.get(o, 'a.b.constructor("return 1")()', 'x')).to.equal('x')
   })

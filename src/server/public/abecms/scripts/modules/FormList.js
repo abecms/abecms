@@ -4,20 +4,20 @@ export default class FormList {
   constructor() {
     // bind button event click
     this._btnValidates = [].slice.call(
-      document.querySelectorAll('[data-validate-content]')
+      document.querySelectorAll('[data-validate-content]'),
     )
     this._handleBtnValidatesClick = this._btnValidatesClick.bind(this)
 
-    this._btnValidates.forEach(input => {
+    this._btnValidates.forEach((input) => {
       input.addEventListener('click', this._handleBtnValidatesClick)
     })
 
     // bind button event click
     this._btnSetRevisions = [].slice.call(
-      document.querySelectorAll('[data-revisions]')
+      document.querySelectorAll('[data-revisions]'),
     )
 
-    this._btnSetRevisions.forEach(input => {
+    this._btnSetRevisions.forEach((input) => {
       input.addEventListener('click', this._handleBtnValidatesClick)
     })
   }
@@ -30,12 +30,12 @@ export default class FormList {
     var data = {
       tplPath: tplPath,
       filePath: filePath,
-      saveAction: type
+      saveAction: type,
     }
 
     $.ajax({
       url: document.location.origin + '/save',
-      data: data
+      data: data,
     }).done(() => {
       top.location.reload()
     })

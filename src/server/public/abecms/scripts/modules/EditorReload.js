@@ -62,11 +62,11 @@ export default class Reload {
       'allow-presentation allow-modals allow-pointer-lock allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-top-navigation'
     iframe.setAttribute(
       'data-iframe-src',
-      document.querySelector('#page-template').getAttribute('data-iframe-src')
+      document.querySelector('#page-template').getAttribute('data-iframe-src'),
     )
 
-    iframe.onload = function() {
-      setTimeout(function() {
+    iframe.onload = function () {
+      setTimeout(function () {
         parent.classList.remove('reloading')
       }, 250)
     }
@@ -83,14 +83,14 @@ export default class Reload {
 
       delete json.abe_source
       var data = qs.stringify({
-        json: json
+        json: json,
       })
 
       this._ajax(
         {
           url: iframe.getAttribute('data-iframe-src'),
           body: data,
-          method: 'post'
+          method: 'post',
         },
         (code, responseText) => {
           if (typeof responseText !== 'undefined' && responseText !== null) {
@@ -98,7 +98,7 @@ export default class Reload {
           }
 
           return
-        }
+        },
       )
     }
   }

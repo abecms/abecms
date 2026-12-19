@@ -13,7 +13,7 @@ function structureFolder(value) {
   return path.join(config.structure.url, path.relative(base, target))
 }
 
-var route = function(req, res) {
+var route = function (req, res) {
   if (typeof res._header !== 'undefined' && res._header !== null) return
 
   const type = req.body.type

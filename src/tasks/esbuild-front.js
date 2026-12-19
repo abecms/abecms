@@ -39,18 +39,18 @@ async function main() {
     ),
   )
 
-  await Promise.all(contexts.map(context => context.rebuild()))
+  await Promise.all(contexts.map((context) => context.rebuild()))
 
   if (watch) {
-    await Promise.all(contexts.map(context => context.watch()))
+    await Promise.all(contexts.map((context) => context.watch()))
     console.log('esbuild watching admin front bundles')
     return
   }
 
-  await Promise.all(contexts.map(context => context.dispose()))
+  await Promise.all(contexts.map((context) => context.dispose()))
 }
 
-main().catch(error => {
+main().catch((error) => {
   console.error(error)
   process.exit(1)
 })

@@ -50,7 +50,7 @@ export default class LinkPicker {
   }
 
   bindEvt() {
-    var sendEvent = res => {
+    var sendEvent = (res) => {
       this.wrapper.removeEventListener('mousedown', clickWrapper)
       document.body.removeEventListener('mousedown', cancel)
       this.wrapper.querySelector('input').value = ''
@@ -59,7 +59,7 @@ export default class LinkPicker {
       this.onLink._fire(res)
       this.popup.close()
     }
-    var cancel = e => {
+    var cancel = (e) => {
       var target = e.target
       if (
         !target.classList.contains('abe-popup') &&
@@ -69,13 +69,13 @@ export default class LinkPicker {
         sendEvent(null)
       }
     }
-    var clickWrapper = e => {
+    var clickWrapper = (e) => {
       var link = this.wrapper.querySelector('input').value
       if (e.target.classList.contains('btn')) {
         sendEvent({
           link: link,
           target: this.target.checked,
-          noFollow: this.noFollow.checked
+          noFollow: this.noFollow.checked,
         })
       }
     }

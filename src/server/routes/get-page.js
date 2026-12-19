@@ -10,7 +10,7 @@ import pageHelper from '../helpers/page'
  * @param  {Function} next [description]
  * @return {[type]}        [description]
  */
-var route = function(req, res, next) {
+var route = function (req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
   if (typeof res._header !== 'undefined' && res._header !== null) return
 

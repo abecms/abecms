@@ -96,7 +96,7 @@ test.describe('operations', () => {
   test('The updated article is deleted in the manager', async ({page}) => {
     await page.goto('/abe/editor')
     await page.waitForTimeout(1000)
-    page.once('dialog', dialog => dialog.accept())
+    page.once('dialog', (dialog) => dialog.accept())
     await page
       .locator('#navigation-list tbody tr')
       .nth(1)
@@ -114,7 +114,7 @@ test.describe('operations', () => {
   test('The duplicated article is deleted in the manager', async ({page}) => {
     await page.goto('/abe/editor')
     await page.waitForTimeout(1000)
-    page.once('dialog', dialog => dialog.accept())
+    page.once('dialog', (dialog) => dialog.accept())
     await page
       .locator('#navigation-list tbody tr')
       .first()

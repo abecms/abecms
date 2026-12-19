@@ -14,7 +14,9 @@ import Surge from 'surge'
 const program = new Command()
 
 function ensureFrontBundles(projectRoot, fromDist) {
-  const prefix = fromDist ? 'dist/server/public/abecms/scripts' : 'src/server/public/abecms/scripts'
+  const prefix = fromDist
+    ? 'dist/server/public/abecms/scripts'
+    : 'src/server/public/abecms/scripts'
   const bundles = [
     `${prefix}/admin-compiled.js`,
     `${prefix}/template-engine-compiled.js`,
@@ -29,9 +31,7 @@ function ensureFrontBundles(projectRoot, fromDist) {
   }
 
   console.log(
-    clc.yellow(
-      'Front-end bundles are missing. Running npm run build:front…',
-    ),
+    clc.yellow('Front-end bundles are missing. Running npm run build:front…'),
   )
   execSync('npm run build:front', {cwd: projectRoot, stdio: 'inherit'})
 

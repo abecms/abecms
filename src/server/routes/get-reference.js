@@ -8,12 +8,11 @@ import {Manager, coreUtils, config} from '../../cli'
  * @param  {[type]} res [description]
  * @return {[type]}     [description]
  */
-var route = function(req, res) {
+var route = function (req, res) {
   var manager = {}
   manager.home = {files: []}
   manager.list = Manager.instance.getStructureAndTemplates()
   manager.config = JSON.stringify(config)
-
 
   var EditorVariables = {
     user: res.user,
@@ -24,7 +23,7 @@ var route = function(req, res) {
     config: config,
     reference: Manager.instance.getReferences(),
     isReference: true,
-    abeVersion: pkg.version
+    abeVersion: pkg.version,
   }
   res.render('../views/reference.html', EditorVariables)
 }

@@ -32,7 +32,7 @@ export function IframeNode(frameId, selector) {
       Array.prototype.forEach.call(result, (node, index) => {
         if (node.nodeType === 8 && node.data.substring(0, 4) !== 'ABE ')
           result.splice(index, 1)
-        node.getAttribute = function(attr) {
+        node.getAttribute = function (attr) {
           if (node.textContent.indexOf(attr) > -1) {
             return node.textContent
           } else {
@@ -51,23 +51,23 @@ export function IframeNode(frameId, selector) {
         let eachStylePattern = new RegExp(
           '(\\/\\*<!--ABE ' +
             key +
-            '[\\S\\s]*?--->\\*\\/)([\\S\\s]*?)(\\/\\*<!--\\/ABE--->\\*\\/)'
+            '[\\S\\s]*?--->\\*\\/)([\\S\\s]*?)(\\/\\*<!--\\/ABE--->\\*\\/)',
         )
         let styles = iframe.getElementsByTagName('style')
-        Array.prototype.forEach.call(styles, style => {
+        Array.prototype.forEach.call(styles, (style) => {
           let matchFromExec = eachStylePattern.exec(style.textContent)
           if (matchFromExec != null && matchFromExec[1] != null) {
             var node = {classList: {}, inStyle: true}
-            node.classList.add = function() {}
-            node.classList.remove = function() {}
-            node.getBoundingClientRect = function() {
+            node.classList.add = function () {}
+            node.classList.remove = function () {}
+            node.getBoundingClientRect = function () {
               return {height: 0, top: 0}
             }
-            node.getAttribute = function(attr) {}
-            node.setHtml = function(val) {
+            node.getAttribute = function (attr) {}
+            node.setHtml = function (val) {
               style.textContent = style.textContent.replace(
                 matchFromExec[1] + matchFromExec[2] + matchFromExec[3],
-                matchFromExec[1] + val + matchFromExec[3]
+                matchFromExec[1] + val + matchFromExec[3],
               )
             }
             result = []
@@ -86,24 +86,24 @@ export function IframeNode(frameId, selector) {
         let eachScriptPattern = new RegExp(
           '(\\/\\*<!--ABE ' +
             key +
-            '[\\S\\s]*?--->\\*\\/)([\\S\\s]*?)(\\/\\*<!--\\/ABE--->\\*\\/)'
+            '[\\S\\s]*?--->\\*\\/)([\\S\\s]*?)(\\/\\*<!--\\/ABE--->\\*\\/)',
         )
         let scripts = iframe.getElementsByTagName('script')
 
-        Array.prototype.forEach.call(scripts, script => {
+        Array.prototype.forEach.call(scripts, (script) => {
           let matchFromExec = eachScriptPattern.exec(script.innerHTML)
           if (matchFromExec != null && matchFromExec[1] != null) {
             var node = {classList: {}, inScript: true}
-            node.classList.add = function() {}
-            node.classList.remove = function() {}
-            node.getBoundingClientRect = function() {
+            node.classList.add = function () {}
+            node.classList.remove = function () {}
+            node.getBoundingClientRect = function () {
               return {height: 0, top: 0}
             }
-            node.getAttribute = function(attr) {}
-            node.setHtml = function(val) {
+            node.getAttribute = function (attr) {}
+            node.setHtml = function (val) {
               script.innerHTML = script.innerHTML.replace(
                 matchFromExec[1] + matchFromExec[2] + matchFromExec[3],
-                matchFromExec[1] + val + matchFromExec[3]
+                matchFromExec[1] + val + matchFromExec[3],
               )
             }
             result = []
@@ -150,7 +150,7 @@ function IframeGetComment(frameId, prop, val, meth, nd, useSelf) {
 export function IframeCommentNode(frameId, key) {
   var nodes = IframeGetComment(frameId, 'nodeType', 8, null, null)
   var found = []
-  Array.prototype.forEach.call(nodes, node => {
+  Array.prototype.forEach.call(nodes, (node) => {
     if (key.slice(0, 2) !== '[[' && node.textContent.indexOf(`${key}=`) > -1) {
       found.push(node)
     } else if (key.slice(0, 2) === '[[' && node.textContent.indexOf(key) > -1) {

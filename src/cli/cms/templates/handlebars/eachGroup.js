@@ -2,8 +2,8 @@ import extend from 'extend'
 
 /**
  * This helper divide an array into groups of objects and repeat the structure
- * Usage : 
- * 
+ * Usage :
+ *
  *{{#eachgroup products '[{"group":"my","qty":"1"},{"group":"ty","qty":"3"}]'}}
  *    {{my.0.title}} <img src="{{my.0.cover_273x273}}" width="40"><br/>
  *    {{ty.0.title}} <img src="{{ty.0.cover_273x273}}" width="40"><br/>
@@ -13,7 +13,7 @@ import extend from 'extend'
  *
  * @param  {[type]} context The array to parse
  * @param  {[type]} id      the groups of groups and qty
- * @param  {[type]} options 
+ * @param  {[type]} options
  * @return {[type]}         html
  */
 export default function eachGroup(context, groups, options) {
@@ -59,9 +59,9 @@ export default function eachGroup(context, groups, options) {
             index: i,
             isFirst: first,
             isNewGroup: first && newCount > 0,
-            isLast: i === context.length - 1
+            isLast: i === context.length - 1,
           },
-          context[i]
+          context[i],
         )
 
         if (first) {

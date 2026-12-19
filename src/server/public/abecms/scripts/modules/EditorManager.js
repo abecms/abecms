@@ -26,7 +26,7 @@ export default class EditorManager {
       top.location.hash !== ''
     ) {
       var currentTab = document.querySelector(
-        '[data-target="' + top.location.hash + '"]'
+        '[data-target="' + top.location.hash + '"]',
       )
       if (typeof currentTab !== 'undefined' && currentTab !== null) {
         currentTab.click() // retrieve old selected tab
@@ -45,7 +45,7 @@ export default class EditorManager {
     this._manager = document.querySelector('.manager-wrapper')
     this._managerTabs = document.querySelectorAll('[data-manager-show]')
     this._filesList = [].slice.call(
-      document.querySelectorAll('.manager-files .list-group-item')
+      document.querySelectorAll('.manager-files .list-group-item'),
     )
 
     // manager config button
@@ -57,17 +57,17 @@ export default class EditorManager {
     this._btnDataFile = document.querySelector('[data-file="true"]')
 
     this._btnDeleteFile = [].slice.call(
-      document.querySelectorAll('[data-delete="true"]')
+      document.querySelectorAll('[data-delete="true"]'),
     )
     this._btnUnpublishFile = [].slice.call(
-      document.querySelectorAll('[data-unpublish="true"]')
+      document.querySelectorAll('[data-unpublish="true"]'),
     )
 
-    Array.prototype.forEach.call(this._managerTabs, managerTab => {
+    Array.prototype.forEach.call(this._managerTabs, (managerTab) => {
       managerTab.removeEventListener('click', this._handleBtnManagerTabClick)
       managerTab.addEventListener('click', this._handleBtnManagerTabClick)
     })
-    Array.prototype.forEach.call(this._btnSaveConfig, btnSaveConfig => {
+    Array.prototype.forEach.call(this._btnSaveConfig, (btnSaveConfig) => {
       btnSaveConfig.removeEventListener('click', this._handleBtnSaveConfigClick)
       btnSaveConfig.addEventListener('click', this._handleBtnSaveConfigClick)
     })
@@ -83,20 +83,20 @@ export default class EditorManager {
     ) {
       this._btnCloseManager.removeEventListener(
         'click',
-        this._handleBtnCloseManagerClick
+        this._handleBtnCloseManagerClick,
       )
       this._btnCloseManager.addEventListener(
         'click',
-        this._handleBtnCloseManagerClick
+        this._handleBtnCloseManagerClick,
       )
     }
 
-    Array.prototype.forEach.call(this._btnDeleteFile, deleteFile => {
+    Array.prototype.forEach.call(this._btnDeleteFile, (deleteFile) => {
       deleteFile.removeEventListener('click', this._handleBtnDeleteClick)
       deleteFile.addEventListener('click', this._handleBtnDeleteClick)
     })
 
-    Array.prototype.forEach.call(this._btnUnpublishFile, unpublishFile => {
+    Array.prototype.forEach.call(this._btnUnpublishFile, (unpublishFile) => {
       unpublishFile.removeEventListener('click', this._handleBtnUnpublishClick)
       unpublishFile.addEventListener('click', this._handleBtnUnpublishClick)
     })
@@ -111,7 +111,7 @@ export default class EditorManager {
     this._ajax(
       {
         url: href,
-        method: 'post'
+        method: 'post',
       },
       (e, responseText) => {
         var response = JSON.parse(responseText)
@@ -120,7 +120,7 @@ export default class EditorManager {
         } else {
           this.remove._fire(target.parentNode.parentNode.parentNode)
         }
-      }
+      },
     )
   }
 
@@ -133,7 +133,7 @@ export default class EditorManager {
     this._ajax(
       {
         url: href,
-        method: 'post'
+        method: 'post',
       },
       (e, responseText) => {
         var response = JSON.parse(responseText)
@@ -142,7 +142,7 @@ export default class EditorManager {
         } else {
           this.remove._fire(target.parentNode.parentNode.parentNode)
         }
-      }
+      },
     )
   }
 
@@ -151,17 +151,17 @@ export default class EditorManager {
   }
 
   _save(website, json, path) {
-    var p = new Promise(resolve => {
+    var p = new Promise((resolve) => {
       this._ajax(
         {
           url: document.location.origin + path,
           method: 'post',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({website: website, json: json})
+          body: JSON.stringify({website: website, json: json}),
         },
         () => {
           resolve()
-        }
+        },
       )
     })
 
@@ -172,7 +172,7 @@ export default class EditorManager {
     var keys = str.split('.')
     var objStrStart = ''
     var objStrEnd = ''
-    Array.prototype.forEach.call(keys, key => {
+    Array.prototype.forEach.call(keys, (key) => {
       objStrStart += '{"' + key + '":'
       objStrEnd += '}'
     })
@@ -182,11 +182,11 @@ export default class EditorManager {
   _serializeForm(form) {
     var json = {}
     let inputs = [].slice.call(form.querySelectorAll('input[type=text]'))
-    Array.prototype.forEach.call(inputs, input => {
+    Array.prototype.forEach.call(inputs, (input) => {
       extend(
         true,
         json,
-        this._dotStringToJson(input.getAttribute('data-json-key'), input.value)
+        this._dotStringToJson(input.getAttribute('data-json-key'), input.value),
       )
     })
 
@@ -198,13 +198,13 @@ export default class EditorManager {
     let website = e.currentTarget.getAttribute('data-website')
     let route = e.currentTarget.getAttribute('data-route')
     let json = this._serializeForm(
-      document.querySelector(`form#config-${website}`)
+      document.querySelector(`form#config-${website}`),
     )
     this._save(website, json, route)
   }
 
   _hideManagerBlock() {
-    Array.prototype.forEach.call(this._managerTabs, managerTab => {
+    Array.prototype.forEach.call(this._managerTabs, (managerTab) => {
       var classname = `.${managerTab.getAttribute('data-manager-show')}`
       var blockElement = document.querySelector(classname)
       if (typeof blockElement !== 'undefined' && blockElement !== null)

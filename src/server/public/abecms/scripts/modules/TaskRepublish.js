@@ -21,11 +21,11 @@ export default class TaskRepublish {
     ) {
       this._btnGeneratePosts.removeEventListener(
         'click',
-        this._handleBtnGeneratePostsClick
+        this._handleBtnGeneratePostsClick,
       )
       this._btnGeneratePosts.addEventListener(
         'click',
-        this._handleBtnGeneratePostsClick
+        this._handleBtnGeneratePostsClick,
       )
 
       // don't watch if btn source not present
@@ -38,51 +38,49 @@ export default class TaskRepublish {
             if (json.percent != null && json.time != null) {
               this._btnGeneratePosts.classList.add('disabled')
               this._btnGeneratePosts.querySelector(
-                '[data-not-clicked]'
-              ).className =
-                'hidden'
+                '[data-not-clicked]',
+              ).className = 'hidden'
               this._btnGeneratePosts.querySelector('[data-clicked]').className =
                 ''
               if (json.percent == 0)
                 this._btnGeneratePosts.querySelector(
-                  '[data-clicked]'
-                ).innerHTML =
-                  'Initializing republish...'
+                  '[data-clicked]',
+                ).innerHTML = 'Initializing republish...'
               else
                 this._btnGeneratePosts.querySelector(
-                  '[data-clicked]'
-                ).innerHTML = `Republish in progress... ${json.percent}% (${json.time})`
+                  '[data-clicked]',
+                ).innerHTML =
+                  `Republish in progress... ${json.percent}% (${json.time})`
             } else if (json.msg != '') {
               this._btnGeneratePosts.classList.remove('disabled')
               this._btnGeneratePosts.querySelector(
-                '[data-not-clicked]'
-              ).className =
-                ''
+                '[data-not-clicked]',
+              ).className = ''
               this._btnGeneratePosts.querySelector('[data-clicked]').className =
                 'hidden'
             }
           },
-          false
+          false,
         )
 
         source.addEventListener(
           'open',
-          e => {
+          (e) => {
             this._sourceOpen = true
             // Connection was opened.
           },
-          false
+          false,
         )
 
         source.addEventListener(
           'error',
-          e => {
+          (e) => {
             if (e.type === 'error') {
               this._sourceOpen = false
               source.close()
             }
           },
-          false
+          false,
         )
       } else {
         // Result to xhr polling :(
@@ -101,15 +99,15 @@ export default class TaskRepublish {
         url: document.location.origin + '/abe/generate-posts',
         method: 'post',
         headers: {
-          Accept: 'application/json'
-        }
+          Accept: 'application/json',
+        },
       },
       (e, responseText) => {
         var response = JSON.parse(responseText)
         if (response.success !== 1) {
           alert(response.msg)
         }
-      }
+      },
     )
   }
 }

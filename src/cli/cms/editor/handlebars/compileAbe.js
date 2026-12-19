@@ -24,7 +24,7 @@ export default function compileAbe() {
     // hash.key = hash.key.replace(/\{\{@index\}\}/, '[{{@index}}]')
     hash.key = hash.key.replace(
       /\{\{@index\}\}/,
-      `[${arguments[0].data.index}]`
+      `[${arguments[0].data.index}]`,
     )
     try {
       value = content
@@ -45,7 +45,7 @@ export default function compileAbe() {
       if (config.xss) {
         testXSS = xss(value.replace(/&quot;/g, '"'), {
           whiteList: config.htmlWhiteList,
-          stripIgnoreTag: true
+          stripIgnoreTag: true,
         })
         return new Handlebars.SafeString(testXSS)
       } else {
@@ -77,7 +77,7 @@ export default function compileAbe() {
     if (config.xss) {
       testXSS = xss(value.replace(/&quot;/g, '"'), {
         whiteList: config.htmlWhiteList,
-        stripIgnoreTag: true
+        stripIgnoreTag: true,
       })
       return new Handlebars.SafeString(testXSS)
     } else {

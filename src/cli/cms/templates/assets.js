@@ -1,6 +1,6 @@
 import fse from 'fs-extra'
 import fsCompare from 'fs-compare'
-import { compareSync } from 'dir-compare'
+import {compareSync} from 'dir-compare'
 import mkdirp from 'mkdirp'
 import path from 'path'
 
@@ -33,10 +33,10 @@ export function copy() {
 
   if (source != null) {
     var res = compareSync(source, dest, {
-      compareDate: true
+      compareDate: true,
     })
 
-    res.diffSet.forEach(function(entry) {
+    res.diffSet.forEach(function (entry) {
       var name1 = entry.name1 ? entry.name1 : ''
       var name2 = entry.name2 ? entry.name2 : ''
 
@@ -53,20 +53,22 @@ export function copy() {
           var move = path.join(dest, basePath)
 
           if (move === dest) {
-            fse.readdir(original, function(res, items) {
-              Array.prototype.forEach.call(items, item => {
+            fse.readdir(original, function (res, items) {
+              Array.prototype.forEach.call(items, (item) => {
                 var originalItem = path.join(original, item)
                 var lstat = fse.lstatSync(originalItem)
                 var destItem = path.join(dest, item)
 
                 if (!lstat.isDirectory() && !exclude.test(originalItem)) {
                   try {
-                    fsCompare(modifiedTime, originalItem, destItem, function(
-                      err,
-                      diff
-                    ) {
-                      if (diff > 0) fse.copySync(originalItem, destItem)
-                    })
+                    fsCompare(
+                      modifiedTime,
+                      originalItem,
+                      destItem,
+                      function (err, diff) {
+                        if (diff > 0) fse.copySync(originalItem, destItem)
+                      },
+                    )
                   } catch (e) {
                     fse.copySync(originalItem, destItem)
                   }
@@ -86,7 +88,7 @@ export function copy() {
 }
 
 function modifiedTime(fileName, cb) {
-  fse.stat(fileName, function(err, stat) {
+  fse.stat(fileName, function (err, stat) {
     if (err) {
       return cb(err)
     }

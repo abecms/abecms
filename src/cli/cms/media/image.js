@@ -9,7 +9,7 @@ import {Promise} from 'bluebird'
 import {abeExtend, coreUtils, cmsData, config, Manager} from '../../'
 
 export function cropAndSaveFile(imageSize, file, newFile) {
-  var p = new Promise(resolve => {
+  var p = new Promise((resolve) => {
     smartcrop
       .crop(file, {
         width: parseInt(imageSize[0], 10),
@@ -41,7 +41,7 @@ export function cropAndSaveFiles(images, file, resp) {
   var length = images.length
   var cropedImage = 0
   resp.thumbs = []
-  var p = new Promise(resolve => {
+  var p = new Promise((resolve) => {
     for (var i = 0; i < length; i++) {
       let image = images[i]
       let ext = path.extname(file)
@@ -99,14 +99,14 @@ export function cropAndSaveFiles(images, file, resp) {
   return p
 }
 
-export const generateThumbnail = async file => {
+export const generateThumbnail = async (file) => {
   var ext = path.extname(file).toLowerCase()
   var thumbFileName = file.replace(ext, `_thumb${ext}`)
   var thumbFileNameRelative = thumbFileName.replace(
     Manager.instance.pathPublish,
-    ''
+    '',
   )
-  var p = new Promise(resolve => {
+  var p = new Promise((resolve) => {
     var cropThumb = cropAndSaveFile([250, 250], file, thumbFileName)
     cropThumb.then(function () {
       resolve({thumb: thumbFileNameRelative})
@@ -117,7 +117,7 @@ export const generateThumbnail = async file => {
 }
 
 export function saveFile(req) {
-  var p = new Promise(resolve => {
+  var p = new Promise((resolve) => {
     const keepName = req.query.keepName === 'true'
     var resp = {success: 1}
     var filePath
@@ -165,7 +165,10 @@ export function saveFile(req) {
         // client-supplied mime type
         if (!hasExpectedSignature(filePath, ext)) {
           fs.rmSync(filePath, {force: true})
-          resolve({error: 1, response: ext + ' content does not match its type'})
+          resolve({
+            error: 1,
+            response: ext + ' content does not match its type',
+          })
           return
         }
         if (mediaType === 'image') {
@@ -292,7 +295,9 @@ export function createMediaSlug(filename, ext, keepName = false) {
 
   // keep the name, but never a directory part or a character that could
   // change the path
-  const safe = filenameNoExt.replace(/[^A-Za-z0-9._-]/g, '-').replace(/^\.+/, '')
+  const safe = filenameNoExt
+    .replace(/[^A-Za-z0-9._-]/g, '-')
+    .replace(/^\.+/, '')
   return `${safe || 'file'}${ext}`
 }
 
@@ -303,7 +308,7 @@ export function createMediaFolder(mediaType) {
   }
   folderWebPath = abeExtend.hooks.instance.trigger(
     'beforeSaveImage',
-    folderWebPath
+    folderWebPath,
   )
   var folderFilePath = path.join(Manager.instance.pathPublish, folderWebPath)
   mkdirp.sync(folderFilePath)
@@ -315,10 +320,10 @@ export function getThumbsList() {
   var thumbsList = []
   var pathToThumbs = path.join(
     Manager.instance.pathPublish,
-    config.upload.image
+    config.upload.image,
   )
   var files = coreUtils.file.getFilesSync(pathToThumbs, true)
-  Array.prototype.forEach.call(files, pathFile => {
+  Array.prototype.forEach.call(files, (pathFile) => {
     pathFile = pathFile.replace(Manager.instance.pathPublish, '')
     if (pathFile.indexOf('_thumb.') > -1) {
       thumbsList.push({
@@ -345,7 +350,7 @@ export function getAssociatedImageFileFromThumb(name) {
   pathThumb = path.join(Manager.instance.pathPublish, pathThumb.join('/'))
 
   var files = coreUtils.file.getFilesSync(pathThumb, true)
-  Array.prototype.forEach.call(files, pathFile => {
+  Array.prototype.forEach.call(files, (pathFile) => {
     pathFile = pathFile.replace(Manager.instance.pathPublish, '')
     if (
       pathFile !== originalName &&

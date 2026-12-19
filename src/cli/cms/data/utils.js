@@ -8,7 +8,7 @@ export function getPercentOfRequiredTagsFilled(text, json) {
   var requiredValue = 0
   var complete = 0
   if (typeof matches !== 'undefined' && matches !== null) {
-    Array.prototype.forEach.call(matches, match => {
+    Array.prototype.forEach.call(matches, (match) => {
       if (typeof match !== 'undefined' && match !== null) {
         var keyAttr = cmsData.regex.getAttr(match, 'key')
         var requiredAttr = cmsData.regex.getAttr(match, 'required')
@@ -36,7 +36,7 @@ export function getPercentOfRequiredTagsFilled(text, json) {
     })
   }
 
-  return Math.round(requiredValue > 0 ? complete * 100 / requiredValue : 100)
+  return Math.round(requiredValue > 0 ? (complete * 100) / requiredValue : 100)
 }
 
 /**
@@ -103,7 +103,7 @@ export function getDocPathFromLinkStatusDate(jsonData) {
     jsonObject.abe_meta.status[0] +
     cmsData.revision.removeStatusAndDateFromFileName(dateIso)
   return getDocPathFromPostUrl(
-    cmsData.fileAttr.add(jsonObject.abe_meta.link, statusDate)
+    cmsData.fileAttr.add(jsonObject.abe_meta.link, statusDate),
   )
 }
 
@@ -130,7 +130,7 @@ export function getDocRelativePath(jsonPath) {
  * - the relative path to the post : fr/abe/is/awesome.html
  *
  * will return : /Users/myname/myAbeBlog/site/fr/abe/is/awesome.html
- * 
+ *
  * @param  {[type]} jsonPath [description]
  * @return {[type]}          [description]
  */
@@ -151,4 +151,3 @@ export function getPostRelativePath(jsonPath) {
 
   return getDocRelativePath(jsonPath).replace(extension, templateExtension)
 }
-

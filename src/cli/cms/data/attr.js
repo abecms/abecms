@@ -25,7 +25,7 @@ export default class Attr {
       var arrAttr = this.str.match(rex)[0].replace('-abe-', '')
       this.val = {
         s: arrAttr[0],
-        d: cmsData.revision.getStatusAndDateToFileName(arrAttr.slice(1))
+        d: cmsData.revision.getStatusAndDateToFileName(arrAttr.slice(1)),
       }
     }
     return this.val
@@ -38,7 +38,7 @@ export default class Attr {
     if (this.str != null) {
       return this.str.replace(
         new RegExp(captureAttr + this.getExtension() + ')'),
-        ''
+        '',
       )
     }
     return this.str
@@ -61,7 +61,7 @@ export default class Attr {
     var strWithoutAttr = this.remove()
     strWithoutAttr = strWithoutAttr.replace(
       new RegExp('\\.' + this.getExtension()),
-      ''
+      '',
     )
     return strWithoutAttr + '-abe-' + newValues + '.' + this.getExtension()
   }

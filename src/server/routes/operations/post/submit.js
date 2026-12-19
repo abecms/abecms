@@ -4,10 +4,10 @@ import {
   abeExtend,
   cmsData,
   Manager,
-  config
+  config,
 } from '../../../../cli'
 
-var route = async function(req, res, next) {
+var route = async function (req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
   if (typeof res._header !== 'undefined' && res._header !== null) return
 
@@ -17,7 +17,7 @@ var route = async function(req, res, next) {
     operation.postUrl,
     req.body.json,
     operation.workflow,
-    res.user
+    res.user,
   )
 
   //console.log('resultroute', result)
@@ -33,17 +33,13 @@ var route = async function(req, res, next) {
       generateArgs.push(
         `ABE_DESTINATION=${path.relative(
           config.root,
-          Manager.instance.pathPublish
-        )}`
+          Manager.instance.pathPublish,
+        )}`,
       )
 
-      var proc = abeExtend.process(
-        'generate-posts',
-        generateArgs,
-        data => {
-          res.app.emit('generate-posts', data)
-        }
-      )
+      var proc = abeExtend.process('generate-posts', generateArgs, (data) => {
+        res.app.emit('generate-posts', data)
+      })
       if (proc) {
         res.app.emit('generate-posts', {percent: 0, time: '00:00sec'})
         console.log('generate-posts emitted')
@@ -54,7 +50,7 @@ var route = async function(req, res, next) {
   Manager.instance.events.activity.emit('activity', {
     operation: operation.workflow,
     post: operation.postUrl,
-    user: res.user
+    user: res.user,
   })
   res.set('Content-Type', 'application/json')
   //console.log('resultroute2', result.json)

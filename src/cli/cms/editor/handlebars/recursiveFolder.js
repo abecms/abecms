@@ -6,7 +6,7 @@ export default function recursiveFolder(
   dataShow = '',
   links = null,
   visible = false,
-  translate
+  translate,
 ) {
   var classHidden = ''
   if (index > 1 && !visible) {
@@ -26,7 +26,7 @@ export default function recursiveFolder(
 
   var sub = ''
 
-  Array.prototype.forEach.call(obj, o => {
+  Array.prototype.forEach.call(obj, (o) => {
     let selected = ''
     let isVisible = false
     let name = path.basename(o.path)
@@ -36,10 +36,11 @@ export default function recursiveFolder(
         isVisible = true
       }
     }
-    res += `<option ${selected} data-level-hide="${index +
-      2}" data-level-show="${index + 1}" data-show="${name.replace(
+    res += `<option ${selected} data-level-hide="${
+      index + 2
+    }" data-level-show="${index + 1}" data-show="${name.replace(
       /\.| |\#/g,
-      '_'
+      '_',
     )}">${name}</option>`
 
     if (o.folders != null && o.folders.length > 0) {
@@ -49,7 +50,7 @@ export default function recursiveFolder(
         name.replace(/\.| |\#/g, '_'),
         links,
         isVisible,
-        translate
+        translate,
       )
     }
   })

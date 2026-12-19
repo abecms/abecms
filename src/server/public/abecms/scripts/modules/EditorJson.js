@@ -32,17 +32,17 @@ export default class Json {
     type = 'draft',
     url = '/abe/save/draft/submit',
     tplPath = null,
-    filePath = null
+    filePath = null,
   ) {
     this.saving._fire({type: type})
-    var p = new Promise(resolve => {
+    var p = new Promise((resolve) => {
       if (!this.canSave) {
         resolve({})
         this.canSave = true
         return
       }
       var jsonSave = JSON.parse(
-        JSON.stringify(this.data).replace(/&quote;/g, "'")
+        JSON.stringify(this.data).replace(/&quote;/g, "'"),
       )
 
       if (typeof json.abe_source !== 'undefined' && json.abe_source !== null) {
@@ -53,7 +53,7 @@ export default class Json {
       filePath = filePath != null ? filePath : window.CONFIG.FILEPATH
 
       var toSave = qs.stringify({
-        json: jsonSave
+        json: jsonSave,
       })
 
       this.headersSaving._fire({url: document.location.origin + '/' + type})
@@ -65,7 +65,7 @@ export default class Json {
           url: ajaxUrl,
           body: toSave,
           headers: this._headers,
-          method: 'post'
+          method: 'post',
         },
         (code, responseText) => {
           try {
@@ -87,12 +87,12 @@ export default class Json {
             alert(
               'The following error happened : \n' +
                 e +
-                '\n if it persist, reload your web page tab.'
+                '\n if it persist, reload your web page tab.',
             )
             jsonRes = {}
           }
           resolve(jsonRes)
-        }
+        },
       )
     })
 

@@ -12,17 +12,17 @@ import {abeExtend, coreUtils, config} from '../../cli'
  * @param  {Function} next   [description]
  * @return {[type]}          [description]
  */
-var route = function(router, req, res, next) {
+var route = function (router, req, res, next) {
   abeExtend.hooks.instance.trigger('beforeRoute', req, res, next)
   var routes = router.stack
   var urls = []
   var html = ''
 
-  Array.prototype.forEach.call(routes, function(route) {
+  Array.prototype.forEach.call(routes, function (route) {
     urls.push({
       url: route.route.path,
       method: Object.keys(route.route.methods)[0].toUpperCase(),
-      regex: route.route.path.replace(/\*$/, '') + '.*'
+      regex: route.route.path.replace(/\*$/, '') + '.*',
     })
   })
 
@@ -34,10 +34,10 @@ var route = function(router, req, res, next) {
   var workflowUrl = {}
   var previous = ''
   var nextWorkflow = ''
-  Array.prototype.forEach.call(config.users.workflow, flow => {
+  Array.prototype.forEach.call(config.users.workflow, (flow) => {
     var current = false
     if (flow != 'publish') {
-      Array.prototype.forEach.call(config.users.workflow, flowCheck => {
+      Array.prototype.forEach.call(config.users.workflow, (flowCheck) => {
         if (current) {
           nextWorkflow = flowCheck
           current = false
@@ -55,22 +55,22 @@ var route = function(router, req, res, next) {
         action: 'edit',
         workflow: flow,
         previous: previous,
-        next: nextWorkflow
+        next: nextWorkflow,
       },
       {
         url: `/abe/operations/delete/${flow}`,
         action: 'delete',
         workflow: flow,
         previous: previous,
-        next: nextWorkflow
+        next: nextWorkflow,
       },
       {
         url: `/abe/operations/submit/${flow}`,
         action: 'submit',
         workflow: flow,
         previous: previous,
-        next: nextWorkflow
-      }
+        next: nextWorkflow,
+      },
     ]
 
     if (flow !== 'draft') {
@@ -79,7 +79,7 @@ var route = function(router, req, res, next) {
         action: 'reject',
         workflow: flow,
         previous: previous,
-        next: nextWorkflow
+        next: nextWorkflow,
       })
     }
     previous = flow
@@ -94,9 +94,9 @@ var route = function(router, req, res, next) {
     isWorkflow: 1,
     workflowUrl: workflowUrl,
     manager: {
-      config: JSON.stringify(config)
+      config: JSON.stringify(config),
     },
-    abeVersion: pkg.version
+    abeVersion: pkg.version,
   })
 
   res.cookie('csrf-token', res.locals.csrfToken)

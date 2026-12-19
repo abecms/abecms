@@ -111,13 +111,13 @@ class Manager {
         return user
       }
     }
-  
+
     return false
   }
 
   /**
    * TODO MONGO
-   * @param {*} json 
+   * @param {*} json
    */
   update(json) {
     if (this.isActive()) {

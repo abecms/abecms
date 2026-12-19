@@ -18,10 +18,10 @@ function showHtml(res, req, info) {
     config: JSON.stringify(config),
     express: {
       req: req,
-      res: res
+      res: res,
     },
     token: req.query.token,
-    info: info
+    info: info,
   })
 
   return res.send(tmp)
@@ -43,12 +43,12 @@ function baseUrl(req) {
 var route = function route(req, res) {
   var email = req.method === 'POST' && req.body ? req.body.email : null
   if (typeof email === 'string' && email !== '') {
-    User.utils.findByEmail(email, function(err, user) {
+    User.utils.findByEmail(email, function (err, user) {
       if (err || !user) {
         return showHtml(res, req, SENT_MESSAGE)
       }
 
-      crypto.randomBytes(32, function(err, buf) {
+      crypto.randomBytes(32, function (err, buf) {
         if (err) return showHtml(res, req, SENT_MESSAGE)
         var resetPasswordToken = buf.toString('hex')
         var forgotExpire = config.users.forgotExpire || 60
@@ -56,7 +56,7 @@ var route = function route(req, res) {
         User.operations.update({
           id: user.id,
           resetPasswordToken: resetPasswordToken,
-          resetPasswordExpires: Date.now() + forgotExpire * 60 * 1000
+          resetPasswordExpires: Date.now() + forgotExpire * 60 * 1000,
         })
 
         var requestedUrl =
@@ -80,11 +80,11 @@ var route = function route(req, res) {
         html = template({
           express: {
             req: req,
-            res: res
+            res: res,
           },
           forgotUrl: requestedUrl,
           siteUrl: baseUrl(req),
-          user: user
+          user: user,
         })
 
         var from = emailConf.from

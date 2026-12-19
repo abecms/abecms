@@ -36,7 +36,7 @@ export default function listPage(file, index, text) {
 
   var status = file.abe_meta.status
   var workflowUser = config.users.workflow
-  Array.prototype.forEach.call(workflowUser, flow => {
+  Array.prototype.forEach.call(workflowUser, (flow) => {
     var hidden = ''
     if (status !== flow) {
       hidden = 'hidden'
@@ -48,11 +48,13 @@ export default function listPage(file, index, text) {
         .utcOffset(0)
         .format('YYYY-MM-DD HH:mm:ss')
       if (flow === 'publish') {
-        workflow += `<a href="/abe/editor${file[flow]
-          .link}" class="checkmark label-published" title="${fDate}">&#10004;</a>`
+        workflow += `<a href="/abe/editor${
+          file[flow].link
+        }" class="checkmark label-published" title="${fDate}">&#10004;</a>`
       } else {
-        workflow += `<a href="/abe/editor${file[flow]
-          .link}" class="${hidden} label label-default label-draft" title="${fDate}">${flow}</a>`
+        workflow += `<a href="/abe/editor${
+          file[flow].link
+        }" class="${hidden} label label-default label-draft" title="${fDate}">${flow}</a>`
       }
     } else {
     }
@@ -67,15 +69,17 @@ export default function listPage(file, index, text) {
   if (file.publish != null) {
     res += `<a href="/abe/operations/unpublish${file.abe_meta.link}"
                title="${text.unpublish}"
-               class="icon" data-unpublish="true" data-text="${text.confirmUnpublish} ${file
-      .abe_meta.link}"
+               class="icon" data-unpublish="true" data-text="${text.confirmUnpublish} ${
+                 file.abe_meta.link
+               }"
                title="unpublish">
               <span class="fa fa-eye-slash"></span>
             </a>`
   }
 
-  res += `<a href="/abe/operations/delete/${file.abe_meta.status}${file.abe_meta
-    .link}"
+  res += `<a href="/abe/operations/delete/${file.abe_meta.status}${
+    file.abe_meta.link
+  }"
              title="${text.delete}"
              class="icon"
              data-delete="true"
@@ -94,7 +98,7 @@ export default function listPage(file, index, text) {
     res,
     file,
     index,
-    text
+    text,
   )
   return new Handlebars.SafeString(res)
 }

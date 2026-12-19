@@ -23,10 +23,10 @@ export default class EditorReferences {
 
   bindReference(referenceLink) {
     referenceLink.setAttribute('data-init', 1)
-    referenceLink.addEventListener('click', e => {
+    referenceLink.addEventListener('click', (e) => {
       e.preventDefault()
       this.textArea.style.opacity = 1
-      Array.prototype.forEach.call(this.referenceLinks, referenceLink => {
+      Array.prototype.forEach.call(this.referenceLinks, (referenceLink) => {
         this.textArea.classList.remove('error')
         this.jsonError.style.opacity = 0
         referenceLink.classList.remove('active')
@@ -42,7 +42,7 @@ export default class EditorReferences {
 
   nameAlreadyExist(name) {
     var res = false
-    Array.prototype.forEach.call(this.referenceLinks, referenceLink => {
+    Array.prototype.forEach.call(this.referenceLinks, (referenceLink) => {
       if (referenceLink.getAttribute('data-href') == name) res = true
     })
     return res
@@ -63,7 +63,7 @@ export default class EditorReferences {
   }
 
   rebind() {
-    Array.prototype.forEach.call(this.referenceLinks, referenceLink => {
+    Array.prototype.forEach.call(this.referenceLinks, (referenceLink) => {
       if (parseInt(referenceLink.getAttribute('data-init')) !== 0) return
       this.bindReference(referenceLink)
     })
@@ -109,7 +109,7 @@ export default class EditorReferences {
 
   save() {
     var selectedElement = document.querySelector(
-      '.references-files-wrapper .list-group-item.active'
+      '.references-files-wrapper .list-group-item.active',
     )
     var isValidJson = true
     this.textArea.classList.remove('error')
@@ -118,7 +118,7 @@ export default class EditorReferences {
       typeof JSON.parse(this.textArea.value) // validate json
       var data = qs.stringify({
         json: this.textArea.value,
-        url: this.textArea.getAttribute('data-file')
+        url: this.textArea.getAttribute('data-file'),
       })
       selectedElement.setAttribute('data-ref-json', this.textArea.value)
       selectedElement.setAttribute('data-error', 0)
@@ -133,14 +133,14 @@ export default class EditorReferences {
           url: '/abe/reference/',
           body: data,
           cors: true,
-          method: 'post'
+          method: 'post',
         },
         () => {
           this.textArea.classList.add('saved')
           setTimeout(() => {
             this.textArea.classList.remove('saved')
           }, 400)
-        }
+        },
       )
     } else {
       this.textArea.classList.add('error')
@@ -152,7 +152,7 @@ export default class EditorReferences {
     this.textArea.value = JSON.stringify(
       JSON.parse(element.getAttribute('data-ref-json')),
       null,
-      '\t'
+      '\t',
     )
     this.textArea.setAttribute('data-file', element.getAttribute('data-href'))
   }

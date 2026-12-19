@@ -32,8 +32,8 @@ import insertDebugtoolUtilities from './insertDebugtoolUtilities'
 
 /* Register utilities */
 require('handlebars-helpers')({
-  handlebars: Handlebars
-});
+  handlebars: Handlebars,
+})
 Handlebars.registerHelper('markdown', function (text) {
   return new Handlebars.SafeString(marked.parse(text || ''))
 })
@@ -42,7 +42,7 @@ Handlebars.registerHelper('className', className)
 Handlebars.registerHelper('cleanTab', cleanTab)
 Handlebars.registerHelper(
   'slugify',
-  handlebarsHelperSlugify({Handlebars: Handlebars}).slugify
+  handlebarsHelperSlugify({Handlebars: Handlebars}).slugify,
 )
 Handlebars.registerHelper('ifCond', ifCond)
 Handlebars.registerHelper('ifIn', ifIn)
@@ -88,5 +88,5 @@ export {
   notEmpty,
   printJson,
   translate,
-  times
+  times,
 }

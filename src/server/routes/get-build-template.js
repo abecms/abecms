@@ -8,12 +8,11 @@ import {Manager, coreUtils, config} from '../../cli'
  * @param  {[type]} res [description]
  * @return {[type]}     [description]
  */
-var route = function(req, res) {
+var route = function (req, res) {
   var manager = {}
   manager.home = {files: []}
   manager.list = Manager.instance.getStructureAndTemplates()
   manager.config = JSON.stringify(config)
-
 
   var EditorVariables = {
     user: res.user,
@@ -24,18 +23,21 @@ var route = function(req, res) {
     config: config,
     reference: Manager.instance.getReferences(),
     isBuildTemplate: true,
-    abeVersion: pkg.version
+    abeVersion: pkg.version,
   }
 
   let allFiles = []
-  coreUtils.file.getFiles(Manager.instance.pathPartials, true, '.png')
-  .then(function(files) {
-    files.forEach(function(pathPartial, index){
-      allFiles = allFiles.concat(pathPartial.replace(Manager.instance.pathPartials, ''))
+  coreUtils.file
+    .getFiles(Manager.instance.pathPartials, true, '.png')
+    .then(function (files) {
+      files.forEach(function (pathPartial, index) {
+        allFiles = allFiles.concat(
+          pathPartial.replace(Manager.instance.pathPartials, ''),
+        )
+      })
+      EditorVariables['partials'] = allFiles
+      res.render('../views/build-template.html', EditorVariables)
     })
-    EditorVariables['partials'] = allFiles
-    res.render('../views/build-template.html', EditorVariables)
-  })
 }
 
 export default route

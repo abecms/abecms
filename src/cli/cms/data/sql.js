@@ -50,7 +50,7 @@ export function escapeAbeValuesFromStringRequest(str, jsonPage) {
       ' limit ',
       ' WHERE ',
       ' ORDER BY ',
-      ' LIMIT '
+      ' LIMIT ',
     ]
     for (var i = 0; i < splitAttr.length; i++) {
       if (res.indexOf(splitAttr[i]) > -1) {
@@ -93,9 +93,11 @@ export function handleSqlRequest(str, jsonPage) {
     if (request.columns === '*') {
       columns.push('*')
     } else {
-      Array.prototype.forEach.call(request.columns, item => {
+      Array.prototype.forEach.call(request.columns, (item) => {
         if (_.get(item, 'expr.type') === 'binary_expr') {
-          columns.push(`${item.expr.left.column}${item.expr.operator}${item.expr.right.column}`)
+          columns.push(
+            `${item.expr.left.column}${item.expr.operator}${item.expr.right.column}`,
+          )
         } else {
           columns.push(item.expr.column)
         }
@@ -106,7 +108,7 @@ export function handleSqlRequest(str, jsonPage) {
   // SQL FROM
   var from = []
   if (request.from != null) {
-    Array.prototype.forEach.call(request.from, item => {
+    Array.prototype.forEach.call(request.from, (item) => {
       from.push(item.table)
     })
   } else {
@@ -128,7 +130,7 @@ export function handleSqlRequest(str, jsonPage) {
   if (request.orderby != null && request.orderby.length > 0) {
     orderby = {
       column: request.orderby[0].expr.column,
-      type: request.orderby[0].type
+      type: request.orderby[0].type,
     }
     reconstructSql += `ORDER BY ${orderby.column} ${orderby.type} `
   }
@@ -140,7 +142,7 @@ export function handleSqlRequest(str, jsonPage) {
     where: where,
     string: reconstructSql,
     limit: limit,
-    orderby: orderby
+    orderby: orderby,
   }
 }
 
@@ -225,8 +227,8 @@ export function executeOrderByClause(files, orderby) {
       files.sort(
         coreUtils.sort.predicatBy(
           orderby.column.toLowerCase(),
-          orderby.type.toLowerCase() === 'desc' ? -1 : 1
-        )
+          orderby.type.toLowerCase() === 'desc' ? -1 : 1,
+        ),
       )
     }
   }
@@ -245,7 +247,7 @@ export function executeOrderByClause(files, orderby) {
 export function keepOnlyPublishedPost(files) {
   var publishedValue = []
   if (files && files.length > 0) {
-    Array.prototype.forEach.call(files, file => {
+    Array.prototype.forEach.call(files, (file) => {
       if (file.publish != null) {
         publishedValue.push(file.publish)
       }
@@ -274,7 +276,7 @@ export function executeFromClause(files, statement, pathFromClause) {
 
   var fromDirectory = getFromDirectory(from, pathFromClause)
 
-  var files_array = files.filter(element => {
+  var files_array = files.filter((element) => {
     if (element.path.indexOf(fromDirectory) > -1) {
       return true
     }
@@ -296,7 +298,7 @@ export function execQuery(match, jsonPage) {
   var files = keepOnlyPublishedPost(Manager.instance.getList())
   var request = handleSqlRequest(
     cmsData.regex.getAttr(match, 'source'),
-    jsonPage
+    jsonPage,
   )
   var pathQuery =
     jsonPage && jsonPage.abe_meta != null && jsonPage.abe_meta.link != null
@@ -312,10 +314,10 @@ export function execQuery(match, jsonPage) {
 }
 
 export function executeQuery(match, jsonPage) {
-  var p = new Promise(resolve => {
+  var p = new Promise((resolve) => {
     var res = execQuery(match, jsonPage)
     resolve(res)
-  }).catch(function(e) {
+  }).catch(function (e) {
     console.error(e)
   })
 
@@ -379,7 +381,7 @@ export function executeWhereClause(files, wheres, columns, jsonPage) {
         jsonValues = {}
 
         if (columns != null && columns.length > 0 && columns[0] !== '*') {
-          Array.prototype.forEach.call(columns, column => {
+          Array.prototype.forEach.call(columns, (column) => {
             if (json[column] != null) {
               jsonValues[column] = json[column]
             }
@@ -454,7 +456,7 @@ export function getWhereValuesToCompare(where, jsonDoc, jsonOriginalDoc) {
       value = []
       // if yes, value is then an array of values
       if (records != null) {
-        Array.prototype.forEach.call(records, record => {
+        Array.prototype.forEach.call(records, (record) => {
           try {
             let val = record[arValues[1]]
             value.push(val)
@@ -465,7 +467,7 @@ export function getWhereValuesToCompare(where, jsonDoc, jsonOriginalDoc) {
       }
     }
     compare = []
-    Array.prototype.forEach.call(where.right.value, right => {
+    Array.prototype.forEach.call(where.right.value, (right) => {
       var matchRightVariable = regexIsVariable.exec(right.column)
       if (matchRightVariable != null && matchRightVariable.length > 0) {
         try {
@@ -476,9 +478,9 @@ export function getWhereValuesToCompare(where, jsonDoc, jsonOriginalDoc) {
           ) {
             Array.prototype.forEach.call(
               jsonOriginalValues,
-              jsonOriginalValue => {
+              (jsonOriginalValue) => {
                 compare.push(_.get(jsonOriginalValue, whereLeftColumn))
-              }
+              },
             )
           } else {
             compare.push(jsonOriginalValues)
@@ -514,22 +516,22 @@ export function getWhereValuesToCompare(where, jsonDoc, jsonOriginalDoc) {
 
   return {
     left: value,
-    right: compare
+    right: compare,
   }
 }
 
 export function isInStatementCorrect(values, isCorrect) {
   let hasPassedTest = false
   if (Object.prototype.toString.call(values.left) === '[object Array]') {
-    Array.prototype.forEach.call(values.left, left => {
-      Array.prototype.forEach.call(values.right, right => {
+    Array.prototype.forEach.call(values.left, (left) => {
+      Array.prototype.forEach.call(values.right, (right) => {
         if (left != null && left === right) {
           hasPassedTest = true
         }
       })
     })
   } else {
-    Array.prototype.forEach.call(values.right, right => {
+    Array.prototype.forEach.call(values.right, (right) => {
       if (values.left === right) {
         hasPassedTest = true
       }
