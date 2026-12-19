@@ -494,7 +494,7 @@
   {{/content}}
 
   {{#content "bottom-scripts" mode="append"}}
-  <script>
+  <script nonce="{{cspNonce}}">
     $( document ).ready(function() {
       var $del = $( document ).find('.delete');
 

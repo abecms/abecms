@@ -1,6 +1,6 @@
 /*global document, confirm, $ */
 
-import Nanoajax from 'nanoajax'
+import Nanoajax from '../utils/ajax.js'
 import qs from 'qs'
 
 var userProfile = {

@@ -1,7 +1,6 @@
 /*global document */
 
 import FormCreate from './modules/FormCreate.js'
-import FormList from './modules/FormList.js'
 
 class Admin {
   constructor() {
@@ -19,12 +18,7 @@ class Admin {
    * _bindEvents for admin pages
    * @return {null}
    */
-  _bindEvents() {
-    if (typeof this._formCreate !== 'undefined' && this._formCreate !== null) {
-    } else if (this._page === 'list') {
-      new FormList()
-    }
-  }
+  _bindEvents() {}
 }
 
 new Admin()

@@ -1,6 +1,6 @@
 /*global document */
 
-import Nanoajax from 'nanoajax'
+import Nanoajax from '../utils/ajax.js'
 import qs from 'qs'
 
 export default class EditorBuildTemplate {

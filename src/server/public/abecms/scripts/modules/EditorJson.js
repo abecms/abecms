@@ -1,6 +1,6 @@
 /*global document, json, window, CONFIG, alert, location */
 
-import Nanoajax from 'nanoajax'
+import Nanoajax from '../utils/ajax.js'
 import qs from 'qs'
 import on from 'on'
 let singleton = Symbol()

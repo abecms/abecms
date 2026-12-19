@@ -1,7 +1,7 @@
 /*global document, window, alert, slugs, CONFIG */
 
 import slugify from 'slugify'
-import Nanoajax from 'nanoajax'
+import Nanoajax from '../utils/ajax.js'
 import Handlebars from 'handlebars'
 import qs from 'qs'
 import FolderSelect from './FolderSelect.js'

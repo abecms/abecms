@@ -45,6 +45,7 @@
     "url": "reference"
   },
   "csp": {
+    "enable": true,
     "scriptSrc": [],
     "styleSrc": [],
     "imgSrc": [],

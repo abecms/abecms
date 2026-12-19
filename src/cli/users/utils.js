@@ -441,7 +441,7 @@ export function resetLoginLimit(key) {
  */
 export function getGravatarImage(email, args) {
   args = args || ''
-  var BASE_URL = '//www.gravatar.com/avatar/'
+  var BASE_URL = 'https://www.gravatar.com/avatar/'
   return (BASE_URL + coreUtils.text.md5(email) + args).trim()
 }
 

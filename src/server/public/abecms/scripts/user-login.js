@@ -1,4 +1,4 @@
-/*global document, window, json, XMLHttpRequest */
+/*global document, window, json */
 let singleton = Symbol()
 let singletonEnforcer = Symbol()
 
@@ -74,43 +74,6 @@ export default class UserLogin {
       this._bindEvent()
       this._showHideBtn()
     }
-  }
-
-  _csrfToken() {
-    // pages without the token (the preview iframe) send no back office request
-    var tokenInput = document.querySelector('#globalCsrfToken')
-    if (tokenInput == null) return
-    var csrfToken = tokenInput.value
-    ;(function (open) {
-      XMLHttpRequest.prototype.open = function (
-        method,
-        url,
-        async,
-        user,
-        password,
-      ) {
-        // extracting domain of the query
-        var domain =
-          url.indexOf('://') > -1 ? url.split('/')[2] : window.location.hostname
-        this._domain = domain.split(':')[0]
-        this._port =
-          domain.split(':').length == 2
-            ? domain.split(':')[1]
-            : window.location.port
-        open.call(this, method, url, async, user, password)
-      }
-    })(XMLHttpRequest.prototype.open)
-    ;(function (send) {
-      XMLHttpRequest.prototype.send = function (data) {
-        if (
-          window.location.hostname == this._domain &&
-          window.location.port == this._port
-        ) {
-          this.setRequestHeader('X-CSRF-Token', csrfToken)
-        }
-        send.call(this, data)
-      }
-    })(XMLHttpRequest.prototype.send)
   }
 
   _showHideBtn() {
@@ -273,5 +236,4 @@ export default class UserLogin {
 
 document.addEventListener('DOMContentLoaded', function () {
   UserLogin.instance
-  UserLogin.instance._csrfToken()
 })
