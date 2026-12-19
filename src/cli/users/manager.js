@@ -70,7 +70,6 @@ class Manager {
 
   findByEmail(email) {
     var bdd = this.get()
-    id = parseInt(id)
     for (var i = 0, len = bdd.length; i < len; i++) {
       var user = bdd[i]
       if (user.email === email) {
@@ -83,7 +82,6 @@ class Manager {
 
   findByResetPasswordToken(resetPasswordToken) {
     var bdd = this.get()
-    id = parseInt(id)
     for (var i = 0, len = bdd.length; i < len; i++) {
       var user = bdd[i]
       if (user.resetPasswordToken === resetPasswordToken) {

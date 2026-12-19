@@ -76,3 +76,29 @@ describe('User.manager', function() {
     sinon.restore()
   })
 });
+describe('User.manager lookups', function() {
+  let users
+  before(function() {
+    config.users.enable = true
+    users = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'tests', 'unit', 'fixtures', 'users', 'users.json'), 'utf8'))
+  })
+  beforeEach(function() {
+    sinon.stub(User.manager.instance, 'get').returns(JSON.parse(JSON.stringify(users)))
+  })
+  afterEach(function() {
+    sinon.restore()
+  })
+
+  it('findByEmail returns the matching user', function() {
+    var res = User.manager.instance.findByEmail(users[0].email)
+    chai.expect(res.id).to.equal(users[0].id)
+  })
+
+  it('findByEmail returns false for an unknown email', function() {
+    chai.expect(User.manager.instance.findByEmail('nobody@example.test')).to.equal(false)
+  })
+
+  it('findByResetPasswordToken returns false for an unknown token', function() {
+    chai.expect(User.manager.instance.findByResetPasswordToken('unknown-token')).to.equal(false)
+  })
+})

@@ -1,3 +1,5 @@
+import path from 'path'
+
 import {abeExtend, config, Manager} from '../../cli'
 
 var eventOnGeneratePost = function(data) {

@@ -1,5 +1,7 @@
+/* global window */
+// Browser-side translation: reads the locales the editor page exposes on window.
 export default function translate(lang, str) {
-  var trad = Locales
+  var trad = window.Locales || {}
   if (
     typeof trad[lang] !== 'undefined' &&
     trad[lang] !== null &&

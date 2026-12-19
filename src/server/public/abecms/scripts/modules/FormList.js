@@ -37,7 +37,7 @@ export default class FormList {
       url: document.location.origin + '/save',
       data: data
     }).done(() => {
-      top.location.href = top.location.href
+      top.location.reload()
     })
   }
 }
