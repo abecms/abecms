@@ -128,6 +128,12 @@ if (Object.values(secretsOrigin).includes('file')) {
     `secrets kept in ${SECRETS_FILE} (keep it out of version control)`,
   )
 }
+if (!config.users.enable) {
+  console.log(
+    clc.red('[ Warning ]'),
+    'users.enable is false: the back office has no login, anyone who reaches this server can edit and publish the site.',
+  )
+}
 app.set('config', config.getConfigByWebsite())
 
 app.use(flash())

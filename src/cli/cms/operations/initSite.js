@@ -137,6 +137,16 @@ export default class initSite {
           console.log('Data validation error')
           process.exit(1)
         }
+      } else {
+        // user management is on by default: opting out is written down
+        const json = config.localConfigExist() ? config.getLocalConfig() : {}
+        json.users = Object.assign({}, json.users, {enable: false})
+        config.save(json)
+        console.log(
+          clc.yellow(
+            'User management is off: anyone who reaches the server can edit the site.',
+          ),
+        )
       }
 
       resolve()
