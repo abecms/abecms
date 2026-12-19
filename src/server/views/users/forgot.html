@@ -8,7 +8,8 @@
             <span class="text-danger">{{@root.info}}</span>
             <br />
           {{/if}}
-          <form action="/abe/users/forgot" method="get">
+          <form action="/abe/users/forgot" method="post">
+            <input type="hidden" name="_csrf" value="{{csrfToken}}" />
             <h1>Forgotten password</h1>
             <p class="text-muted">Enter your email</p>
             <div class="form-group">

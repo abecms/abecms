@@ -6,7 +6,7 @@ import getListHooks from './get-list-hooks'
 import getPage from './get-page'
 import postPage from './post-page'
 import getGeneratePost from './get-generate-posts'
-import getSaveConfig from './get-save-config'
+import postSaveConfig from './post-save-config'
 import postUpload from './post-upload'
 import postSqlRequest from './post-sql-request'
 import postReference from './post-reference'
@@ -27,11 +27,17 @@ import * as rest from './rest'
 import express from 'express'
 import * as abe from '../../cli'
 
-import {abeExtend, Handlebars, config} from '../../cli'
+import {abeExtend, Handlebars, config, User} from '../../cli'
 
 var router = express.Router()
 abeExtend.hooks.instance.trigger('afterHandlebarsHelpers', Handlebars)
 abeExtend.hooks.instance.trigger('beforeAddRoute', router)
+
+// User management is reserved to the roles listed in config.users.manage.
+function requireUserManager(req, res, next) {
+  if (!config.users.enable || User.utils.canManageUsers(res.user)) return next()
+  res.status(403).json({success: 0, message: 'Not authorized !'})
+}
 
 router.get('/abe/rest/posts*', rest.posts)
 router.get('/abe/rest/post*', rest.post)
@@ -39,18 +45,19 @@ router.get('/abe/rest/activity-stream', rest.activityStream)
 router.post('/abe/rest/authenticate', rest.authenticate)
 
 router.get('/abe/users/forgot', users.getForgot)
-router.get('/abe/users/list', users.getList)
+router.post('/abe/users/forgot', users.getForgot)
+router.get('/abe/users/list', requireUserManager, users.getList)
 router.get('/abe/users/login', users.getLogin)
 router.get('/abe/users/logout', users.getLogout)
 router.get('/abe/users/reset', users.getReset)
 router.get('/abe/users/profile', users.getProfile)
-router.post('/abe/users/activate', users.postActivate)
-router.post('/abe/users/add', users.postAdd)
-router.post('/abe/users/deactivate', users.postDeactivate)
+router.post('/abe/users/activate', requireUserManager, users.postActivate)
+router.post('/abe/users/add', requireUserManager, users.postAdd)
+router.post('/abe/users/deactivate', requireUserManager, users.postDeactivate)
 router.post('/abe/users/login', users.postLogin)
-router.post('/abe/users/remove', users.postRemove)
+router.post('/abe/users/remove', requireUserManager, users.postRemove)
 router.post('/abe/users/reset', users.postReset)
-router.post('/abe/users/update', users.postUpdate)
+router.post('/abe/users/update', requireUserManager, users.postUpdate)
 router.post('/abe/users/profile', users.postProfile)
 router.post('/abe/users/save-search', users.postSaveSearch)
 router.post('/abe/users/remove-search', users.postRemoveSearch)
@@ -59,8 +66,10 @@ router.get('/abe/paginate', getPaginate)
 router.post('/abe/sql-request*', postSqlRequest)
 router.post('/abe/page/*', postPage)
 router.get('/abe/page/*', getPage)
+// GET streams the progress (EventSource), POST starts a generation
 router.get('/abe/generate-posts', getGeneratePost)
-router.get('/abe/save-config', getSaveConfig)
+router.post('/abe/generate-posts', getGeneratePost)
+router.post('/abe/save-config', postSaveConfig)
 router.get('/abe/reference', getReference)
 router.get('/abe/structure', getStructure)
 router.get('/abe/thumbs/*', getThumbs)
@@ -101,12 +110,12 @@ router.post('/abe/operations/update*', operations.postUpdate)
 
 var workflows = config.users.workflow
 Array.prototype.forEach.call(workflows, workflow => {
-  router.get(`/abe/operations/delete/${workflow}*`, operations.getDelete)
+  router.post(`/abe/operations/delete/${workflow}*`, operations.getDelete)
 
   if (workflow != 'draft' && workflow != 'publish') {
     router.post(`/abe/operations/reject/${workflow}*`, operations.postReject)
   } else if (workflow == 'publish') {
-    router.get('/abe/operations/unpublish*', operations.getUnpublish)
+    router.post('/abe/operations/unpublish*', operations.getUnpublish)
   }
 
   router.post(`/abe/operations/submit/${workflow}*`, operations.postSubmit)

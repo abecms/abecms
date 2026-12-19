@@ -77,7 +77,10 @@ export default class UserLogin {
   }
 
   _csrfToken() {
-    var csrfToken = document.querySelector('#globalCsrfToken').value
+    // pages without the token (the preview iframe) send no back office request
+    var tokenInput = document.querySelector('#globalCsrfToken')
+    if (tokenInput == null) return
+    var csrfToken = tokenInput.value
     ;(function(open) {
       XMLHttpRequest.prototype.open = function(
         method,

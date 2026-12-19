@@ -84,7 +84,7 @@ var route = function(router, req, res, next) {
     }
     previous = flow
   })
-  var template = Handlebars.compile(html, {noEscape: true})
+  var template = Handlebars.compile(html)
   var tmp = template({
     urls: urls,
     user: res.user,

@@ -1,15 +1,11 @@
-import Cookies from 'cookies'
-
-import {config} from '../../../../cli'
+import {User} from '../../../../cli'
 
 var route = function route(req, res) {
-  var cookies = new Cookies(req, res, {
-    secure: config.cookie.secure
-  })
-  cookies.set('x-access-token', null)
+  User.utils.clearTokenCookie(req, res)
 
-  req.logout()
-  res.redirect('/abe/users/login')
+  req.logout(function() {
+    res.redirect('/abe/users/login')
+  })
 }
 
 export default route

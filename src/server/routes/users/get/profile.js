@@ -3,6 +3,7 @@ import fs from 'fs-extra'
 import path from 'path'
 
 import {coreUtils, config, Handlebars} from '../../../../cli'
+import {PROFILE_FIELDS} from '../post/profile'
 
 var route = function route(req, res) {
   // without user management there is no profile to show
@@ -17,13 +18,12 @@ var route = function route(req, res) {
     resHtml = fs.readFileSync(page, 'utf8')
   }
 
-  var template = Handlebars.compile(resHtml, {noEscape: true})
+  var template = Handlebars.compile(resHtml)
 
-  var userEditable = JSON.parse(JSON.stringify(res.user))
-  delete userEditable.password
-  delete userEditable.role
-  delete userEditable.id
-  delete userEditable.actif
+  var userEditable = {}
+  PROFILE_FIELDS.forEach((field) => {
+    userEditable[field] = res.user[field] != null ? res.user[field] : ''
+  })
 
   var tmp = template({
     csrfToken: res.locals.csrfToken,

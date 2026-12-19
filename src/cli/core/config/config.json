@@ -27,8 +27,8 @@
     "document": "document",
     "sound": "sound",
     "fileSizelimit": 10485760,
-    "extensions":[".gif", ".jpg", ".jpeg", ".png", ".svg", ".mp4"],
-    "mimetypes": ["image/gif", "image/jpeg", "image/png", "image/svg+xml", "video/mp4", "application/octet-stream"]
+    "extensions":[".gif", ".jpg", ".jpeg", ".png", ".mp4"],
+    "mimetypes": ["image/gif", "image/jpeg", "image/png", "video/mp4"]
   },
   "data": {
     "path": "data/posts",
@@ -109,7 +109,7 @@
   "cookie": {
     "secure": false
   },
-  "sessionSecret": "ThIsIsAbE",
+  "sessionSecret": null,
   "abeEngine": "../views/template-engine",
   "defaultPartials": "../../../../server/views/partials",
   "custom": "custom",
@@ -118,7 +118,7 @@
   "users": {
     "enable": false,
     "path": "data/users/users.json",
-    "secret": "GoNinjaGo",
+    "secret": null,
     "forgotExpire": 60,
     "email": {
       "from": "ABE Support <no-reply@abecms.io>",
@@ -137,8 +137,8 @@
       "mostCommon": true
     },
     "limiter": {
-      "duration": 6000,
-      "max": 100
+      "duration": 900000,
+      "max": 10
     },
     "manage": ["admin"],
     "roles": [
@@ -162,7 +162,7 @@
       "username": "admin",
       "name": "admin",
       "email": "admin@test.com",
-      "password": "Adm1n@test",
+      "password": null,
       "role": {
         "workflow":"admin",
         "name":"Admin"

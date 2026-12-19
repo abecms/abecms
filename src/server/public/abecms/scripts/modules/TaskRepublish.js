@@ -98,8 +98,8 @@ export default class TaskRepublish {
 
     this._ajax(
       {
-        url: document.location.origin + '/abe/generate-posts?imNotSse=true',
-        method: 'get',
+        url: document.location.origin + '/abe/generate-posts',
+        method: 'post',
         headers: {
           Accept: 'application/json'
         }

@@ -18,8 +18,12 @@ var eventOnGeneratePost = function(data) {
 }
 
 var route = function(req, res) {
-  // if event-stream
-  if (req.accepts('text/event-stream')) {
+  // GET: progress stream only; starting a generation changes the site and
+  // must be a POST (CSRF-protected)
+  if (req.method === 'GET') {
+    if (!req.accepts('text/event-stream')) {
+      return res.status(405).json({success: 0, msg: 'use POST to start'})
+    }
     // Approximately 24 days...
     req.socket.setTimeout(0x7fffffff)
     res.writeHead(200, {

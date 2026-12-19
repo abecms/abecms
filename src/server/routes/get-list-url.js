@@ -44,9 +44,10 @@ var route = function(router, req, res, next) {
       {url: `/abe/operations/delete/${flow}`, action: 'delete', workflow: flow}
     ]
   })
-  var template = Handlebars.compile(html, {noEscape: true})
+  var template = Handlebars.compile(html)
   var tmp = template({
     urls: urls,
+    csrfToken: res.locals.csrfToken,
     user: res.user,
     config: config,
     roles: config.users.roles,

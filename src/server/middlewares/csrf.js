@@ -16,17 +16,16 @@ const {
     secure: config.cookie.secure,
     path: '/',
   },
-  getTokenFromRequest: req =>
-    req.body?._csrf ||
-    req.query?._csrf ||
-    req.headers['x-csrf-token'] ||
-    req.headers['X-CSRF-Token'],
+  // csrf-csrf 4 reads the token through getCsrfTokenFromRequest; the
+  // previous option name was silently ignored. Never from the query string.
+  getCsrfTokenFromRequest: req =>
+    req.headers['x-csrf-token'] || req.body?._csrf,
 })
 
 function attachCsrfToken(req, res, next) {
   req.csrfToken = () => generateCsrfToken(req, res)
 
-  if (req.url.indexOf('/abe/') > -1) {
+  if (req.path.toLowerCase().startsWith('/abe')) {
     const token = generateCsrfToken(req, res)
     res.locals._csrf = token
     res.locals.csrfToken = token

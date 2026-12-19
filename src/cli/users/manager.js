@@ -1,11 +1,34 @@
 import fs from 'fs-extra'
 import mkdirp from 'mkdirp'
 import path from 'path'
+import crypto from 'crypto'
+import clc from 'cli-color'
 
 import {config, coreUtils, User} from '../../cli'
 
 let singleton = Symbol()
 let singletonEnforcer = Symbol()
+
+const LEGACY_DEFAULT_PASSWORD = 'Adm1n@test'
+
+/**
+ * The first admin account, created when users.json does not exist yet. Its
+ * password comes from the site config, or is random and printed once: the
+ * old well-known default password is never used.
+ */
+function firstAdmin() {
+  var admin = Object.assign({}, config.users.default)
+  if (!admin.password || admin.password === LEGACY_DEFAULT_PASSWORD) {
+    admin.password = crypto.randomBytes(18).toString('base64url') + 'Aa1!'
+    console.log(
+      clc.yellow(
+        `[ abe ] first admin created: username "${admin.username}", ` +
+          `password "${admin.password}". Change it after your first login.`,
+      ),
+    )
+  }
+  return admin
+}
 
 class Manager {
   constructor(enforcer) {
@@ -28,7 +51,7 @@ class Manager {
         return JSON.parse(fs.readFileSync(this._file, 'utf8'))
       } else {
         this._users = []
-        var admin = User.operations.add(config.users.default)
+        var admin = User.operations.add(firstAdmin())
         this.save()
         User.operations.activate(admin.user.id)
         return JSON.parse(fs.readFileSync(this._file, 'utf8'))
