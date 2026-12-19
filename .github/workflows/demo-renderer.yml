@@ -41,7 +41,7 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Unit tests
-        run: npm test
+        run: npm run test:unit
 
       - name: Demo gateway tests
         run: npm run test:demo
