@@ -19,6 +19,14 @@ import {
   User,
 } from '../../index.js'
 
+// Caches rebuilt from the site files. Each has a version in the shared
+// store: an instance that changes what a cache is built from bumps it, and
+// every instance rebuilds its copy before its next request (sync()).
+const CACHES = ['posts', 'structure', 'references', 'thumbs']
+
+// a process lock outlives a crashed instance for this long at most
+const PROCESS_LOCK_TTL = 60 * 60 * 1000
+
 let singleton = Symbol()
 let singletonEnforcer = Symbol()
 
@@ -35,8 +43,13 @@ class Manager {
   }
 
   async init() {
-    this._processesRunning = {}
     this.events = {}
+    this._versions = {}
+    for (const name of CACHES) {
+      this._versions[name] = coreUtils.shared.version(name)
+    }
+    this._listStale = false
+    this._syncing = null
 
     // Compatibility for abe version < 3.2.
     // It's possible to reference html from any directory
@@ -226,7 +239,7 @@ class Manager {
         console.log('Assets have been synchronized: ' + f)
       } else {
         this.getKeysFromSelect()
-        this.updateStructureAndTemplates()
+        this.changed('structure')
         if (typeof this.lserver != 'undefined') {
           tinylr.changed(f)
         }
@@ -248,7 +261,7 @@ class Manager {
 
     const handlePartialFile = (f) => {
       this.getKeysFromSelect()
-      this.updateStructureAndTemplates()
+      this.changed('structure')
       if (typeof this.lserver != 'undefined') {
         tinylr.changed(f)
       }
@@ -268,7 +281,7 @@ class Manager {
     }
 
     const handleStructureChange = () => {
-      this.updateStructureAndTemplates()
+      this.changed('structure')
       this.events.structure.emit('update')
     }
 
@@ -424,7 +437,7 @@ class Manager {
   }
 
   addThumbsToList(thumb) {
-    if (this._thumbs) this._thumbs.push(thumb)
+    this.changed('thumbs')
   }
 
   getReferences() {
@@ -443,7 +456,7 @@ class Manager {
 
   updateReferences(referenceName) {
     var references = cmsReference.reference.getFiles()
-    if (referenceName && references[referenceName])
+    if (referenceName && this._references && references[referenceName])
       this._references[referenceName] = references[referenceName]
     else this._references = references
 
@@ -452,6 +465,58 @@ class Manager {
 
   getList() {
     return this._list
+  }
+
+  /**
+   * Rebuild the caches another instance (or process) has changed since the
+   * last call. The server runs it before each request.
+   */
+  sync() {
+    if (this._versions == null) return Promise.resolve()
+    if (this._syncing == null) {
+      this._syncing = this._sync().finally(() => {
+        this._syncing = null
+      })
+    }
+    return this._syncing
+  }
+
+  async _sync() {
+    for (const name of CACHES) {
+      const version = coreUtils.shared.version(name)
+      if (version !== this._versions[name]) {
+        this._versions[name] = version
+        this._invalidate(name)
+      }
+    }
+    if (this._listStale) {
+      this._listStale = false
+      await this.updateList()
+    }
+  }
+
+  _invalidate(name) {
+    if (name === 'posts') this._listStale = true
+    else if (name === 'structure') this.updateStructureAndTemplates()
+    else if (name === 'references') this._references = null
+    else if (name === 'thumbs') this._thumbs = null
+  }
+
+  /**
+   * Record that what a cache is built from has changed, so that every
+   * instance rebuilds it. For 'posts', call it once this instance's list
+   * already holds the change.
+   * @param {String} name one of CACHES
+   */
+  changed(name) {
+    const version = coreUtils.shared.bump(name)
+    // not initialized (command line, tests): nothing cached here
+    if (this._versions == null) return
+    // another instance changed it too since our last sync: rebuild ours
+    const missed = version !== this._versions[name] + 1
+    this._versions[name] = version
+    if (name !== 'posts') this._invalidate(name)
+    else if (missed) this._listStale = true
   }
 
   getListWithStatusOnFolder(status, subPath = '') {
@@ -546,6 +611,7 @@ class Manager {
 
     this._list.sort(coreUtils.sort.predicatBy('date', -1))
     this.historize(index)
+    this.changed('posts')
   }
 
   /**
@@ -587,6 +653,7 @@ class Manager {
   removePostFromList(postUrl) {
     const docPath = cmsData.utils.getDocRelativePathFromPostUrl(postUrl)
     this._list = coreUtils.array.removeByAttr(this._list, 'path', docPath)
+    this.changed('posts')
   }
 
   /**
@@ -595,8 +662,12 @@ class Manager {
    * @return {Array} Array of objects representing the posts including their revisions
    */
   async updateList() {
+    // a change made while the list loads bumps the version again
+    const version = coreUtils.shared.version('posts')
+    this._listStale = false
     this._list = await cmsData.revision.getAllWithKeys(this._whereKeys)
     this._list.sort(coreUtils.sort.predicatBy('date', -1))
+    if (this._versions != null) this._versions.posts = version
     console.log('Manager updated')
   }
 
@@ -642,23 +713,20 @@ class Manager {
     }
   }
 
+  /**
+   * Take the lock of a process for this site, shared by every instance.
+   * @return {Boolean} false when the process already runs somewhere
+   */
   addProcess(name) {
-    this._processesRunning[name] = true
+    return coreUtils.shared.lock(`process:${name}`, PROCESS_LOCK_TTL)
   }
 
   removeProcess(name) {
-    delete this._processesRunning[name]
+    coreUtils.shared.unlock(`process:${name}`)
   }
 
   isProcessRunning(name) {
-    if (
-      this._processesRunning[name] !== null &&
-      this._processesRunning[name] === true
-    ) {
-      return true
-    } else {
-      return false
-    }
+    return coreUtils.shared.isLocked(`process:${name}`)
   }
 
   getActivities() {

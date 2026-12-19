@@ -1,6 +1,6 @@
 {
   "require": [
-    "./tests/setup-users.js"
+    "./tests/setup-stores.js"
   ],
   "recursive": true,
   "exit": true

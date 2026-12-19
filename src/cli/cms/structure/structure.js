@@ -1,4 +1,4 @@
-import {coreUtils} from '../../index.js'
+import {coreUtils, Manager} from '../../index.js'
 import fs from 'fs-extra'
 import path from 'path'
 
@@ -7,6 +7,7 @@ export function editStructure(type, folderPath, oldFolderPath = null) {
   else if (type === 'rename')
     coreUtils.file.renameFolder(oldFolderPath, folderPath)
   else coreUtils.file.removeFolder(folderPath)
+  Manager.instance.changed('structure')
 
   return folderPath
 }

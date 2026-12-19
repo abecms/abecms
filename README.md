@@ -129,6 +129,7 @@ See the documentation below for details
 
 - [abe tags template integration](docs/abe-tags.md)
 - [abe attributes](docs/abe-attributes.md)
+- [several instances of a site](docs/abe-instances.md)
 - [abe handlebars variables](docs/abe-handlebars-variables.md)
 - [abe handlebars helpers](docs/abe-handlebars-helpers.md)
 

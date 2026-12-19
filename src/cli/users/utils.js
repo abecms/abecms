@@ -1,6 +1,4 @@
 import crypto from 'crypto'
-import path from 'path'
-import fse from 'fs-extra'
 import owasp from 'owasp-password-strength-test'
 import bcrypt from 'bcryptjs'
 import Cookies from 'cookies'
@@ -407,35 +405,22 @@ export function getUserWorkflow(status) {
   return flows
 }
 
-const loginAttempts = new Map()
-
 /**
- * In-process login rate limit, keyed on the client and the username.
- * Resolves to {remaining} like the previous Redis limiter, and never fails
- * open.
+ * Login rate limit, keyed on the client and the username, counted in the
+ * shared store so that it holds across instances. Resolves to {remaining}
+ * like the previous Redis limiter.
  */
 export function loginLimitTry(key) {
   var limiterConfig = config.users.limiter || {}
   var duration = limiterConfig.duration || 15 * 60 * 1000
   var max = limiterConfig.max || 10
-  var now = Date.now()
-
-  for (var [k, entry] of loginAttempts) {
-    if (entry.reset <= now) loginAttempts.delete(k)
-  }
-
-  var entry = loginAttempts.get(key)
-  if (entry == null) {
-    entry = {count: 0, reset: now + duration}
-    loginAttempts.set(key, entry)
-  }
-  entry.count++
+  var {count, reset} = coreUtils.shared.hit(`login:${key}`, duration)
 
   return Promise.resolve({
     total: max,
     // the attempt being checked counts once it is over the limit
-    remaining: Math.max(0, max - entry.count + 1),
-    reset: entry.reset,
+    remaining: Math.max(0, max - count + 1),
+    reset: reset,
   })
 }
 
@@ -445,7 +430,7 @@ export function loginLimitKey(req) {
 }
 
 export function resetLoginLimit(key) {
-  loginAttempts.delete(key)
+  coreUtils.shared.resetHits(`login:${key}`)
 }
 
 /**
@@ -460,50 +445,25 @@ export function getGravatarImage(email, args) {
   return (BASE_URL + coreUtils.text.md5(email) + args).trim()
 }
 
-/**
- * getActivity()
- * @param  {[type]} email [description]
- * @param  {[type]} args  [description]
- * @return {[type]}       [description]
- */
-export function getActivity() {
-  const pathToActivity = path.join(config.root, config.users.activity.path)
-
-  if (config.users.enable && config.users.activity.active) {
-    if (fse.existsSync(path.join(pathToActivity, 'activity.json'))) {
-      const acArray = coreUtils.file.getJson(
-        path.join(pathToActivity, 'activity.json'),
-      )
-      return acArray
-    }
-  }
-
-  return []
+function activityEnabled() {
+  return config.users.enable && config.users.activity.active
 }
 
+/**
+ * The back office activity log, oldest first, shared by every instance.
+ * @return {Object[]}
+ */
+export function getActivity() {
+  return activityEnabled() ? coreUtils.shared.activities() : []
+}
+
+/**
+ * Append to the activity log, which keeps users.activity.history entries.
+ * @param  {Object} activity
+ * @return {Object[]} the log, oldest first
+ */
 export function addActivity(activity) {
-  const pathToActivity = path.join(config.root, config.users.activity.path)
-  const pathToActivityFile = path.join(pathToActivity, 'activity.json')
-  const acArray = getActivity()
-
-  if (acArray.length >= config.users / activity.history) acArray.shift()
-  acArray.push(activity)
-
-  if (config.users.enable && config.users.activity.active) {
-    fse.exists(pathToActivityFile, function (exists) {
-      if (!exists) {
-        fse.mkdir(path.join(pathToActivity), function () {
-          fse.writeJson(pathToActivityFile, acArray, function (err) {
-            if (err) console.log('save activity error: ', err)
-          })
-        })
-      } else {
-        fse.writeJson(pathToActivityFile, acArray, function (err) {
-          if (err) console.log('save activity error: ', err)
-        })
-      }
-    })
-  }
-
-  return acArray
+  if (!activityEnabled()) return []
+  coreUtils.shared.addActivity(activity, config.users.activity.history || 0)
+  return coreUtils.shared.activities()
 }

@@ -11,13 +11,12 @@ function prepend(value, array) {
 
 var abeProcess = function (name, args = [], callback) {
   args = prepend(`ABE_WEBSITE=${config.root}`, args)
-  args = prepend(`ABECMS_PATH=${import.meta.dirname}/../../../dist`, args)
+  args = prepend(`ABECMS_PATH=${import.meta.dirname}/../..`, args)
 
-  if (Manager.instance.isProcessRunning(name)) {
+  // one run at a time for the site, whatever the instance
+  if (!Manager.instance.addProcess(name)) {
     return false
   }
-
-  Manager.instance.addProcess(name)
 
   var proc
   var file = `${import.meta.dirname}/../../cli/process/${name}.js`
@@ -42,6 +41,8 @@ var abeProcess = function (name, args = [], callback) {
   }
 
   if (typeof proc !== 'undefined' && proc !== null) {
+    // released even when the process dies without its exit message
+    proc.on('exit', () => Manager.instance.removeProcess(name))
     proc.on('message', function (data) {
       var data = JSON.parse(data)
       callback(data)

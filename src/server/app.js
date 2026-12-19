@@ -46,6 +46,7 @@ import {
   middleLiveReload,
 } from './middlewares/index.js'
 import {doubleCsrfProtection, attachCsrfToken} from './middlewares/csrf.js'
+import {SharedSessionStore} from './middlewares/sessionStore.js'
 
 import getHome from './routes/get-main.js'
 import {ensureSecrets, SECRETS_FILE} from '../cli/core/config/secrets.js'
@@ -145,8 +146,14 @@ app.use(
     saveUninitialized: true,
     cookie: {secure: config.cookie.secure},
     proxy: true,
+    // shared by every instance of the site, unlike the default MemoryStore
+    store: new SharedSessionStore(),
   }),
 )
+// rebuild the caches another instance has changed (one SQLite read)
+app.use((req, res, next) => {
+  Manager.instance.sync().then(() => next(), next)
+})
 app.use(passport.initialize())
 app.use(passport.session())
 app.use(
