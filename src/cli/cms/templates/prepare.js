@@ -206,7 +206,6 @@ export function addAbeSourceComment(template, json) {
         `<!-- \\[\\[${keys[i]}\\]\\][\\s\\S]*?-->`,
         'g'
       )
-      var regexEachKey = new RegExp(`{{#each ${keys[i]}}}`, 'g')
       template = template.replace(replaceEach, '')
 
       var patAttrSource = new RegExp(

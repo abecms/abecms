@@ -1,9 +1,5 @@
 /*global document, top, $, location, confirm, alert */
 import Nanoajax from 'nanoajax'
-import qs from 'qs'
-import {Promise} from 'bluebird'
-import extend from 'extend'
-import on from 'on'
 
 export default class TaskRepublish {
   constructor() {

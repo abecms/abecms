@@ -15,7 +15,6 @@ var eventOnGeneratePost = function(data) {
   this.write('data: }\n\n')
 }
 
-var count = 0
 var route = function(req, res) {
   // if event-stream
   if (req.accepts('text/event-stream')) {

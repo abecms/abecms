@@ -417,7 +417,3 @@ var usersList = {
 
 export default usersList
 
-// var userListEle = document.querySelector('.user-list');
-// if(typeof userListEle !== 'undefined' && userListEle !== null) {
-//   usersList.init(userListEle)
-// }

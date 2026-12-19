@@ -1,8 +1,6 @@
-import fs from 'fs-extra'
-import path from 'path'
 import pkg from '../../../package'
 
-import {Manager, cmsStructure, coreUtils, config, Handlebars} from '../../cli'
+import {Manager, cmsStructure, coreUtils, config} from '../../cli'
 
 /**
  * This route returns the structure as HTML
@@ -16,12 +14,6 @@ var route = async function(req, res) {
   manager.list = Manager.instance.getStructureAndTemplates()
   manager.config = JSON.stringify(config)
 
-  var isHome = true
-  var jsonPath = null
-  var linkPath = null
-  var template = null
-  var fileName = null
-  var folderPath = null
   var structure = Manager.instance.getStructureAndTemplates().structure
 
   var s2 = await cmsStructure.structure.list(Manager.instance.pathStructure)

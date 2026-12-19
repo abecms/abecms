@@ -2,7 +2,7 @@ import pkg from '../../../../../package'
 import fs from 'fs-extra'
 import path from 'path'
 
-import {coreUtils, config, Handlebars, User} from '../../../../cli'
+import {coreUtils, config, Handlebars} from '../../../../cli'
 
 var route = function route(req, res) {
   var resHtml = ''

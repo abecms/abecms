@@ -1,6 +1,5 @@
 import fs from 'fs-extra'
 import crypto from 'crypto'
-import nodemailer from 'nodemailer'
 import path from 'path'
 
 import {coreUtils, config, Handlebars, User} from '../../../../cli'
@@ -29,7 +28,6 @@ function showHtml(res, req, info) {
 }
 
 var route = function route(req, res) {
-  var html
   if (typeof req.query.email !== 'undefined' && req.query.email !== null) {
     User.utils.findByEmail(req.query.email, function(err, user) {
       if (err) {

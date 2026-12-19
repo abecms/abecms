@@ -5,7 +5,6 @@ import {Promise} from 'bluebird'
 import slug from 'slugify'
 import inquirer from 'inquirer'
 import clc from 'cli-color'
-import Surge from 'surge'
 
 import {config, Manager, coreUtils, cmsThemes, User} from '../../'
 

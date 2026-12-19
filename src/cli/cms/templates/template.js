@@ -10,7 +10,6 @@ import {
   cmsTemplates,
   cmsOperations
 } from '../../'
-import * as sourceAttr from '../../cms/editor/handlebars/sourceAttr'
 
 export function getTemplatesAndPartials(templatesPath, partialsPath) {
   let allFiles = []
@@ -140,7 +139,6 @@ export function includePartials(text, json) {
           if (duplicateImports[f] != null) {
             var tmpFile = fs.readFileSync(f, 'utf8')
             var regAbe = /{{abe .*key=[\'|\"](.*?)[\'|\"].*}}/g
-            var matches = tmpFile.match(regAbe)
             var match
             while ((match = regAbe.exec(tmpFile)) !== null) {
               if (match[1] != null) {
@@ -312,15 +310,10 @@ export function recurseWhereVariables(where) {
   var arRight
   switch (where.operator) {
     case 'AND':
-      arLeft = cmsTemplates.template.recurseWhereVariables(where.left)
-      arRight = cmsTemplates.template.recurseWhereVariables(where.right)
-      return arLeft.concat(arRight)
-      break
     case 'OR':
       arLeft = cmsTemplates.template.recurseWhereVariables(where.left)
       arRight = cmsTemplates.template.recurseWhereVariables(where.right)
       return arLeft.concat(arRight)
-      break
     default:
       ar = getVariablesInWhere(where)
       break
@@ -531,7 +524,6 @@ export function autoCreatePostFromTemplates(templatePaths) {
   var p = new Promise((resolve) => {
     Array.prototype.forEach.call(templatePaths, (templatePath) => {
       fs.readFile(templatePath.path,'utf8', function read(err, data) {
-        var isEditable = true
         if(err) console.log("Error getStructureAndTemplates() : ", err)
         var templateTag = cmsData.regex.getTagAbeWithType(data, 'template')
         if(templateTag.length > 0) {
@@ -539,7 +531,6 @@ export function autoCreatePostFromTemplates(templatePaths) {
           if(templateTagAttrs['auto-create'] != null && JSON.parse(templateTagAttrs['auto-create'].toLowerCase()) === true) {
             autoCreatePostFromTemplates.push({data, templatePath: templatePath.path})
           }
-          if(templateTagAttrs.editable != null && templateTagAttrs.editable === false) isEditable = false
         }
         if(++index === templatePaths.length) {
           Array.prototype.forEach.call(autoCreatePostFromTemplates, (template) => {

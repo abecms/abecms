@@ -11,8 +11,6 @@ export function getAbeTags() {
 
 export let abeTag = /({{abe .*?[\s\S].*?['|"] *}})/g
 
-// export let abePattern = /(--->(\*\/)?{{abe.*?type=[\'|\"][text|rich|textarea|code]+[\'|\"][\s\S].*?}})/g
-// export let abeAsTagPattern = /({{abe.*?type=[\'|\"][text|rich|textarea|code]+[\'|\"][\s\S].*?}})/g
 
 // pattern to detect every abe tags
 //var patt = /abe [^{{}}]+?(?=\}})/g
@@ -33,8 +31,6 @@ export function abeAsTagPattern() {
 }
 
 // This pattern finds all abe tags enclosed in a HTML tag attribute
-// export let abeAsAttributePattern = /( [A-Za-z0-9\-\_]+=["|']{1}{{abe.*?}})/g;
-// export let abeAsAttributePattern = /( [A-Za-z0-9\-\_]+=["|']{1})(.*?)({{abe.*?}})/g
 export let abeAsAttributePattern = /( [A-Za-z0-9\-\_]+=["|']{1})([^=]*?)({{abe .*?["|'| ]}})["|']/g
 
 // This pattern finds all {{#each ...}}...{{/each}} blocks
@@ -67,23 +63,6 @@ export function getAttr(str, attr) {
  * @param  {String} params g,m,i
  * @return {Object} RegExp
  */
-export function getAllAbeHtmlTag(str) {
-  var res = []
-  var pattern = abePattern()
-  var matches = str.match(pattern)
-  Array.prototype.forEach.call(matches, match => {
-    res.push(match)
-  })
-
-  return res
-}
-
-/**
- * escape a regex
- * @param  {String} str
- * @param  {String} params g,m,i
- * @return {Object} RegExp
- */
 export function escapeTextToRegex(str, params) {
   str = str.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')
   return new RegExp(str, params)
@@ -107,15 +86,6 @@ export function isSingleAbe(str, text) {
     str.indexOf('{{/') < 0 &&
     str.indexOf('{{/each') < 0
   )
-}
-
-/**
- * Test if a string don't contains string key from ABE block statement
- * @param  {String}  str string to test
- * @return {Boolean} true = this is not a block content
- */
-export function getEachParentKey(str) {
-  return getAttr(str, 'key').split('.')[0]
 }
 
 /**

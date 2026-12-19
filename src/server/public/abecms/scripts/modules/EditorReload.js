@@ -1,6 +1,5 @@
 /*global document, window, json */
 
-import Handlebars from 'handlebars'
 import Nanoajax from 'nanoajax'
 import qs from 'qs'
 import Json from '../modules/EditorJson'
@@ -71,31 +70,7 @@ export default class Reload {
       document.querySelector('#page-template').getAttribute('data-iframe-src')
     )
 
-    //var hasNotWritten = true
-
-    //var initIframe = function() {
-    // var doc = iframe.contentWindow.document
-    // str = str.replace(/<\/head>/, '<base href="/" /></head>')
-    // doc.open('text/html', 'replace')
-    // doc.write(str)
-    // hasNotWritten = false
-    // doc.close()
-    // setTimeout(function() {
-    //   var iframeDoc = IframeDocument('#page-template')
-    //   if (
-    //     typeof iframeDoc !== 'undefined' &&
-    //     iframeDoc !== null &&
-    //     typeof iframeDoc.body !== 'undefined' &&
-    //     iframeDoc.body !== null
-    //   ) {
-    //     iframeDoc.body.scrollTop = scrollTop
-    //   }
-    // }, 1000)
-    //}
-
     iframe.onload = function() {
-      //if (!hasNotWritten) return
-      //initIframe()
       setTimeout(function() {
         parent.classList.remove('reloading')
       }, 250)

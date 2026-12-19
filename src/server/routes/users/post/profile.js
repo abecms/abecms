@@ -44,7 +44,7 @@ var route = function(req, res) {
   delete body['repeat-password']
   body.id = user.id
 
-  var resultUpdate = User.operations.update(body)
+  User.operations.update(body)
   req.flash('info', 'Profile updated')
   return res.redirect('/abe/users/profile')
 }

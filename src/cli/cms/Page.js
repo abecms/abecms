@@ -1,5 +1,5 @@
 import Handlebars from 'handlebars'
-import {abeEngine, cmsData, cmsTemplates, config, abeExtend, Manager} from '../'
+import {abeEngine, cmsData, cmsTemplates, config, abeExtend} from '../'
 
 /**
  * Page class

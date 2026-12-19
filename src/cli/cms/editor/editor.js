@@ -1,14 +1,5 @@
-import {Promise} from 'bluebird'
-import path from 'path'
 
-import {
-  coreUtils,
-  cmsData,
-  cmsEditor,
-  abeEngine,
-  cmsTemplates,
-  abeExtend
-} from '../../'
+import {cmsData, cmsEditor, abeEngine, cmsTemplates, abeExtend} from '../../'
 
 /**
  * updates the tag value depending on its structure

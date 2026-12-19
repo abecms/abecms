@@ -108,17 +108,6 @@ export function getDocPathFromLinkStatusDate(jsonData) {
 }
 
 /**
- * Remove the date revision from the jsonPath and returns the doc full path (which is the published json)
- * ex. jsonPath = /Users/grg/programmation/git/abetesttheme/data/fr/test-abe-d20170418T130602280Z.json
- * return /Users/grg/programmation/git/abetesttheme/data/fr/test.json
- * @param  {[type]} jsonPath [description]
- * @return {[type]}          [description]
- */
-export function getDocPath(jsonPath) {
-  return cmsData.fileAttr.delete(jsonPath)
-}
-
-/**
  * Remove the date revision from the jsonPath and returns the doc relative path (which is the published json)
  * ex. jsonPath = /Users/grg/programmation/git/abetesttheme/data/fr/test-abe-d20170418T130602280Z.json
  * return fr/test.json
@@ -163,19 +152,3 @@ export function getPostRelativePath(jsonPath) {
   return getDocRelativePath(jsonPath).replace(extension, templateExtension)
 }
 
-/**
- * Remove the date revision from the jsonPath and returns the URL absolute path of the published post)
- * ex. jsonPath = /Users/grg/programmation/git/abetesttheme/data/fr/test-abe-d20170418T130602280Z.json
- * return fr/test.html
- * @param  {[type]} jsonPath [description]
- * @return {[type]}          [description]
- */
-export function getPostUrl(jsonPath) {
-  const extension = '.json'
-  const templateExtension = '.' + config.files.templates.extension
-
-  return path.join(
-    '/',
-    getPostRelativePath(jsonPath).replace(extension, templateExtension)
-  )
-}

@@ -1,8 +1,7 @@
 import path from 'path'
-import mkdirp from 'mkdirp'
 import fs from 'fs'
 
-import {abeExtend, coreUtils, cmsData, config, Manager} from '../../'
+import {abeExtend, coreUtils, cmsData, Manager} from '../../'
 
 export function getAbeMeta(fileObject, json) {
   if (json.name != null) {
@@ -77,28 +76,6 @@ export async function get(pathJson) {
 
   json = abeExtend.hooks.instance.trigger('afterGetJson', json)
   return json
-}
-
-export function getFilesByType(pathFile, type = null) {
-  const extension = '.' + config.files.templates.extension
-  let result = []
-
-  try {
-    var directory = fs.lstatSync(pathFile)
-    if (!directory.isDirectory()) {
-      mkdirp.sync(pathFile)
-    }
-  } catch (e) {
-    mkdirp.sync(pathFile)
-  }
-  const files = coreUtils.file.getFilesSync(pathFile, true, extension)
-
-  Array.prototype.forEach.call(files, file => {
-    var val = cmsData.fileAttr.get(file).s
-    if (type === null || val === type) result.push(file)
-  })
-
-  return result
 }
 
 export function getFileObject(relativePath, json) {
