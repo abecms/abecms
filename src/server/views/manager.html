@@ -1,11 +1,8 @@
 {{#extend "layout"}}
 
   {{#content "head" mode="append"}}
-    <style>
-      table.dataTable thead .sorting:before, table.dataTable thead .sorting_asc:before, table.dataTable thead .sorting_desc:before, table.dataTable thead .sorting_asc_disabled:before, table.dataTable thead .sorting_desc_disabled:before {
-        margin-right: 5px;
-      }
-    </style>
+    <link rel="stylesheet" href="/abecms/ui/post-list.css">
+    <script nonce="{{cspNonce}}" type="module" src="/abecms/ui/post-list.js"></script>
   {{/content}}
 
   {{#content "breadcrumbs"}}
@@ -20,11 +17,8 @@
   {{/content}}
 
   {{#content "bottom-scripts" mode="append"}}
-    <script nonce="{{cspNonce}}" type="text/javascript" src="/abecms/vendors/jquery-datatables/jquery.dataTables.min.js"></script>
-    <script nonce="{{cspNonce}}" type="text/javascript" src="/abecms/vendors/jquery-datatables/dataTables.bootstrap4.min.js"></script>
     <!-- [pageHTML]
       {{{pageHtml}}}
     [pageHTML] -->
   {{/content}}
 {{/extend}}
-

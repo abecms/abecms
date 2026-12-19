@@ -8,3 +8,4 @@ src/server/public/abecms/css/
 tests/**/fixtures/
 tests/demo/
 **/*.min.js
+src/server/public/abecms/ui/

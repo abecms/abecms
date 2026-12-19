@@ -87,6 +87,8 @@ var html = createHandlebars({
     ifCond: ifCond,
     isAuthorized: isAuthorized,
     cspNonce: cspNonce,
+    // a value as JSON, for a data-props attribute: {{json value}} escapes it
+    json: (value) => JSON.stringify(value ?? null),
   },
   partialsDir: partialsDir,
 })
