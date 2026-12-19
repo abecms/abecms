@@ -6,8 +6,8 @@ at a time. The new screens are written in React with
 as *islands*: the page is still rendered by Express and Handlebars, and a React
 component takes over one element of it.
 
-Migrated so far: the post list of the manager (`/abe/editor`), which replaces
-DataTables.
+Migrated so far: the post list of the manager (`/abe/editor`) and the members
+(`/abe/users/list`), which both used DataTables.
 
 ## Layout
 
@@ -24,15 +24,17 @@ src/server/ui/
       main.tsx           entry: mount('<name>', Component)
 ```
 
-The build writes `src/server/public/abecms/ui/<name>.js` and `<name>.css`
-(ignored by git, built by `npm run build:front` and by `postinstall`).
+The build writes `src/server/public/abecms/ui/<name>.js` for each island,
+`ui.css` for the styles they all share (`src/styles.css`, which the islands do
+not import) and `chunks/` for the code they share (React, Radix...). The
+folder is ignored by git and built by `npm run build:front` and by
+`postinstall`.
 
 ## Adding an island
 
 1. Create `src/server/ui/src/islands/<name>/main.tsx`:
 
    ```tsx
-   import '@/styles.css'
    import {mount} from '@/lib/mount'
    import {MyScreen} from './my-screen'
 
@@ -45,7 +47,7 @@ The build writes `src/server/public/abecms/ui/<name>.js` and `<name>.css`
 
    ```hbs
    {{#content "head" mode="append"}}
-     <link rel="stylesheet" href="/abecms/ui/<name>.css">
+     <link rel="stylesheet" href="/abecms/ui/ui.css">
      <script nonce="{{cspNonce}}" type="module" src="/abecms/ui/<name>.js"></script>
    {{/content}}
 

@@ -15,6 +15,7 @@ export function add(newUser) {
     return {
       xssError: 1,
       success: 0,
+      message: 'invalid characters',
     }
   }
   var sameEmail = User.utils.checkSameEmail(newUser)
@@ -22,6 +23,7 @@ export function add(newUser) {
     return {
       emailTaken: 1,
       success: 0,
+      message: 'Email address already exists',
     }
   }
 

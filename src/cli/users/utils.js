@@ -53,34 +53,25 @@ export function commonPassword(data) {
       ? owaspConfig.mostCommon
       : true
   var mostCommonPassword = config.users.mostCommonPassword
-  owasp.tests.required.push(function (password) {
-    if (
-      mostCommon &&
-      coreUtils.array.contains(mostCommonPassword, password.toLowerCase())
-    ) {
-      return 'the password used is too common.'
+  var password = String(data.password ?? '')
+  var username = String(data.username ?? '').toLowerCase()
+
+  // owasp's own tests, then ours; ours are not added to owasp.tests, which is
+  // shared by every call and would keep the usernames of the previous ones
+  var res = owasp.test(password)
+  var lower = password.toLowerCase()
+  if (mostCommon && coreUtils.array.contains(mostCommonPassword, lower)) {
+    res.errors.push('the password used is too common.')
+  }
+  if (sameAsUser && username !== '') {
+    if (lower === username) {
+      res.errors.push('username and password must be different.')
+    } else if (lower === username.split('').reverse().join('')) {
+      res.errors.push(
+        'username and password must be different, not just inverted.',
+      )
     }
-  })
-
-  var currentUserName = data.username
-  owasp.tests.required.push(function (password) {
-    var username = currentUserName
-    var shouldTest = sameAsUser
-
-    if (shouldTest) {
-      if (password.toLowerCase() === username.toLowerCase()) {
-        return 'username and password must be different.'
-      }
-      if (
-        password.toLowerCase() ===
-        username.toLowerCase().split('').reverse().join('')
-      ) {
-        return 'username and password must be different, not just inverted.'
-      }
-    }
-  })
-
-  var res = owasp.test(data.password)
+  }
 
   if (
     typeof res.errors !== 'undefined' &&
@@ -360,6 +351,22 @@ export function canManageUsers(user) {
 
 export function getAll() {
   return User.manager.instance.get()
+}
+
+/**
+ * What the back office may show of a user: never the password hash, the
+ * token version or the saved searches.
+ * @param {any} user
+ */
+export function publicUser(user) {
+  return {
+    id: user.id,
+    username: user.username ?? '',
+    name: user.name ?? '',
+    email: user.email ?? '',
+    role: user.role?.name ?? user.role ?? '',
+    actif: parseInt(user.actif) === 1 ? 1 : 0,
+  }
 }
 
 export function getUserWorkflow(status) {

@@ -88,6 +88,8 @@ var route = function (router, req, res, next) {
   var tmp = template({
     urls: urls,
     user: res.user,
+    // the layout prints it for the scripts that post
+    csrfToken: res.locals.csrfToken,
     config: config,
     roles: config.users.roles,
     workflow: config.users.workflow,

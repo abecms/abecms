@@ -17,9 +17,23 @@ var route = function route(req, res) {
   var template = Handlebars.compile(resHtml)
 
   var roles = config.users.roles
+  var allowed = (route) =>
+    User.utils.isUserAllowedOnRoute(res.user?.role?.workflow, route)
   var tmp = template({
-    users: User.utils.getAll(),
+    members: {
+      users: User.utils.getAll().map(User.utils.publicUser),
+      roles: roles.map((role) => role.name),
+      currentUserId: res.user?.id ?? null,
+      can: {
+        add: allowed('/abe/users/add'),
+        update: allowed('/abe/users/update'),
+        remove: allowed('/abe/users/remove'),
+        activate: allowed('/abe/users/activate'),
+      },
+    },
     user: res.user,
+    // the layout prints it for the scripts that post
+    csrfToken: res.locals.csrfToken,
     config: config,
     roles: roles,
     isMembers: true,
