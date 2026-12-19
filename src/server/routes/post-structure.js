@@ -1,3 +1,4 @@
+import fs from 'fs'
 import path from 'path'
 
 import {config, cmsStructure, coreUtils} from '../../cli/index.js'
@@ -13,6 +14,10 @@ function structureFolder(value) {
   return path.join(config.structure.url, path.relative(base, target))
 }
 
+const exists = (folder) => fs.existsSync(path.join(config.root, folder))
+
+// Answers the structure's folders after the change, so that the back office
+// shows what is on disk
 var route = function (req, res) {
   if (typeof res._header !== 'undefined' && res._header !== null) return
 
@@ -28,9 +33,30 @@ var route = function (req, res) {
   ) {
     return res.status(400).json({success: 0, message: 'invalid folder'})
   }
+  if (type === 'add' && exists(folderPath)) {
+    return res.status(409).json({success: 0, message: 'this folder exists'})
+  }
+  if (type === 'rename' && !exists(oldFolderPath)) {
+    return res.status(404).json({success: 0, message: 'no such folder'})
+  }
+  if (type === 'rename' && exists(folderPath)) {
+    return res.status(409).json({success: 0, message: 'this folder exists'})
+  }
+  if (type === 'remove' && !exists(folderPath)) {
+    return res.status(404).json({success: 0, message: 'no such folder'})
+  }
 
-  cmsStructure.structure.editStructure(type, folderPath, oldFolderPath)
-  res.json({success: 1})
+  try {
+    cmsStructure.structure.editStructure(type, folderPath, oldFolderPath)
+  } catch (error) {
+    return res.status(500).json({success: 0, message: error.message})
+  }
+  res.json({
+    success: 1,
+    folders: cmsStructure.structure.folders(
+      path.join(config.root, config.structure.url),
+    ),
+  })
 }
 
 export default route

@@ -147,4 +147,12 @@
   :where([data-abe-ui], [data-slot]) :where(h1, h2, h3, h4, p, ul, ol, table) {
     margin: 0 !important;
   }
+  /* CoreUI writes in white on anything whose first class starts with bg- */
+  :where([data-abe-ui], [data-slot]) :where([class^='bg-']) {
+    color: inherit !important;
+  }
+  :where([data-abe-ui], [data-slot]) :where(ul, ol) {
+    padding: 0 !important;
+    list-style: none !important;
+  }
 }

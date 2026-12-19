@@ -7,7 +7,8 @@ as *islands*: the page is still rendered by Express and Handlebars, and a React
 component takes over one element of it.
 
 Migrated so far: the post list of the manager (`/abe/editor`) and the members
-(`/abe/users/list`), which both used DataTables.
+(`/abe/users/list`), which both used DataTables, and the structure editor
+(`/abe/structure`), which used fancytree.
 
 ## Layout
 
@@ -90,6 +91,13 @@ CoreUI ships utility classes marked `!important` with the same names as
 Tailwind's (`p-3`, `border`, `rounded`...). Tailwind's utilities are therefore
 generated `!important` too: in a cascade layer, they win over CoreUI's. Use
 Tailwind classes only inside islands, and no Bootstrap classes.
+
+CoreUI also styles some elements directly with unlayered rules: links,
+heading and paragraph margins, list padding, and the text of any element
+whose first class starts with `bg-`, which it turns white. `styles.css`
+resets those inside islands, `!important` and with no specificity, so that a
+Tailwind class on the element still wins. When an element in an island looks
+wrong only on the back office, look for such a rule first.
 
 When the last CoreUI screen is migrated, `styles.css` can import `tailwindcss`
 whole and drop the scoped reset, the `important` flag and the `z-[1100]`.

@@ -1,4 +1,6 @@
 import chai from 'chai'
+import fs from 'fs'
+import os from 'os'
 import path from 'path'
 import sinonChai from 'sinon-chai'
 chai.use(sinonChai)
@@ -23,5 +25,24 @@ describe('cmsStructure', function () {
     chai.expect(result).to.equal(folderPath)
     sinon.assert.calledOnce(coreUtils.file.removeFolder)
     coreUtils.file.removeFolder.restore()
+  })
+
+  it('cmsStructure.structure.folders() lists the folders as a sorted tree', function () {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'abe-structure-'))
+    try {
+      fs.mkdirSync(path.join(dir, 'fr', 'news'), {recursive: true})
+      fs.mkdirSync(path.join(dir, 'en'))
+      fs.mkdirSync(path.join(dir, '.git'))
+      fs.writeFileSync(path.join(dir, 'fr', 'void'), '')
+      chai.expect(cmsStructure.structure.folders(dir)).to.deep.equal([
+        {name: 'en', children: []},
+        {name: 'fr', children: [{name: 'news', children: []}]},
+      ])
+      chai
+        .expect(cmsStructure.structure.folders(path.join(dir, 'missing')))
+        .to.deep.equal([])
+    } finally {
+      fs.rmSync(dir, {recursive: true, force: true})
+    }
   })
 })
