@@ -5,7 +5,12 @@ default (`users.enable: true`).
 
 ## First start
 
-When a site has no `data/users/users.json` yet, AbeCMS creates an `admin`
+Users are stored in a SQLite database, `data/users/users.sqlite` by default
+(`users.database` in `abe.json`, relative to the site root). A site that
+still has a `data/users/users.json` is imported into it on first start; the
+JSON file is then renamed `users.json.migrated`.
+
+When the database has no user yet, AbeCMS creates an `admin`
 account with a random password and prints it **once** in the server log:
 
 ```
@@ -30,6 +35,13 @@ Sessions and login tokens are signed with two secrets, read in this order:
 Keep `.abe-secrets.json` out of version control. Every process serving the
 same site must use the same secrets; set the environment variables when you
 run more than one.
+
+## Sessions
+
+A login token lasts 7 days. Logging out revokes it at once, even if a copy
+of it was kept. Changing a password, a role or the active status revokes
+every token of that user (the user who changes their own password keeps
+their current session).
 
 ## Roles
 

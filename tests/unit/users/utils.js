@@ -168,6 +168,33 @@ describe('User.utils', function () {
     config.users.secret = secret
   })
 
+  it('User.utils.userFromToken', function () {
+    var secret = config.users.secret
+    config.users.secret = 'a-test-secret-that-is-long-enough-123456'
+    var user = Object.assign(JSON.parse(JSON.stringify(fixture.users))[0], {
+      actif: 1,
+    })
+    var revoked = sinon
+      .stub(User.manager.instance, 'isTokenRevoked')
+      .returns(false)
+    var stubFind = sinon.stub(User.manager.instance, 'findById').returns(user)
+    var decoded = User.utils.verifyToken(User.utils.createToken(user))
+
+    chai.expect(User.utils.userFromToken(decoded)).to.equal(user)
+    user.tokenVersion = 1
+    chai.expect(User.utils.userFromToken(decoded)).to.equal(null)
+    user.tokenVersion = 0
+    revoked.returns(true)
+    chai.expect(User.utils.userFromToken(decoded)).to.equal(null)
+    revoked.returns(false)
+    user.actif = 0
+    chai.expect(User.utils.userFromToken(decoded)).to.equal(null)
+    chai.expect(User.utils.userFromToken(null)).to.equal(null)
+
+    sinon.restore()
+    config.users.secret = secret
+  })
+
   it('User.utils.normalizeRoute and isAbeRestrictedUrl', function () {
     chai
       .expect(User.utils.normalizeRoute('/ABE//users/List?x=/abe/rest/'))
@@ -217,8 +244,8 @@ describe('User.utils', function () {
   })
 
   it('User.utils.findSync', function () {
-    var stubGet = sinon.stub(User.manager.instance, 'get')
-    stubGet.returns(JSON.parse(JSON.stringify(fixture.users)))
+    var stubFind = sinon.stub(User.manager.instance, 'findById')
+    stubFind.returns(JSON.parse(JSON.stringify(fixture.users))[0])
 
     // test
     var user = User.utils.findSync(1)
@@ -226,7 +253,7 @@ describe('User.utils', function () {
     chai.expect(user.username).to.equal('test')
 
     // unstub
-    sinon.assert.calledOnce(User.manager.instance.get)
+    sinon.assert.calledOnceWithExactly(User.manager.instance.findById, 1)
     sinon.restore()
   })
 

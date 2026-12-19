@@ -19,10 +19,8 @@ var middleware = function (req, res, next) {
     return
   }
 
-  var decoded = User.utils.decodeUser(req, res)
-  var user = decoded.iss != null ? User.utils.findSync(decoded.iss) : null
-  // a deactivated or deleted user loses access at once, token or not
-  if (user != null && user.actif !== 1) user = null
+  // a revoked token, or a deactivated or deleted user, loses access at once
+  var user = User.utils.userFromToken(User.utils.decodeUser(req, res))
   res.user = user
 
   if (!User.utils.isAbeRestrictedUrl(req.path)) {

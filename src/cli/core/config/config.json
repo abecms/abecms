@@ -118,6 +118,7 @@
   "users": {
     "enable": true,
     "path": "data/users/users.json",
+    "database": "data/users/users.sqlite",
     "secret": null,
     "forgotExpire": 60,
     "email": {
