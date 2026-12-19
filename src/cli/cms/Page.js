@@ -22,6 +22,26 @@ export default class Page {
     this._onlyHTML = onlyHTML
     this.template = template
 
+    // AST engine (config.templateEngine === 'ast'): one parse, one pass of
+    // edits, compiled template cached. Falls back to the regex pipeline below
+    // when Handlebars cannot parse the template.
+    if (config.templateEngine === 'ast') {
+      const entry = cmsTemplates.astPrepare.getCompiled(
+        template,
+        json,
+        this._onlyHTML,
+        (text) => cmsTemplates.insertDebugtoolUtilities(text, this._onlyHTML),
+      )
+      if (entry != null) {
+        this.template = entry.template
+        this.html = entry.compiled(json, {
+          data: {intl: config.intlData, config: config},
+        })
+        this._afterCompile(json)
+        return
+      }
+    }
+
     // Remove text with attribute "visible=false"
     this.template = cmsTemplates.prepare.removeHiddenAbeTag(this.template)
 
@@ -73,6 +93,10 @@ export default class Page {
     // I create the html page ! yeah !!!
     this.html = compiledTemplate(json, { data: { intl: config.intlData, config: config } })
 
+    this._afterCompile(json)
+  }
+
+  _afterCompile(json) {
     if (this._onlyHTML) {
       this.html = abeExtend.hooks.instance.trigger(
         'afterPageSaveCompile',
