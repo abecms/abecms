@@ -302,6 +302,38 @@ describe('User.utils', function () {
     chai.expect(res.success).to.be.equal(0)
   })
 
+  it('User.utils.commonPassword checks each user against its own name only', function () {
+    var strong = 'Vq8#rTz!4mLp@2wX'
+    // a password equal to the username is refused...
+    var first = User.utils.commonPassword({username: strong, password: strong})
+    chai.expect(first.success).to.be.equal(0)
+    // ...but the previous call's username must not be checked again
+    var second = User.utils.commonPassword({username: 'bob', password: strong})
+    chai.expect(second.success).to.be.equal(1)
+  })
+
+  it('User.utils.publicUser keeps only what the back office shows', function () {
+    var user = User.utils.publicUser({
+      id: 3,
+      username: 'jane',
+      name: 'Jane',
+      email: 'jane@example.test',
+      password: '$2a$10$hash',
+      tokenVersion: 4,
+      savedSearches: [{title: 'mine', search: 'jane'}],
+      role: {name: 'editor', workflow: 'editor'},
+      actif: '1',
+    })
+    chai.expect(user).to.deep.equal({
+      id: 3,
+      username: 'jane',
+      name: 'Jane',
+      email: 'jane@example.test',
+      role: 'editor',
+      actif: 1,
+    })
+  })
+
   it('User.utils.encryptPassword', function () {
     var stubGenSaltSync = sinon.stub(bcrypt, 'genSaltSync')
     stubGenSaltSync.returns(10)

@@ -99,6 +99,7 @@ var handlebars = html.handlebars
 handlebars.registerHelper(layouts(handlebars))
 // for the templates the routes compile themselves
 handlebars.registerHelper('cspNonce', cspNonce)
+handlebars.registerHelper('json', (value) => JSON.stringify(value ?? null))
 
 // I load the partials in Handlebars for the layout plugin
 var partials = path.join(import.meta.dirname, 'views/partials/')

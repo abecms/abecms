@@ -9,12 +9,17 @@ import tailwindcss from '@tailwindcss/vite'
 
 const root = import.meta.dirname
 const islands = path.join(root, 'src/islands')
-const input = Object.fromEntries(
-  fs
-    .readdirSync(islands, {withFileTypes: true})
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => [entry.name, path.join(islands, entry.name, 'main.tsx')]),
-)
+// every island, plus the styles they share as ui.css (the islands do not
+// import them: Vite would put them in the CSS of a shared chunk)
+const input = {
+  ui: path.join(root, 'src/styles.css'),
+  ...Object.fromEntries(
+    fs
+      .readdirSync(islands, {withFileTypes: true})
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => [entry.name, path.join(islands, entry.name, 'main.tsx')]),
+  ),
+}
 
 export default defineConfig({
   root,
@@ -29,7 +34,7 @@ export default defineConfig({
       input,
       output: {
         entryFileNames: '[name].js',
-        chunkFileNames: 'chunks/[name]-[hash].js',
+        chunkFileNames: 'chunks/shared-[hash].js',
         assetFileNames: '[name][extname]',
       },
     },

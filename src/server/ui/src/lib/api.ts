@@ -1,3 +1,5 @@
+import {plainMessage} from './messages'
+
 // Requests to the back office API. Writes carry the CSRF token the layout
 // prints in #globalCsrfToken; the server checks it on every non-GET request.
 
@@ -52,7 +54,7 @@ export async function operation(url: string, body?: Body) {
     },
   )
   if (!result || !result.success) {
-    throw new ApiError(result?.message || 'The operation failed')
+    throw new ApiError(plainMessage(result?.message || 'The operation failed'))
   }
   return result
 }
