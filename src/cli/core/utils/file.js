@@ -1,3 +1,4 @@
+// @ts-check
 import path from 'path'
 import fse from 'fs-extra'
 
@@ -40,8 +41,8 @@ export function getJson(pathJson) {
 
 /**
  * This method checks that the path leads to a file and return the content as UTF-8 content
- * @param  {string} path The path
- * @return {string}      The content of the UTF-8 file
+ * @param  {string} pathFile The path
+ * @return {string|null}    The content of the UTF-8 file, null when missing
  */
 export function getContent(pathFile) {
   var res = null
@@ -57,16 +58,17 @@ export function getContent(pathFile) {
  * synchronous fse walker to get folders with recursive option
  * @param  {String}  dirname   dir path
  * @param  {Boolean} recursive do we recurse in the subfolders
- * @param  {String}  filterExt extension or ''
- * @return {array}             array of pathfiles
+ * @return {{path: string, folders: any[]}[]} the folders, nested
  */
 export function getFoldersSync(dirname, recursive = true) {
+  /** @type {{path: string, folders: any[]}[]} */
   let items = []
   try {
     fse.readdirSync(dirname).map(function (fileName) {
       let pathFile = path.join(dirname, fileName)
       let stat = fse.statSync(pathFile)
       if (stat.isDirectory()) {
+        /** @type {{path: string, folders: any[]}} */
         let directory = {path: pathFile, folders: []}
         if (recursive) {
           directory.folders = coreUtils.file.getFoldersSync(pathFile, recursive)
@@ -79,42 +81,6 @@ export function getFoldersSync(dirname, recursive = true) {
   } catch (e) {
     return items
   }
-}
-
-/**
- * Promisified fse walker to get folders with recursive option
- * @param  {String}  dirname   dir path
- * @param  {Boolean} recursive do we recurse in the subfolders
- * @param  {String}  filterExt extension or ''
- * @return {array}             array of pathfiles
- */
-export function getFoldersAsync(dirname, recursive = true) {
-  let items = []
-  return fse
-    .readdirAsync(dirname)
-    .map(function (fileName) {
-      let pathFile = path.join(dirname, fileName)
-      return fse.statAsync(pathFile).then(function (stat) {
-        if (stat.isDirectory()) {
-          let directory = {path: pathFile, folders: []}
-
-          if (recursive) {
-            return coreUtils.file
-              .getFoldersAsync(pathFile, recursive)
-              .then(function (filesInDir) {
-                directory.folders = filesInDir
-                items.push(directory)
-              })
-          } else {
-            items.push(directory)
-          }
-        }
-        return
-      })
-    })
-    .then(function () {
-      return items
-    })
 }
 
 /**
@@ -157,7 +123,7 @@ export function getFilesSync(dirname, recursive = true, filterExt = '') {
  * @param  {String}  dirname   dir path
  * @param  {Boolean} recursive do we recurse in the subfolders
  * @param  {String}  filterExt extension or ''
- * @return {array}             array of pathfiles
+ * @return {Promise<string[]>} array of pathfiles
  */
 export async function getFiles(dirname, recursive = true, filterExt = '') {
   let items = []
@@ -221,21 +187,20 @@ export function removeFolder(folderPath) {
  * @return {Date}    date           Date object
  */
 export function getDate(revisionPath) {
-  var date = cmsData.fileAttr.get(revisionPath).d
+  const date = /** @type {{d?: string}} */ (cmsData.fileAttr.get(revisionPath))
+    .d
 
   if (typeof date === 'undefined' || date === null || date === '') {
-    date = new Date()
-  } else {
-    date = new Date(date)
+    return new Date()
   }
-
-  return date
+  return new Date(date)
 }
 
 /**
- *
+ * Add the status letter and the current date to a revision file name.
  * @param  {String}  revisionPath   url of the post revision
- * @return {Date}    date           Date object
+ * @param  {String}  type           the status: draft, publish...
+ * @return {String}                 the dated path (unchanged for publish)
  */
 export function addDateIsoToRevisionPath(revisionPath, type) {
   var dateISO

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Safe property paths, used instead of eval() to read and write JSON values
  * from keys written in templates (`a.b`, `a[0].b`, `a["b"]`, `.b`).
@@ -74,7 +75,7 @@ export function get(obj, path, fallback) {
 export function assign(obj, path, value) {
   const keys = parse(path)
   if (keys.length === 0) throw new TypeError('Empty property path')
-  const last = keys.pop()
+  const last = /** @type {string|number} */ (keys.pop())
   check(last)
   const parent = resolve(obj, keys)
   if (parent == null) {

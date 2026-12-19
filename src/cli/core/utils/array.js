@@ -1,8 +1,9 @@
+// @ts-check
 /**
  * Highly efficient filter on a value in an object
  * @param  {Array} arr   the array of objects
  * @param  {string} attr the attribute to filter on
- * @param  {mixed} value the value to compare
+ * @param  {*} value the value to compare
  * @return {Array}       the filtered array
  */
 export function filter(arr, attr, value) {
@@ -25,7 +26,7 @@ export function filter(arr, attr, value) {
  * Works also for nested properties
  * @param  {Array} arr   the array of objects to search
  * @param  {Array} attrs the attributes to facet on
- * @param  {mixed} value the value to compare
+ * @param  {*} value the value to compare
  * @return {Array}       the filtered array
  */
 export function facet(arr, attrs, value) {
@@ -67,7 +68,7 @@ export function facet(arr, attrs, value) {
  * Works also for nested properties
  * @param  {Array} arr   the array of objects
  * @param  {string} attr the attribute to filter on
- * @param  {mixed} value the value to compare
+ * @param  {*} value the value to compare
  * @return {Array}       the filtered array of indexes
  */
 export function find(arr, attr, value) {
@@ -89,7 +90,7 @@ export function find(arr, attr, value) {
  * Remove objects from an array given an attribute value
  * @param  {Array} arr   the array of objects
  * @param  {string} attr the attribute to filter on
- * @param  {mixed} value the value to compare
+ * @param  {*} value the value to compare
  * @return {Array}       the array with corresponding objects removed
  */
 export function removeByAttr(arr, attr, value) {

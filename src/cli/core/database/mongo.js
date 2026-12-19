@@ -1,3 +1,4 @@
+// @ts-check
 import {config, cmsData} from '../../index.js'
 import path from 'path'
 import {MongoClient} from 'mongodb'
@@ -38,6 +39,7 @@ export async function getDoc(jsonPath) {
   jsonPath = cmsData.utils.getRevisionRelativePath(jsonPath)
   const db = getDb()
   const JSONs = db.collection('jsons')
+  /** @type {Record<string, any>} */
   let json = {}
 
   try {

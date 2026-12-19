@@ -14,6 +14,7 @@
   "scripts": {
     "opencv": "github:peterbraden/node-opencv",
     "lint": "eslint src/",
+    "typecheck": "tsc -p tsconfig.json",
     "lint:fix": "eslint --fix src/",
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
     "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\"",
@@ -149,6 +150,7 @@
   "devDependencies": {
     "@eslint/js": "^9.17.0",
     "@playwright/test": "^1.49.1",
+    "@types/node": "^22.20.8",
     "c8": "^12.0.0",
     "chai": "^4.5.0",
     "chokidar-cli": "^3.0.0",
@@ -163,7 +165,8 @@
     "prettier": "^3.4.2",
     "sass": "^1.83.0",
     "sinon": "^21.0.0",
-    "sinon-chai": "^3.7.0"
+    "sinon-chai": "^3.7.0",
+    "typescript": "^7.1.2"
   },
   "type": "module"
 }

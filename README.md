@@ -159,5 +159,17 @@ To launch the Abe command line from source (ie. launch the init command):
 node src/index.js init
 ```
 
+Checks run by the CI:
+```
+npm run format:check   # Prettier
+npm run lint           # ESLint
+npm run typecheck      # TypeScript, on the files that start with // @ts-check
+npm test               # mocha
+```
+
+The code is JavaScript typed with JSDoc comments, checked by TypeScript
+without a build step. To type a file, add `// @ts-check` on its first line and
+fix what `npm run typecheck` reports; `src/cli/core` is typed this way.
+
 # Roadmap
 See the complete [roadmap](./ROADMAP.md)

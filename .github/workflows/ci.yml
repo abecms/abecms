@@ -34,6 +34,9 @@ jobs:
       - name: ESLint
         run: npm run lint
 
+      - name: Type check
+        run: npm run typecheck
+
   test:
     name: unit tests
     runs-on: ubuntu-latest

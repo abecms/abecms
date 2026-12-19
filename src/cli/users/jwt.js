@@ -1,3 +1,4 @@
+// @ts-check
 import crypto from 'crypto'
 
 // Minimal JSON Web Tokens for the back office: HS256 only, which is all

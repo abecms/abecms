@@ -1,3 +1,4 @@
+// @ts-check
 import slug from 'slugify'
 
 import {config} from '../../index.js'

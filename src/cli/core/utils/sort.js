@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * shuffle an array of objects by date attribute
  *

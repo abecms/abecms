@@ -1,3 +1,4 @@
+// @ts-check
 import nodemailer from 'nodemailer'
 import {config} from '../../index.js'
 import {createRequire} from 'module'
@@ -7,14 +8,14 @@ export const regexEmail =
   /(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*|"(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*")@(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\[(?:(?:(2(5[0-5]|[0-4][0-9])|1[0-9][0-9]|[1-9]?[0-9]))\.){3}(?:(2(5[0-5]|[0-4][0-9])|1[0-9][0-9]|[1-9]?[0-9])|[a-z0-9-]*[a-z0-9]:(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21-\x5a\x53-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])+)\])\s?((?:#|ext\.?\s?|x\.?\s?){1}(?:\d+)?)?$/i
 
 /**
- * This function will send mails thanks to data/templates merged with Abe
- * @param  {[type]} from         [description]
- * @param  {[type]} to           [description]
- * @param  {[type]} subject      [description]
- * @param  {[type]} data         [description]
- * @param  {[type]} textTemplate [description]
- * @param  {[type]} htmlTemplate [description]
- * @return {[type]}              [description]
+ * Send a mail through the transport set in config.smtp, or directly when
+ * there is none.
+ * @param  {string} from
+ * @param  {string} to       comma-separated receivers
+ * @param  {string} subject
+ * @param  {string} [text]   plain text body
+ * @param  {string} [html]   HTML body
+ * @return {void}
  */
 export function send(from, to, subject, text = '', html = '') {
   const smtp = config.smtp
@@ -36,10 +37,12 @@ export function send(from, to, subject, text = '', html = '') {
     smtp === null ||
     typeof smtp === 'string'
   ) {
-    transporter = nodemailer.createTransport({
-      name: 'localhost',
-      direct: true,
-    })
+    transporter = nodemailer.createTransport(
+      /** @type {any} legacy direct-delivery options */ ({
+        name: 'localhost',
+        direct: true,
+      }),
+    )
   } else {
     service = smtp.service.toLowerCase()
     options = smtp.options

@@ -1,3 +1,4 @@
+// @ts-check
 import path from 'path'
 
 /**
