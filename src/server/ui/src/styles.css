@@ -1,0 +1,150 @@
+/*
+ * Styles of the back office islands (shadcn/ui on Tailwind CSS v4).
+ *
+ * The islands live in pages still styled by CoreUI and Bootstrap. Tailwind's
+ * global reset (preflight) would restyle those pages, so it is left out: the
+ * same reset is applied below only inside an island ([data-abe-ui]) and inside
+ * the popups Radix renders at the end of <body> ([data-slot]).
+ *
+ * CoreUI also ships utility classes marked !important whose names Tailwind
+ * uses too (p-3, border, rounded, w-100...). The utilities are therefore
+ * generated as !important: an !important rule in a cascade layer beats an
+ * unlayered one, so Tailwind's p-3 wins over Bootstrap's inside the islands.
+ * Once the last CoreUI page is gone, this file can import 'tailwindcss' whole.
+ *
+ * The popups of components/ui (dialogs, menus, popovers, tooltips) use
+ * z-[1100] instead of shadcn's z-50, to cover CoreUI's fixed header and
+ * sidebar (z-index 1029 to 1031). Keep it when adding a component.
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) important;
+@import 'tw-animate-css';
+
+@source './';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  /* AbeCMS indigo */
+  --primary: oklch(0.457 0.24 277);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.962 0.018 272);
+  --accent-foreground: oklch(0.359 0.144 278);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.585 0.233 277);
+  --success: oklch(0.627 0.17 149);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.673 0.182 276);
+  --primary-foreground: oklch(0.145 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --success: oklch(0.723 0.219 149);
+}
+
+@theme inline {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+}
+
+/* Tailwind's preflight, limited to the islands and their popups */
+@layer base {
+  :where([data-abe-ui], [data-slot], [data-sonner-toaster]),
+  :where([data-abe-ui], [data-slot], [data-sonner-toaster]) *,
+  :where([data-abe-ui], [data-slot], [data-sonner-toaster]) ::before,
+  :where([data-abe-ui], [data-slot], [data-sonner-toaster]) ::after {
+    box-sizing: border-box;
+    border: 0 solid var(--color-border);
+    outline-color: color-mix(in oklab, var(--color-ring) 50%, transparent);
+  }
+  :where([data-abe-ui]) {
+    font-family: var(--font-sans);
+    color: var(--color-foreground);
+    line-height: 1.5;
+  }
+  :where([data-abe-ui], [data-slot]) :is(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+    margin: 0;
+  }
+  :where([data-abe-ui], [data-slot]) :is(button, [role='button']) {
+    cursor: pointer;
+  }
+  :where([data-abe-ui], [data-slot]) table {
+    border-collapse: collapse;
+    text-indent: 0;
+  }
+  :where([data-abe-ui], [data-slot]) svg {
+    display: block;
+    vertical-align: middle;
+  }
+}
+
+/*
+ * CoreUI styles a few elements directly (a, p, headings) with unlayered rules,
+ * which beat anything in a layer. These resets are !important to win, and sit
+ * in the utilities layer with no specificity, so that any utility class set
+ * on the element (text-primary, hover:underline, mb-2...) still wins.
+ */
+@layer utilities {
+  :where([data-abe-ui], [data-slot]) :where(a) {
+    color: inherit !important;
+    text-decoration: inherit !important;
+  }
+  :where([data-abe-ui], [data-slot]) :where(h1, h2, h3, h4, p, ul, ol, table) {
+    margin: 0 !important;
+  }
+}

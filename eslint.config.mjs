@@ -11,6 +11,7 @@ export default [
       'src/server/public/abecms/vendors/**',
       'src/server/public/abecms/libs/**',
       '**/*-compiled.js',
+      'src/server/public/abecms/ui/**',
     ],
   },
   js.configs.recommended,
