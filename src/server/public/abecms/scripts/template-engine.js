@@ -13,7 +13,6 @@ import EditorReload from './modules/EditorReload.js'
 import EditorReferences from './modules/EditorReferences.js'
 import TaskRepublish from './modules/TaskRepublish.js'
 import EditorThemes from './modules/EditorThemes.js'
-import EditorBuildTemplate from './modules/EditorBuildTemplate.js'
 
 var htmlTag = document.querySelector('html')
 window.CONFIG = JSON.parse(htmlTag.getAttribute('data-config'))
@@ -52,7 +51,6 @@ class Engine {
     this.reference = new EditorReferences()
     this.republish = new TaskRepublish()
     this.themes = new EditorThemes()
-    this.buildTemplate = new EditorBuildTemplate()
 
     this.json = EditorJson.instance
 
