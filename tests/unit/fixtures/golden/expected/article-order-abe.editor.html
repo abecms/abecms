@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title></title>
+</head>
+<body>
+
+<!--ABE data-abe-key1="key1" ---><!--/ABE--->
+<!--ABE data-abe-key2="key2" ---><!--/ABE--->
+<!--ABE data-abe-key3="key3" ---><!--/ABE--->
+<!--ABE data-abe-key4="key4" ---><!--/ABE--->
+<!--ABE data-abe-key5="key5" ---><!--/ABE--->
+<!--ABE data-abe-key6="key6" ---><!--/ABE--->
+<!--ABE data-abe-key7="key7" ---><!--/ABE--->
+
+
+<h2> The order should be </h2>
+<pre>
+
+1
+________
+key6
+key3
+key2
+
+key1
+
+2
+________
+key4
+key7
+
+key5
+</pre>
+<style>
+          body [data-abe]{ transition: box-shadow 600ms ease-in-out; box-shadow: 0; }
+          body .select-border{ border-color: #007CDE; box-shadow: 0 3px 13px #7CBAEF; }
+          body img.display-attr:before { content: attr(alt); }
+          body a.display-attr:before { content: attr(title); }
+          body .display-attr:before { position: absolute; display: block; z-index: 555; font-size: 10px; background-color: rgba(255, 255, 255, 0.75); padding: 2px 5px; color: #5D5D5D; }
+          .hidden-abe{ display: none!important; width: 0px !important; height: 0px!important; position: absolute; left: -10000px; top: -10000px; visibility: hidden;}
+        </style>
+      </body>
+</html>
