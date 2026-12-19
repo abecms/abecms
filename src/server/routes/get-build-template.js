@@ -1,13 +1,9 @@
 import pkg from '../../../package.json' with {type: 'json'}
 
 import {Manager, coreUtils, config} from '../../cli/index.js'
+import {builderState} from './build-template-utils.js'
 
-/**
- * This route returns the references files in HTML format
- * @param  {[type]} req [description]
- * @param  {[type]} res [description]
- * @return {[type]}     [description]
- */
+// The template builder: blocks of the theme stacked into a new template
 var route = function (req, res) {
   var manager = {}
   manager.home = {files: []}
@@ -26,18 +22,8 @@ var route = function (req, res) {
     abeVersion: pkg.version,
   }
 
-  let allFiles = []
-  coreUtils.file
-    .getFiles(Manager.instance.pathPartials, true, '.png')
-    .then(function (files) {
-      files.forEach(function (pathPartial, index) {
-        allFiles = allFiles.concat(
-          pathPartial.replace(Manager.instance.pathPartials, ''),
-        )
-      })
-      EditorVariables['partials'] = allFiles
-      res.render('../views/build-template.html', EditorVariables)
-    })
+  EditorVariables.builder = builderState()
+  res.render('../views/build-template.html', EditorVariables)
 }
 
 export default route

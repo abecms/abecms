@@ -1,52 +1,75 @@
-import path from 'path'
 import fs from 'fs'
-import {config, coreUtils, cmsData, Manager} from '../../cli/index.js'
+import path from 'path'
 
+import {config, Manager} from '../../cli/index.js'
+import {
+  BLOCK,
+  NAME,
+  blockPartial,
+  layoutFile,
+  layoutRegion,
+} from './build-template-utils.js'
+
+const refuse = (res, status, message) =>
+  res.status(status).json({success: 0, message})
+
+// Writes a template: the layout, with its first region replaced by an import
+// of each block's partial, in order
 var route = function (req, res) {
   if (typeof res._header !== 'undefined' && res._header !== null) return
 
-  if (req.body.name != null) {
-    // a template name, optionally in sub-folders, and partial paths that can
-    // neither leave the site nor break out of the generated abe tags
-    const name = String(req.body.name)
-    const partialsAr = String(req.body.partials || '')
-      .split(',')
-      .filter(Boolean)
-    const safeName = /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/.test(name)
-    const safePartials = partialsAr.every(
-      (elt) => /^[A-Za-z0-9_./-]+$/.test(elt) && !elt.includes('..'),
-    )
-    if (!safeName || !safePartials) {
-      return res.status(400).json({success: 0, message: 'invalid template'})
-    }
+  const name = String(req.body.name ?? '')
+  const blocks = String(req.body.partials ?? '')
+    .split(',')
+    .map((block) => block.replace(/^\/+/, ''))
+    .filter(Boolean)
 
-    let partials = ''
-    partialsAr.map(function (elt, index) {
-      partials +=
-        '{{abe type="import" file="' +
-        elt.replace('.png', '.html').replace(/^\/+/g, '') +
-        '"}}\n'
-    })
-    let file = path.join(
-      Manager.instance.pathTemplates,
-      '/layout.' + config.files.templates.extension,
-    )
-    let saveFile = path.join(
-      Manager.instance.pathTemplates,
-      '/' + req.body.name + '.' + config.files.templates.extension,
-    )
-    if (coreUtils.file.exist(file)) {
-      let text = fs.readFileSync(file, 'utf8')
-      let regions = cmsData.regex.getTagAbeWithType(text, 'region')
-      if (regions.length > 0) {
-        text = text.replace(regions[0], partials)
-      }
-      fs.mkdirSync(path.dirname(saveFile), {recursive: true})
-      fs.writeFileSync(saveFile, text)
-    }
+  // a name, optionally in sub-folders, and blocks that can neither leave the
+  // partials folder nor break out of the generated abe tags
+  if (!NAME.test(name)) {
+    return refuse(res, 400, 'Use letters, digits, - and _ in the name')
   }
-  res.set('Content-Type', 'application/json')
-  res.send(JSON.stringify({success: 1}))
+  if (blocks.length === 0) return refuse(res, 400, 'Add at least one block')
+  if (!blocks.every((block) => BLOCK.test(block))) {
+    return refuse(res, 400, 'invalid block')
+  }
+  const partials = blocks.map(blockPartial)
+  const missing = blocks.filter((block, index) => partials[index] == null)
+  if (missing.length) {
+    return refuse(res, 404, `No partial for ${missing.join(', ')}`)
+  }
+
+  const layout = layoutFile()
+  if (!fs.existsSync(layout)) {
+    return refuse(res, 404, 'The theme has no layout template')
+  }
+  const text = fs.readFileSync(layout, 'utf8')
+  const region = layoutRegion(text)
+  if (!region) {
+    return refuse(res, 422, 'The layout template has no region for blocks')
+  }
+
+  const file = path.join(
+    Manager.instance.pathTemplates,
+    name + '.' + config.files.templates.extension,
+  )
+  if (fs.existsSync(file)) {
+    return refuse(res, 409, `The template ${name} already exists`)
+  }
+
+  const imports = partials
+    .map((partial) => `{{abe type="import" file="${partial}"}}\n`)
+    .join('')
+  fs.mkdirSync(path.dirname(file), {recursive: true})
+  // a function, so that $ in the imports is not read as a pattern
+  fs.writeFileSync(
+    file,
+    text.replace(region, () => imports),
+    {flag: 'wx'},
+  )
+  // the manager lists the templates with the structure
+  Manager.instance.changed('structure')
+  res.json({success: 1, template: name})
 }
 
 export default route

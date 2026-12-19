@@ -7,8 +7,9 @@ as *islands*: the page is still rendered by Express and Handlebars, and a React
 component takes over one element of it.
 
 Migrated so far: the post list of the manager (`/abe/editor`) and the members
-(`/abe/users/list`), which both used DataTables, and the structure editor
-(`/abe/structure`), which used fancytree.
+(`/abe/users/list`), which both used DataTables, the structure editor
+(`/abe/structure`), which used fancytree, and the template builder
+(`/abe/build-template`), which used jQuery UI.
 
 ## Layout
 
