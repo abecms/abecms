@@ -3,22 +3,10 @@ import fs from 'fs'
 import path from 'path'
 
 import {abeExtend, config, Handlebars} from '../../cli/index.js'
+import {publicUrl} from '../../cli/extend/plugins.js'
 
 const view = path.join(import.meta.dirname, '../views/plugin-page.html')
 let template = null
-
-// a file of the plugin's public folder, as its address under
-// /abecms/plugins/<id>/; null when the path could leave the folder
-function publicUrl(pluginId, file) {
-  if (typeof file !== 'string' || file === '') return null
-  if (/^[a-z][a-z0-9+.-]*:|^\/|\\/i.test(file)) return null
-  if (file.split('/').some((segment) => segment === '..' || segment === '.'))
-    return null
-  return `/abecms/plugins/${encodeURIComponent(pluginId)}/${file
-    .split('/')
-    .map(encodeURIComponent)
-    .join('/')}`
-}
 
 function assetUrl(pluginId, file, what) {
   const url = publicUrl(pluginId, file)

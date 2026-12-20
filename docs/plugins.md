@@ -168,7 +168,65 @@ The back office's Content Security Policy applies:
 `public/` is behind the login like the rest of `/abecms`: put nothing in it
 that a logged-in user may not read.
 
-## The example
+## Field types
 
-`scripts/hello` in this repository is a small plugin that uses all of the
-above: a menu entry, a page drawn by a module, a POST route and its own CSS.
+A plugin can add a type of field to the post editor. Its `abe.json` maps
+the type to a module of `public/`:
+
+```json
+{"fields": {"code": "code-field.js"}}
+```
+
+A tag of that type, `{{abe type="code" key="snippet" mode="css"}}`, is then
+edited by the module. The name is lowercase letters, digits and dashes, and
+cannot be a core type (`text`, `rich`, `image`...); when two plugins declare
+a type, the first one keeps it. The field's value is text: it is saved,
+checked when `required`, and shown in the preview as a text field's.
+
+The editor imports the module and calls its `mount(element, context)` (or
+its default export) once per field:
+
+| `context` | |
+|---|---|
+| `value` | the field's value |
+| `id`, `describedBy` | for the plugin's input: the field's label points at `id` |
+| `field` | `{key, label, required, readOnly, placeholder, params}`: `params` holds the tag's attributes as text (`mode: 'css'`) |
+| `onChange(text)` | to call with the new value |
+| `onFocus()`, `onBlur()` | to call when the input gets or loses the focus: the preview shows the field's place |
+| `abe` | `api()`, `toast` and `plugin`, as for a page (`user` is `null`) |
+
+`mount` returns `{update(value), destroy()}`, both optional, or a function
+called as `destroy`. `update` gets the value when the form changes it
+(a list's items moved); `destroy` runs when the field leaves the form.
+
+```js
+export function mount(element, {value, id, field, onChange}) {
+  const input = document.createElement('input')
+  input.id = id
+  input.className = 'abe-input'
+  input.value = value
+  input.readOnly = field.readOnly
+  input.addEventListener('input', () => onChange(input.value))
+  element.append(input)
+  return {
+    update(next) {
+      input.value = next
+    },
+  }
+}
+```
+
+`scripts/abe-type-code` adds a `code` type edited with CodeMirror, bundled
+into its `public/` folder.
+
+The `afterEditorInput` hook, which changed a field's HTML in the older form,
+is gone with that form.
+
+## The examples
+
+Two plugins of this repository use the above:
+
+- `scripts/hello`: a menu entry, a page drawn by a module, a POST route and
+  its own CSS;
+- `scripts/abe-type-code`: a field type, with a library (CodeMirror) bundled
+  into `public/` by `npm run build:examples`.

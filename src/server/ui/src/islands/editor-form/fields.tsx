@@ -16,6 +16,7 @@ import {RadioGroup, RadioGroupItem} from '@/components/ui/radio-group'
 import {Textarea} from '@/components/ui/textarea'
 import {cn} from '@/lib/utils'
 import {upload} from './requests'
+import {PluginField} from './plugin-field'
 import {RichEditor} from './rich-editor'
 import {SourceField} from './source-field'
 import type {Field, Post} from './types'
@@ -164,6 +165,20 @@ function Control({
   }
 
   switch (field.type) {
+    case 'plugin':
+      return (
+        <PluginField
+          field={field}
+          value={value}
+          invalid={invalid}
+          id={id}
+          describedBy={describedBy}
+          onChange={onChange}
+          onFocus={onFocus}
+          onBlur={onBlur}
+        />
+      )
+
     case 'textarea':
       return (
         <Textarea

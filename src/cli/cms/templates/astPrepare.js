@@ -1,6 +1,6 @@
 import Handlebars from 'handlebars'
 
-import {cmsData, config} from '../../index.js'
+import {abeExtend, cmsData, config} from '../../index.js'
 import encodeAbeTagAsComment from './encodeAbeTagAsComment.js'
 
 /**
@@ -33,7 +33,13 @@ import encodeAbeTagAsComment from './encodeAbeTagAsComment.js'
 // matched `link` and `data`: they are kept here explicitly so that the editor
 // keeps working the same way for them.
 function textMarkerTypes() {
-  return new Set([...Object.keys(config.abeTags || {}), 'link', 'data'])
+  return new Set([
+    ...Object.keys(config.abeTags || {}),
+    // the plugins' field types hold text too
+    ...abeExtend.plugins.instance.getFieldTypes().keys(),
+    'link',
+    'data',
+  ])
 }
 
 const VOID_ELEMENTS_RAWTEXT = new Set(['script', 'style'])

@@ -27,6 +27,8 @@ const TYPES = [
 
 export function fieldType(params) {
   if (params.source != null) return 'source'
+  if (abeExtend.plugins.instance.getFieldTypes().has(String(params.type)))
+    return 'plugin'
   const type = String(params.type || 'text')
   return TYPES.find((name) => type.indexOf(name) >= 0) ?? 'text'
 }
@@ -106,6 +108,26 @@ function sourceValue(value) {
   return Array.isArray(value) ? value : [value]
 }
 
+// Tag attributes that are not options of the field
+const NOT_PARAMS = new Set(['value', 'key', 'sourceString', 'tabIndex'])
+
+/**
+ * A field of a type a plugin adds: its module, and the tag's attributes as
+ * text (type="code" mode="css" gives {type: 'code', mode: 'css'}), for the
+ * module to read its options.
+ */
+export function pluginOf(params) {
+  const type = String(params.type)
+  const {plugin, module} = abeExtend.plugins.instance.getFieldTypes().get(type)
+  const options = {}
+  Object.entries(params).forEach(([name, value]) => {
+    if (NOT_PARAMS.has(name)) return
+    if (['string', 'number', 'boolean'].includes(typeof value))
+      options[name] = String(value)
+  })
+  return {type, id: plugin, module, params: options}
+}
+
 export function toField(params, canEdit) {
   params = abeExtend.hooks.instance.trigger('beforeEditorInput', params)
   let value = params.value
@@ -129,6 +151,7 @@ export function toField(params, canEdit) {
     readOnly: !canEdit,
     value: type === 'source' ? sourceValue(value) : (value ?? ''),
   }
+  if (type === 'plugin') field.plugin = pluginOf(params)
   if (type === 'source') {
     field.source = sourceOf(params)
     // a source with nothing to pick from cannot be changed, as in the
