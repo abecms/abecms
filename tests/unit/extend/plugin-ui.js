@@ -1,4 +1,6 @@
 import chai from 'chai'
+import fse from 'fs-extra'
+import os from 'os'
 import path from 'path'
 
 import {abeExtend, config} from '../../../src/cli/index.js'
@@ -117,6 +119,26 @@ describe('Plugin UI', function () {
       expect(pluginMenu('nobody', '/abe/plugin/one/a')).to.deep.equal([])
     } finally {
       config.users.enable = enable
+    }
+  })
+
+  it('lists the deprecated menu-addons.html partials', function () {
+    const dir = fse.mkdtempSync(path.join(os.tmpdir(), 'abe-addons-'))
+    const custom = path.join(dir, 'custom')
+    fse.outputFileSync(path.join(custom, 'menu-addons.html'), '<li></li>')
+    plugins._plugins = [
+      {id: 'old', custom, partials: null},
+      {id: 'new', custom: path.join(dir, 'none'), partials: null},
+    ]
+    try {
+      expect(plugins.getMenuAddons()).to.include(
+        path.join(custom, 'menu-addons.html'),
+      )
+      expect(
+        plugins.getMenuAddons().filter((file) => file.startsWith(dir)),
+      ).to.have.length(1)
+    } finally {
+      fse.removeSync(dir)
     }
   })
 

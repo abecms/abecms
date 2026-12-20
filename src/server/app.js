@@ -230,6 +230,15 @@ if (process.env.NODE_ENV === 'development') {
 
 app.use(express.static(import.meta.dirname + '/public'))
 
+// menu-addons.html is deprecated: plugins declare their menu entries
+abeExtend.plugins.instance.getMenuAddons().forEach((file) => {
+  console.log(
+    clc.yellow('[ abe ]'),
+    `${file} is deprecated and will be removed in the next major version:`,
+    "declare the menu entries in the plugin's abe.json (docs/plugins.md)",
+  )
+})
+
 // each plugin's public folder, at /abecms/plugins/<id>/: behind the login,
 // like the rest of /abecms
 abeExtend.plugins.instance.getPublicDirs().forEach((plugin) => {

@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <html
   lang="en"
-  data-config='{"URL":"{{abeUrl}}","EXTENSION":"{{@root.config.files.templates.extension}}","TPLPATH":"{{@root.json.abe_meta.template}}","TPLNAME":"{{tplName}}","FILEPATH":"{{@root.json.abe_meta.link}}"}'
-  data-slugs='{{{printJson @root.slugs}}}'
-  data-json='{{{printJson json 1}}}'
-  data-Locales='{{{printJson Locales}}}'>
+  {{!-- the post edited, for the editor form island --}}
+  data-json='{{{printJson json 1}}}'>
   <head>
     {{#block "head"}}
       {{#>head}}{{/head}}
