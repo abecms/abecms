@@ -20,17 +20,22 @@ shows instead of the classic form when the user opts in: open a post with
 `?ui=next` (`?ui=classic` goes back; the choice is kept in the `abe-ui`
 cookie). The server describes the form as data
 (`src/cli/cms/editor/schema.js`, from `Form.orderBlock()`): tabs, sections
-(a block, a group or a single field) and fields with their type, options and
-value. The island edits text, textarea, link, image and file paths, date,
-checkbox, radio and rich text (as HTML for now), writes each change in the
-preview as the classic form did, renders the preview again on the server for
-`reload` fields, checks the required fields and saves with the workflow
-buttons.
+(a block, a group, a single field or a list) and fields with their type,
+options and value.
 
-Lists (`{{#each}}`), fields with a `source`, uploads and the path tab are
-still edited in the classic form: the island says so, and keeps their values
-as they are when it saves. They come next; the classic form is removed once
-the island edits everything it does.
+The island edits text, textarea, link, date, checkbox, radio and rich text
+(as HTML for now); image and file paths, with an upload that makes the
+field's thumbnails (`/abe/upload/?sizes=300x200`); fields with a `source`, as
+a select (`max-length="1"`), a multiple pick, or an autocomplete over the
+source's entries or a URL; and `{{#each}}` lists, whose items can be added,
+moved and removed. It writes each change in the preview as the classic form
+did, renders the preview again on the server when the preview has no place
+for a change (`reload` fields, sources, new list items), checks the required
+fields and saves with the workflow buttons.
+
+The path tab (duplicate, move, change the template) is still edited in the
+classic form: the island says so. The classic form is removed once the
+island edits everything it does.
 
 ## Layout
 

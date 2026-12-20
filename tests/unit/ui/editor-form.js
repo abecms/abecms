@@ -89,9 +89,102 @@ describe('Editor form values', function () {
       field('lead', 'text', {required: true, readOnly: true}),
     ]
     expect(
-      values.missingRequired(fields, {title: ' ', lead: ''}).map((f) => f.key),
+      values.missingRequired(fields, {title: ' ', lead: ''}).map((f) => f.id),
     ).to.deep.equal(['title'])
+    const list = {
+      kind: 'list',
+      name: 'links',
+      title: 'links',
+      fields: [field('label', 'text', {required: true})],
+      items: [],
+    }
+    const rows = {
+      links: [
+        {id: 'a', origin: 0, values: {label: 'ok'}},
+        {id: 'b', origin: null, values: {label: ''}},
+      ],
+    }
+    expect(
+      values.missingRequired([], {}, [list], rows).map((f) => f.id),
+    ).to.deep.equal(['links[b].label'])
     expect(values.checksRequired('publish')).to.equal(true)
     expect(values.checksRequired('reject')).to.equal(false)
+  })
+
+  it('writes the items of a changed list, keeping what the form does not edit', function () {
+    const list = {
+      kind: 'list',
+      name: 'links',
+      title: 'links',
+      fields: [field('label'), field('icon', 'image', {thumbs: ['32x32']})],
+      items: [],
+    }
+    const post = {
+      links: [{label: 'A', extra: 'keep'}, {label: 'B'}],
+    }
+    const rows = {
+      links: [
+        {id: '2', origin: 1, values: {label: 'B', icon: ''}},
+        {id: '1', origin: 0, values: {label: 'A2', icon: '/i/a.png'}},
+        {id: '3', origin: null, values: {label: '', icon: ''}},
+      ],
+    }
+    const result = values.applyValues(
+      post,
+      [],
+      {},
+      new Set(['links']),
+      [list],
+      rows,
+    )
+    expect(result.links).to.deep.equal([
+      {label: 'B', icon: ''},
+      {
+        label: 'A2',
+        extra: 'keep',
+        icon: '/i/a.png',
+        icon_32x32: '/i/a_32x32.png',
+      },
+    ])
+    // an untouched list is left as it is
+    const same = values.applyValues(post, [], {}, new Set(), [list], rows)
+    expect(same.links).to.deep.equal(post.links)
+  })
+
+  it('writes a source as one entry or a list of entries', function () {
+    const single = field('category', 'source', {source: {mode: 'select'}})
+    const many = field('tags', 'source', {source: {mode: 'multiple'}})
+    const result = values.applyValues(
+      {},
+      [single, many],
+      {category: [{id: 1}], tags: ['a', 'b']},
+      new Set(['category', 'tags']),
+    )
+    expect(result).to.deep.equal({category: {id: 1}, tags: ['a', 'b']})
+    expect(
+      values.applyValues({}, [single], {category: []}, new Set(['category'])),
+    ).to.deep.equal({category: ''})
+  })
+
+  it('labels source entries and fills a remote URL', function () {
+    expect(
+      values.labelOf({name: 'Ada', city: 'Paris'}, '{{name}} ({{city}})'),
+    ).to.equal('Ada (Paris)')
+    expect(values.labelOf({name: 'Ada'}, 'name')).to.equal('Ada')
+    expect(values.labelOf('red', null)).to.equal('red')
+    expect(values.sameEntry({a: 1}, {a: 1})).to.equal(true)
+    expect(values.fillUrl('/api?lang={{lang}}&q=', {lang: 'fr & en'})).to.equal(
+      '/api?lang=fr%20%26%20en&q=',
+    )
+  })
+
+  it('moves an item of a list', function () {
+    const rows = ['a', 'b', 'c'].map((id) => ({id, origin: null, values: {}}))
+    expect(values.moveRow(rows, 2, 0).map((row) => row.id)).to.deep.equal([
+      'c',
+      'a',
+      'b',
+    ])
+    expect(values.moveRow(rows, 0, -1)).to.equal(rows)
   })
 })

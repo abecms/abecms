@@ -1,14 +1,15 @@
-import {abeExtend, User} from '../../index.js'
+import {abeExtend, cmsData, User} from '../../index.js'
+import {prepareDisplay} from './handlebars/sourceAttr.js'
 
 /**
  * The post editor's form as data, for the back office's React form: the
- * tabs, and in each tab its sections of fields, in the order of
- * Form.orderBlock(). It replaces the HTML printBlock/printInput write for the
- * classic form.
+ * tabs, and in each tab its sections, in the order of Form.orderBlock(). It
+ * replaces the HTML printBlock/printInput write for the classic form.
  *
- * Fields the React form cannot edit yet (lists, sources, the slug tab) are
- * described as unsupported sections: their values stay in the post as they
- * are, and the form tells where to edit them.
+ * A section is a block of fields, a group, a single field, or a list (the
+ * fields of an {{#each}}, once per item). The path tab is not edited by the
+ * React form yet: it is described as unsupported, and its values stay in
+ * the post as they are.
  */
 
 // The field types the React form edits, from the abe tag's type
@@ -41,36 +42,156 @@ const list = (value) =>
 
 const yes = (value) => value === true || value === 'true'
 
+function maxLengthOf(params) {
+  const maxLength = parseInt(params['max-length'], 10)
+  return Number.isNaN(maxLength) ? null : maxLength
+}
+
+/**
+ * What a field with a source picks from:
+ * - select: one value from a list;
+ * - multiple: several values from a list;
+ * - autocomplete: values searched by typing, in the list or at a URL (the
+ *   typed text is appended to it).
+ * A choice is the source's entry (a string or an object) and its label,
+ * made from the field's display attribute.
+ */
+export function sourceOf(params) {
+  const maxLength = maxLengthOf(params)
+  const source = params.source
+  const remote =
+    typeof source === 'string' && cmsData.sql.getSourceType(source) === 'url'
+      ? source
+      : null
+  const entries = Array.isArray(source)
+    ? source
+    : source != null && remote == null && source !== ''
+      ? [source]
+      : []
+  const display = optional(params.display)
+  const choices = entries.map((entry) => ({
+    value: entry,
+    label: labelOf(entry, display),
+  }))
+  const autocomplete = yes(params.autocomplete)
+  const multiple = maxLength == null || maxLength > 1
+  return {
+    mode: autocomplete ? 'autocomplete' : multiple ? 'multiple' : 'select',
+    choices,
+    remote,
+    display,
+    // the prefilled values can be asked again from the source
+    refresh:
+      autocomplete && yes(params.prefill) && params.sourceString
+        ? {
+            sourceString: params.sourceString,
+            prefillQuantity: params['prefill-quantity'] ?? null,
+          }
+        : null,
+  }
+}
+
+// The label of a source entry: its display attribute filled with the
+// entry's values ({{name}} or name), or the entry itself
+export function labelOf(entry, display) {
+  const label = display == null ? entry : prepareDisplay(entry, display)
+  if (typeof label === 'string') return label
+  if (label == null) return ''
+  return typeof label === 'object' ? JSON.stringify(label) : String(label)
+}
+
+function sourceValue(value) {
+  if (value == null || value === '') return []
+  return Array.isArray(value) ? value : [value]
+}
+
 export function toField(params, canEdit) {
   params = abeExtend.hooks.instance.trigger('beforeEditorInput', params)
   let value = params.value
   if (value == null && params.defaultValue != null) value = params.defaultValue
-  const maxLength = parseInt(params['max-length'], 10)
-  return {
+  const type = fieldType(params)
+  const field = {
     key: params.key,
-    type: fieldType(params),
+    type,
     label: params.desc || params.key,
     required: yes(params.required),
     placeholder: params.placeholder || '',
     hint: optional(params.hint),
-    maxLength: Number.isNaN(maxLength) ? null : maxLength,
+    maxLength: maxLengthOf(params),
     reload: yes(params.reload),
     visible: params.visible !== false && params.visible !== 'false',
     format: optional(params.format),
     options: list(params.options),
     thumbs: list(params.thumbs),
+    keepName: yes(params.keepName),
     toolbar: optional(params.toolbar),
     readOnly: !canEdit,
-    value: value ?? '',
+    value: type === 'source' ? sourceValue(value) : (value ?? ''),
   }
+  if (type === 'source') {
+    field.source = sourceOf(params)
+    // a source with nothing to pick from cannot be changed, as in the
+    // classic form
+    if (field.source.choices.length === 0 && field.source.remote == null) {
+      field.readOnly = true
+    }
+  }
+  return field
+}
+
+const ITEM = /^([^[]+)\[(\d+)\]\.(.+)$/
+
+/**
+ * The fields of a list ({{#each name}}): the form has them once per item,
+ * with keys like name[2].label. The list keeps the fields of one item, with
+ * keys relative to the item (label), and the values of each item.
+ */
+function toList(items, json, canEdit) {
+  const name = items[0].key.split('[')[0]
+  const byIndex = new Map()
+  for (const item of items) {
+    const match = ITEM.exec(item.key)
+    if (!match) continue
+    const index = Number(match[2])
+    if (!byIndex.has(index)) byIndex.set(index, [])
+    // the editor numbers the labels of an item ("URL 0"): the list does
+    const desc =
+      typeof item.desc === 'string'
+        ? item.desc.replace(new RegExp(` ${index}$`), '')
+        : item.desc
+    byIndex.get(index).push({...item, key: match[3], desc})
+  }
+  const indexes = [...byIndex.keys()].sort((a, b) => a - b)
+  const template = (byIndex.get(indexes[0]) ?? []).filter(
+    (item) => item.editable !== false,
+  )
+  const fields = template.map((item) => toField({...item}, canEdit))
+  const stored = Array.isArray(json?.[name]) ? json[name] : []
+  const values = stored.length
+    ? indexes.map((index) =>
+        Object.fromEntries(
+          (byIndex.get(index) ?? [])
+            .filter((item) => item.editable !== false)
+            .map((item) => {
+              const field = toField({...item}, canEdit)
+              return [field.key, field.value]
+            }),
+        ),
+      )
+    : []
+  // the template carries no value
+  for (const field of fields) {
+    field.value = field.type === 'source' ? [] : ''
+  }
+  return {kind: 'list', name, title: name, fields, items: values}
 }
 
 /**
  * @param {Record<string, Record<string, any[]>>} form what Form.orderBlock()
  *   returns: tab name, then block name, then the fields of the block
- * @param {{user?: any, status?: string}} context
+ * @param {{user?: any, status?: string, json?: any}} context
  */
-export function toSchema(form, {user, status} = {}) {
+export function toSchema(form, {user, status, json} = {}) {
   const workflow = user?.role?.workflow ?? ''
   const canEdit = User.utils.isUserAllowedOnRoute(
     workflow,
@@ -103,12 +224,8 @@ export function toSchema(form, {user, status} = {}) {
 
       if (first.key.indexOf('[') > -1) {
         group = null
-        sections.push({
-          kind: 'unsupported',
-          title: first.key.split('[')[0],
-          reason: 'list',
-          keys: items.map((item) => item.key),
-        })
+        const section = toList(items, json, canEdit)
+        if (section.fields.length > 0) sections.push(section)
         continue
       }
 
@@ -129,7 +246,7 @@ export function toSchema(form, {user, status} = {}) {
       }
       const target = group ?? section(null, [], canEdit)
       if (target !== group) sections.push(target)
-      addField(target, first, canEdit)
+      target.fields.push(toField(first, canEdit))
       if (first.lastgroup) group = null
     }
     tabs.push({name: tab, sections})
@@ -139,22 +256,9 @@ export function toSchema(form, {user, status} = {}) {
 }
 
 function section(title, items, canEdit) {
-  const result = {kind: 'fields', title: title ?? null, fields: []}
-  items.forEach((item) => addField(result, item, canEdit))
-  return result
-}
-
-// A field with a source (a list to pick from) is not edited by the React
-// form yet: it gets a section of its own that says so
-function addField(target, params, canEdit) {
-  const field = toField(params, canEdit)
-  if (field.type === 'source') {
-    target.unsupported = (target.unsupported ?? []).concat({
-      key: field.key,
-      label: field.label,
-      reason: 'source',
-    })
-    return
+  return {
+    kind: 'fields',
+    title: title ?? null,
+    fields: items.map((item) => toField(item, canEdit)),
   }
-  target.fields.push(field)
 }

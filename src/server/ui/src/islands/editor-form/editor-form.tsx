@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {Info, Pencil, Save, Send, Undo2} from 'lucide-react'
 import {toast} from 'sonner'
 
@@ -7,16 +7,35 @@ import {Tabs, TabsContent, TabsList, TabsTrigger} from '@/components/ui/tabs'
 import {csrfToken} from '@/lib/api'
 import {plainMessage} from '@/lib/messages'
 import {FormField} from './fields'
+import {ListSection} from './list-section'
 import {highlight, reloadPreview, writePreview} from './preview'
-import type {EditorFormProps, Field, Post, Section, Workflow} from './types'
+import type {
+  EditorFormProps,
+  Field,
+  ListSection as List,
+  Post,
+  Section,
+  Workflow,
+} from './types'
 import {
   applyValues,
   checksRequired,
+  emptyValue,
   fieldsOf,
+  initialRows,
   initialValues,
+  isEmpty,
+  itemId,
+  listsOf,
   missingRequired,
+  moveRow,
+  newRow,
   tabLabel,
   workflowLabel,
+  type FieldValue,
+  type Lists,
+  type Missing,
+  type Row,
   type Values,
 } from './values'
 
@@ -81,17 +100,40 @@ async function submit(flow: Workflow, link: string, post: Post) {
 export function EditorForm({schema, link, workflows}: EditorFormProps) {
   const post = useMemo(readPost, [])
   const fields = useMemo(() => fieldsOf(schema), [schema])
+  const lists = useMemo(() => listsOf(schema), [schema])
   const [values, setValues] = useState<Values>(() => initialValues(fields))
+  const [rows, setRows] = useState<Lists>(() =>
+    Object.fromEntries(lists.map((list) => [list.name, initialRows(list)])),
+  )
   const [invalid, setInvalid] = useState<Set<string>>(new Set())
   const [tab, setTab] = useState(schema.tabs[0]?.name ?? '')
   const [saving, setSaving] = useState<string | null>(null)
   const changed = useRef(new Set<string>())
+  // the preview misses a change: render it again when the field is left
   const stale = useRef(false)
 
+  // the latest values, for the requests made between two renders
   const valuesRef = useRef(values)
-  valuesRef.current = values
-  const current = () =>
-    applyValues(post, fields, valuesRef.current, changed.current)
+  const rowsRef = useRef(rows)
+  const current = useCallback(
+    () =>
+      applyValues(
+        post,
+        fields,
+        valuesRef.current,
+        changed.current,
+        lists,
+        rowsRef.current,
+      ),
+    [post, fields, lists],
+  )
+
+  const refresh = useCallback(() => {
+    stale.current = false
+    reloadPreview(current()).catch(() =>
+      toast.error('The preview could not be refreshed'),
+    )
+  }, [current])
 
   // leaving the page with changes not saved asks first
   useEffect(() => {
@@ -102,44 +144,127 @@ export function EditorForm({schema, link, workflows}: EditorFormProps) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [saving])
 
-  const change = (field: Field, value: string) => {
-    changed.current.add(field.key)
-    setValues((previous) => ({...previous, [field.key]: value}))
-    if (invalid.has(field.key) && value.trim()) {
-      setInvalid((previous) => {
-        const next = new Set(previous)
-        next.delete(field.key)
-        return next
-      })
-    }
-    if (field.reload) stale.current = true
-    else if (field.visible)
-      writePreview(field.key, value, field.type === 'rich')
+  const clearInvalid = (id: string, value: FieldValue) => {
+    if (!invalid.has(id) || isEmpty(value)) return
+    setInvalid((previous) => {
+      const next = new Set(previous)
+      next.delete(id)
+      return next
+    })
   }
 
-  const blur = (field: Field) => {
-    if (field.visible) highlight(field.key, false)
-    if (field.reload && stale.current) {
-      stale.current = false
-      reloadPreview(current()).catch(() =>
-        toast.error('The preview could not be refreshed'),
-      )
+  // shows a change in the preview: in place when the preview has the
+  // field's markers, else by rendering it again
+  const preview = (field: Field, markerKey: string, value: FieldValue) => {
+    if (field.type === 'source') {
+      refresh()
+      return
     }
+    if (field.reload) {
+      stale.current = true
+      return
+    }
+    if (!field.visible) return
+    const written = writePreview(
+      markerKey,
+      typeof value === 'string' ? value : '',
+      field.type === 'rich',
+    )
+    if (!written) stale.current = true
   }
+
+  const change = (field: Field, value: FieldValue) => {
+    changed.current.add(field.key)
+    valuesRef.current = {...valuesRef.current, [field.key]: value}
+    setValues(valuesRef.current)
+    clearInvalid(field.key, value)
+    preview(field, field.key, value)
+  }
+
+  const setListRows = (list: List, next: Row[]) => {
+    changed.current.add(list.name)
+    rowsRef.current = {...rowsRef.current, [list.name]: next}
+    setRows(rowsRef.current)
+  }
+
+  const changeItem = (
+    list: List,
+    index: number,
+    field: Field,
+    value: FieldValue,
+  ) => {
+    const current = rowsRef.current[list.name] ?? []
+    const row = current[index]
+    if (!row) return
+    setListRows(
+      list,
+      current.map((other, position) =>
+        position === index
+          ? {...other, values: {...other.values, [field.key]: value}}
+          : other,
+      ),
+    )
+    clearInvalid(itemId(list.name, row.id, field.key), value)
+    preview(field, `${list.name}[${index}].${field.key}`, value)
+  }
+
+  const addItem = (list: List) => {
+    const row = newRow(list)
+    setListRows(list, [...(rowsRef.current[list.name] ?? []), row])
+    return row.id
+  }
+
+  const removeItem = (list: List, index: number) => {
+    const before = rowsRef.current[list.name] ?? []
+    setListRows(
+      list,
+      before.filter((_, position) => position !== index),
+    )
+    refresh()
+    toast(`Item ${index + 1} removed from ${list.title}`, {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          setListRows(list, before)
+          refresh()
+        },
+      },
+    })
+  }
+
+  const moveItem = (list: List, from: number, to: number) => {
+    setListRows(list, moveRow(rowsRef.current[list.name] ?? [], from, to))
+    refresh()
+  }
+
+  const leave = (field: Field, markerKey: string) => {
+    if (field.visible) highlight(markerKey, false)
+    if (stale.current) refresh()
+  }
+
+  const enter = (field: Field, markerKey: string) => {
+    if (field.visible) highlight(markerKey, true)
+  }
+
+  const tabOf = (missing: Missing) =>
+    schema.tabs.find((candidate) =>
+      candidate.sections.some(
+        (section) =>
+          (section.kind === 'fields' || section.kind === 'list') &&
+          section.fields.includes(missing.field),
+      ),
+    )
 
   const save = async (flow: Workflow) => {
     if (checksRequired(flow.status)) {
-      const missing = missingRequired(fields, values)
+      const missing = missingRequired(fields, values, lists, rows)
       if (missing.length > 0) {
-        setInvalid(new Set(missing.map((field) => field.key)))
-        const first = missing[0]
-        const owner = schema.tabs.find((candidate) =>
-          fieldsOf({tabs: [candidate], readOnly: false}).includes(first),
-        )
+        setInvalid(new Set(missing.map((entry) => entry.id)))
+        const owner = tabOf(missing[0])
         if (owner) setTab(owner.name)
         toast.error(
           missing.length === 1
-            ? `${first.label} is required`
+            ? `${missing[0].label} is required`
             : `${missing.length} required fields are empty`,
         )
         return
@@ -156,6 +281,8 @@ export function EditorForm({schema, link, workflows}: EditorFormProps) {
       toast.error((error as Error).message || 'The post could not be saved')
     }
   }
+
+  const fieldProps = {link, post: current}
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background text-foreground">
@@ -187,24 +314,55 @@ export function EditorForm({schema, link, workflows}: EditorFormProps) {
                   This tab has no field to edit.
                 </p>
               )}
-              {sections.map((section, index) => (
-                <SectionCard key={index} section={section}>
-                  {section.kind === 'fields' &&
-                    section.fields.map((field) => (
-                      <FormField
-                        key={field.key}
-                        field={field}
-                        value={values[field.key] ?? ''}
-                        invalid={invalid.has(field.key)}
-                        onChange={(value) => change(field, value)}
-                        onFocus={() =>
-                          field.visible && highlight(field.key, true)
-                        }
-                        onBlur={() => blur(field)}
-                      />
-                    ))}
-                </SectionCard>
-              ))}
+              {sections.map((section, index) =>
+                section.kind === 'list' ? (
+                  <ListSection
+                    key={section.name}
+                    list={section}
+                    rows={rows[section.name] ?? []}
+                    invalid={invalid}
+                    readOnly={schema.readOnly}
+                    onAdd={() => addItem(section)}
+                    onRemove={(position) => removeItem(section, position)}
+                    onMove={(from, to) => moveItem(section, from, to)}
+                    renderField={(field, row, position) => {
+                      const marker = `${section.name}[${position}].${field.key}`
+                      return (
+                        <FormField
+                          key={field.key}
+                          {...fieldProps}
+                          field={field}
+                          value={row.values[field.key] ?? emptyValue(field)}
+                          invalid={invalid.has(
+                            itemId(section.name, row.id, field.key),
+                          )}
+                          onChange={(value) =>
+                            changeItem(section, position, field, value)
+                          }
+                          onFocus={() => enter(field, marker)}
+                          onBlur={() => leave(field, marker)}
+                        />
+                      )
+                    }}
+                  />
+                ) : (
+                  <SectionCard key={index} section={section}>
+                    {section.kind === 'fields' &&
+                      section.fields.map((field) => (
+                        <FormField
+                          key={field.key}
+                          {...fieldProps}
+                          field={field}
+                          value={values[field.key] ?? emptyValue(field)}
+                          invalid={invalid.has(field.key)}
+                          onChange={(value) => change(field, value)}
+                          onFocus={() => enter(field, field.key)}
+                          onBlur={() => leave(field, field.key)}
+                        />
+                      ))}
+                  </SectionCard>
+                ),
+              )}
             </TabsContent>
           ))}
         </div>
@@ -251,25 +409,12 @@ function SectionCard({
   if (section.kind === 'unsupported') {
     return (
       <Notice title={section.title}>
-        {section.reason === 'slug'
-          ? 'The post’s path and template are changed in the classic form.'
-          : 'This list is edited in the classic form for now. Its items are kept as they are when you save here.'}
+        The post’s path and template are changed in the classic form.
       </Notice>
     )
   }
-  const content = (
-    <>
-      <div className="flex flex-col gap-4">{children}</div>
-      {section.unsupported?.map((item) => (
-        <Notice key={item.key} title={item.label}>
-          This field picks from a list: it is edited in the classic form for
-          now, and kept as it is when you save here.
-        </Notice>
-      ))}
-    </>
-  )
-  if (!section.title)
-    return <div className="flex flex-col gap-4">{content}</div>
+  const content = <div className="flex flex-col gap-4">{children}</div>
+  if (section.kind !== 'fields' || !section.title) return content
   return (
     <section className="flex flex-col gap-4 rounded-lg border bg-card p-3 shadow-xs">
       <h3 className="text-sm font-semibold">{section.title}</h3>

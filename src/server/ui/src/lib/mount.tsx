@@ -7,6 +7,12 @@ import {createRoot} from 'react-dom/client'
 import {Toaster} from '@/components/ui/sonner'
 import {TooltipProvider} from '@/components/ui/tooltip'
 
+declare global {
+  interface Window {
+    __abeToaster?: boolean
+  }
+}
+
 export function mount<P extends object>(
   name: string,
   Island: ComponentType<P>,
@@ -17,11 +23,17 @@ export function mount<P extends object>(
       .forEach((element) => {
         const props = JSON.parse(element.dataset.props || '{}') as P
         element.setAttribute('data-abe-ui', '')
+        // toasts are global: one toaster for the page, whatever the number
+        // of islands, or each toast shows once per island
+        const toaster = !window.__abeToaster
+        window.__abeToaster = true
         createRoot(element).render(
           <StrictMode>
             <TooltipProvider delayDuration={300}>
               <Island {...props} />
-              <Toaster position="bottom-right" richColors closeButton />
+              {toaster && (
+                <Toaster position="bottom-right" richColors closeButton />
+              )}
             </TooltipProvider>
           </StrictMode>,
         )

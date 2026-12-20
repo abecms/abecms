@@ -216,6 +216,18 @@ describe('image', function () {
     chai.expect(result).to.equal('document')
   })
 
+  it('cmsMedia.image.thumbSizesOf', function () {
+    const {thumbSizesOf} = cmsMedia.image
+    expect(thumbSizesOf({query: {sizes: '300x200,100'}})).to.equal(
+      '300x200,100',
+    )
+    expect(
+      thumbSizesOf({query: {input: '<input data-size="50x50" class="x">'}}),
+    ).to.equal('50x50')
+    expect(thumbSizesOf({query: {input: '<input class="x">'}})).to.equal(null)
+    expect(thumbSizesOf({})).to.equal(null)
+  })
+
   after(function (done) {
     fse.remove(path.join(config.root, config.publish.url))
     done()

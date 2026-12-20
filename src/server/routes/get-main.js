@@ -100,6 +100,7 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
       schema: cmsEditor.schema.toSchema(_form, {
         user,
         status: _json.abe_meta.status,
+        json: _json,
       }),
       link: _json.abe_meta.link,
       status: _json.abe_meta.status,
