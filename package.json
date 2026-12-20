@@ -30,9 +30,9 @@
     "preversion": "npm run distribute",
     "postversion": "git push origin master --follow-tags && npm publish",
     "watch": "concurrently \"node ./src/tasks/esbuild-front.js --watch\" \"npm run build:ui -- --watch\"",
-    "build:front": "node ./src/tasks/esbuild-front.js && npm run build:ui && npm run build:examples",
+    "build:front": "node ./src/tasks/esbuild-front.js && npm run build:ui",
     "distribute": "npm run build:front",
-    "dev": "npm run build:front && concurrently -k \"node src/tasks/nodemon.js\" \"npm run watch\"",
+    "dev": "npm run build:front && npm run build:examples && concurrently -k \"node src/tasks/nodemon.js\" \"npm run watch\"",
     "build:ui": "vite build -c src/server/ui/vite.config.js",
     "build:examples": "esbuild scripts/abe-type-code/src/code-field.js --bundle --format=esm --minify --log-level=warning --outfile=scripts/abe-type-code/public/code-field.js"
   },

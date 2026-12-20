@@ -3,9 +3,9 @@
 // mode: html (default), css or javascript; the MIME types of the older
 // plugin (text/html, text/css, text/javascript) work too.
 //
-// Bundled into ../public/code-field.js by `npm run build:examples`; the
-// back office imports that module and calls mount(element, context)
-// (docs/plugins.md).
+// Bundled into ../public/code-field.js by `npm run build:examples` (run by
+// `npm run dev`); the back office imports that module and calls
+// mount(element, context) (docs/plugins.md).
 import {basicSetup, EditorView} from 'codemirror'
 import {EditorState} from '@codemirror/state'
 import {html} from '@codemirror/lang-html'

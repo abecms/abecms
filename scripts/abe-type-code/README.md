@@ -11,5 +11,5 @@ with CodeMirror 6:
 code as text.
 
 `src/code-field.js` is bundled into `public/code-field.js` by
-`npm run build:examples` (run by `npm run build:front`). See
+`npm run build:examples` (run by `npm run dev`). See
 [docs/plugins.md](../../docs/plugins.md).
