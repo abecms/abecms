@@ -238,4 +238,57 @@ describe('Editor form values', function () {
       expect(path.folderLevels(tree, []).levels).to.have.length(1)
     })
   })
+
+  describe('rich text', function () {
+    let rich
+
+    before(async function () {
+      if (!process.features.typescript) this.skip()
+      rich =
+        await import('../../../src/server/ui/src/islands/editor-form/rich.ts')
+    })
+
+    it('reads the tools a toolbar attribute asks for', function () {
+      expect(rich.toolsOf(null).size).to.equal(rich.TOOLS.length)
+      expect(rich.toolsOf('*').size).to.equal(rich.TOOLS.length)
+      expect([...rich.toolsOf('bold, italic,smiley,code')]).to.deep.equal([
+        'bold',
+        'italic',
+        'code',
+      ])
+    })
+
+    it('tells the markup the visual editor would drop', function () {
+      expect([
+        ...rich.markupOf(
+          '<p style="text-align: center"><a href="/x" target=\'_blank\'>a</a><b>c</b></p>',
+        ),
+      ]).to.deep.equal([
+        'p',
+        'p{text-align}',
+        'a',
+        'a[href]',
+        'a[target]',
+        'strong',
+      ])
+      expect(
+        rich.lostMarkup(
+          '<div class="box"><em>a</em></div><video controls></video>',
+          '<p><i>a</i></p>',
+        ),
+      ).to.deep.equal(['div', 'div[class]', 'video', 'video[controls]'])
+      expect(
+        rich.lostMarkup(
+          '<b>a</b> <strike>b</strike>',
+          '<p><strong>a</strong> <strike>b</strike></p>',
+        ),
+      ).to.deep.equal([])
+    })
+
+    it('saves an empty text as nothing', function () {
+      expect(rich.cleanHtml('<p></p>')).to.equal('')
+      expect(rich.cleanHtml('<p><br></p>')).to.equal('')
+      expect(rich.cleanHtml('<p>a</p>')).to.equal('<p>a</p>')
+    })
+  })
 })

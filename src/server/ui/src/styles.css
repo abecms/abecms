@@ -144,7 +144,8 @@
     color: inherit !important;
     text-decoration: inherit !important;
   }
-  :where([data-abe-ui], [data-slot]) :where(h1, h2, h3, h4, p, ul, ol, table, label) {
+  :where([data-abe-ui], [data-slot])
+    :where(h1, h2, h3, h4, p, ul, ol, table, label) {
     margin: 0 !important;
   }
   /* CoreUI writes in white on anything whose first class starts with bg- */
@@ -154,5 +155,51 @@
   :where([data-abe-ui], [data-slot]) :where(ul, ol) {
     padding: 0 !important;
     list-style: none !important;
+  }
+}
+
+/* The text of a rich field, as the page would show it: the resets above
+   drop the margins and markers of lists and headings */
+@layer utilities {
+  .abe-rich :is(p, ul, ol, h1, h2, h3, h4, h5, h6, blockquote) {
+    margin: 0 0 0.5em !important;
+  }
+  .abe-rich :is(ul, ol) {
+    padding-left: 1.5em !important;
+  }
+  .abe-rich ul {
+    list-style: disc !important;
+  }
+  .abe-rich ol {
+    list-style: decimal !important;
+  }
+  .abe-rich :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .abe-rich h1 {
+    font-size: 1.6em;
+  }
+  .abe-rich h2 {
+    font-size: 1.4em;
+  }
+  .abe-rich h3 {
+    font-size: 1.2em;
+  }
+  .abe-rich a {
+    color: var(--color-primary) !important;
+    text-decoration: underline !important;
+  }
+  .abe-rich blockquote {
+    border-left: 3px solid var(--color-border);
+    padding-left: 0.75em;
+  }
+  .abe-rich img {
+    display: inline;
+    max-width: 100%;
+    height: auto;
+  }
+  .abe-rich img.ProseMirror-selectednode {
+    outline: 2px solid var(--color-ring);
   }
 }
