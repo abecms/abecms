@@ -1,11 +1,11 @@
 <div class="animated fadeIn">
   <div class="row">
-    <div class="col-md-2">
-      <div class="manager-left form-wrapper form-create-wrapper">
-        {{#> create}}{{/create}}
-      </div>
+    <div class="col-md-4 col-xl-3">
+      {{#if createForm.path.canCreate}}
+      <div data-abe-island="create-post" data-props='{{json createForm}}'></div>
+      {{/if}}
     </div>
-    <div class="col-md-10">
+    <div class="col-md-8 col-xl-9">
       {{#> right-file-list}}{{/right-file-list}}
       {{#> right-revisions}}{{/right-revisions}}
     </div>

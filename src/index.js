@@ -16,7 +16,6 @@ const program = new Command()
 function ensureFrontBundles(projectRoot) {
   const prefix = 'src/server/public/abecms/scripts'
   const bundles = [
-    `${prefix}/admin-compiled.js`,
     `${prefix}/template-engine-compiled.js`,
     `${prefix}/user-login-compiled.js`,
   ]

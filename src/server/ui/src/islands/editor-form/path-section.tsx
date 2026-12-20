@@ -1,5 +1,5 @@
 import {useMemo, useState} from 'react'
-import {Copy, FolderInput, LoaderCircle} from 'lucide-react'
+import {Copy, FilePlus, FolderInput, LoaderCircle} from 'lucide-react'
 import {toast} from 'sonner'
 
 import {Button} from '@/components/ui/button'
@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {FormField} from './fields'
-import {extensionOf, folderLevels, linkOf, postPath} from './path'
+import {folderLevels, linkOf, postPath} from './path'
 import {movePost} from './requests'
 import type {PathSection as Path, Post} from './types'
 import {
@@ -26,6 +26,12 @@ import {
 
 const ROOT = '__root__'
 
+const FAILED = {
+  create: 'The post could not be created',
+  duplicate: 'The post could not be duplicated',
+  update: 'The post could not be moved',
+}
+
 type Props = {
   section: Path
   // the post with the form's values, for the sources that read it
@@ -34,10 +40,13 @@ type Props = {
   dirty: () => boolean
 }
 
-// The post's folders, template and name: duplicating or moving the post
-// makes a new post from its saved version, as the classic form did
+type Operation = 'create' | 'duplicate' | 'update'
+
+// The post's folders, template and name. Duplicating or moving the post
+// makes a new post from its saved version; the manager's form, with no
+// post yet (no link), creates one.
 export function PathSection({section, post, dirty}: Props) {
-  const [template, setTemplate] = useState(section.template)
+  const [template, setTemplate] = useState(section.template ?? '')
   const [picked, setPicked] = useState(section.folders)
   // the fields of every template: templates share the keys they have in
   // common, as "name"
@@ -47,14 +56,13 @@ export function PathSection({section, post, dirty}: Props) {
   )
   const [values, setValues] = useState<Values>(() => initialValues(allFields))
   const [invalid, setInvalid] = useState<Set<string>>(new Set())
-  const [busy, setBusy] = useState<'duplicate' | 'update' | null>(null)
+  const [busy, setBusy] = useState<Operation | null>(null)
 
   const current = section.templates.find((entry) => entry.name === template)
   const fields = current?.fields ?? []
   const {levels, picked: folders} = folderLevels(section.tree, picked)
   const path = current ? postPath(folders, current.slug, values) : ''
-  const extension = extensionOf(section.link)
-  const link = path ? linkOf(path, extension) : null
+  const link = path ? linkOf(path, section.extension) : null
 
   const change = (key: string, value: FieldValue) => {
     setValues((previous) => ({...previous, [key]: value}))
@@ -70,8 +78,12 @@ export function PathSection({section, post, dirty}: Props) {
   const pickFolder = (level: number, name: string) =>
     setPicked([...folders.slice(0, level), ...(name === ROOT ? [] : [name])])
 
-  const run = async (operation: 'duplicate' | 'update') => {
-    if (dirty()) {
+  const run = async (operation: Operation) => {
+    if (!current) {
+      toast.error('Choose a template')
+      return
+    }
+    if (operation !== 'create' && dirty()) {
       toast.error(
         'Save the post first: the new post starts from its saved version',
       )
@@ -103,18 +115,13 @@ export function PathSection({section, post, dirty}: Props) {
       )
       const next = await movePost(operation, path, {
         ...changes,
-        oldFilePath: section.link,
+        ...(section.link == null ? {} : {oldFilePath: section.link}),
         abe_meta: {template},
       })
       window.location.href = `/abe/editor${next}`
     } catch (error) {
       setBusy(null)
-      toast.error(
-        (error as Error).message ||
-          (operation === 'duplicate'
-            ? 'The post could not be duplicated'
-            : 'The post could not be moved'),
-      )
+      toast.error((error as Error).message || FAILED[operation])
     }
   }
 
@@ -173,20 +180,36 @@ export function PathSection({section, post, dirty}: Props) {
           onChange={(value) => change(field.key, value)}
           onFocus={() => {}}
           onBlur={() => {}}
-          link={section.link}
+          link={section.link ?? ''}
           post={post}
         />
       ))}
 
       <div className="flex flex-col gap-1 rounded-md bg-muted/60 px-3 py-2 text-sm">
-        <span className="text-muted-foreground">New URL</span>
+        <span className="text-muted-foreground">
+          {section.link == null ? 'URL' : 'New URL'}
+        </span>
         <code className="break-all" data-testid="abe-path-link">
           {link ?? '…'}
         </code>
       </div>
 
-      {(section.canDuplicate || section.canUpdate) && (
+      {(section.canCreate || section.canDuplicate || section.canUpdate) && (
         <div className="flex flex-wrap justify-end gap-2">
+          {section.canCreate && (
+            <Button
+              size="sm"
+              disabled={busy != null}
+              onClick={() => run('create')}
+            >
+              {busy === 'create' ? (
+                <LoaderCircle className="animate-spin" />
+              ) : (
+                <FilePlus />
+              )}
+              Create
+            </Button>
+          )}
           {section.canDuplicate && (
             <Button
               size="sm"

@@ -93,6 +93,7 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
       path: cmsEditor.schema.toPath({
         link: _json.abe_meta.link,
         template: _json.abe_meta.template,
+        extension: config.files.templates.extension,
         structure: manager.list.structure,
         templates: manager.list.templates,
         slugs: EditorVariables.slugs,
@@ -101,8 +102,7 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
       }),
     })
     EditorVariables.editorForm = {
-      // plugins change the React form here, as they change the classic
-      // form's HTML with afterEditorInput
+      // plugins change the form here
       schema: abeExtend.hooks.instance.trigger(
         'afterEditorSchema',
         schema,
@@ -114,6 +114,20 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
       workflows: (EditorVariables.workflows ?? []).filter((flow) =>
         User.utils.isUserAllowedOnRoute(user?.role?.workflow, flow.url),
       ),
+    }
+  }
+
+  // the manager's "new content" form, as data for the create-post island
+  if (!_json?.abe_meta) {
+    EditorVariables.createForm = {
+      path: cmsEditor.schema.toPath({
+        extension: config.files.templates.extension,
+        structure: manager.list.structure,
+        templates: manager.list.templates,
+        slugs: EditorVariables.slugs,
+        precontribs: EditorVariables.resultPrecontrib,
+        user: EditorVariables.user,
+      }),
     }
   }
 

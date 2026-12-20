@@ -131,12 +131,13 @@ export async function refreshSource({
 }
 
 /**
- * Duplicates the post to a new path, or moves it there
- * (/abe/operations/duplicate|update/<path>): the new post is made from the
- * saved version, with the changes given. Resolves to the new post's URL.
+ * Creates a post at a path, or duplicates the post there or moves it
+ * (/abe/operations/create|duplicate|update/<path>): a duplicated or moved
+ * post is made from the saved version, with the changes given. Resolves to
+ * the new post's URL.
  */
 export async function movePost(
-  operation: 'duplicate' | 'update',
+  operation: 'create' | 'duplicate' | 'update',
   path: string,
   changes: Post,
 ): Promise<string> {

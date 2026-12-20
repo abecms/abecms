@@ -37,13 +37,16 @@ duplicates the post there or moves it (`/abe/operations/duplicate|update`).
 Both start from the saved post, so the tab asks to save other changes
 first.
 
+The manager's "new content" form (`create-post`) is the same section with
+no post yet: it picks a template, folders and the name's fields, creates
+the post (`/abe/operations/create`) and opens it in the editor.
+
 Plugins add HTML with the `engine-more` and `toolbar-more` partials, which
 the island shows below the form and next to the workflow buttons; their
 scripts run once. They change the form with the
 `afterEditorSchema(schema, json, user)` hook, which gets its description
 before the island does. The `afterEditorInput` hook, which changed the
-HTML of a classic field, now only applies to the fields of the manager's
-"create a post" form, the last page printed with `printInput`.
+HTML of a classic field, is gone with `printInput`.
 
 Rich text is edited with Tiptap (`rich-editor.tsx`). The field's `toolbar`
 attribute picks the tools by the classic editor's names (`bold,italic,

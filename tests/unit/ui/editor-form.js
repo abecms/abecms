@@ -221,7 +221,6 @@ describe('Editor form values', function () {
       expect(path.linkOf('articles/My-Post', '.html')).to.equal(
         '/articles/my-post.html',
       )
-      expect(path.extensionOf('/a/b.htm')).to.equal('.htm')
     })
 
     it('lists the folders of each level picked', function () {

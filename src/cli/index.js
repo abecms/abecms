@@ -18,12 +18,9 @@ import {
 
 import {
   abeImport,
-  printBlock,
-  printInput,
   listPage,
   abeEngine,
   compileAbe,
-  folders,
   printConfig,
 } from './cms/editor/index.js'
 
@@ -66,12 +63,10 @@ export {
   fs,
   Handlebars,
   clc,
-  printInput,
   isAuthorized,
   abeImport,
   math,
   translate,
-  printBlock,
   notEmpty,
   printJson,
   className,
@@ -79,7 +74,6 @@ export {
   listPage,
   abeEngine,
   attrAbe,
-  folders,
   cleanTab,
   printConfig,
   ifIn,
