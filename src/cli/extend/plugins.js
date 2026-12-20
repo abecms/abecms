@@ -11,6 +11,43 @@ import {coreUtils, config} from '../index.js'
 import {createRequire} from 'module'
 const require = createRequire(import.meta.url)
 
+function isDirectory(dir) {
+  try {
+    return fse.lstatSync(dir).isDirectory()
+  } catch {
+    return false
+  }
+}
+
+// a plugin's abe.json: what it adds to the back office (menu...)
+function readManifest(file) {
+  try {
+    return fse.readJsonSync(file)
+  } catch {
+    return {}
+  }
+}
+
+function menuItem(entry, pluginId) {
+  if (entry == null || typeof entry !== 'object') return null
+  const label = typeof entry.label === 'string' ? entry.label.trim() : ''
+  const href = typeof entry.href === 'string' ? entry.href.trim() : ''
+  if (label === '' || !/^\/abe\/[^/]/.test(href)) {
+    console.log(
+      clc.yellow('[ abe ]'),
+      `plugin ${pluginId}: a menu entry needs a label and an href in /abe/`,
+    )
+    return null
+  }
+  return {
+    label,
+    href,
+    icon: typeof entry.icon === 'string' ? entry.icon : 'plug',
+    section: typeof entry.section === 'string' ? entry.section : 'Plugins',
+    plugin: pluginId,
+  }
+}
+
 let singleton = Symbol()
 let singletonEnforcer = Symbol()
 
@@ -67,7 +104,12 @@ class Plugins {
     let plugTemplates = path.join(dir, pluginId, 'templates')
     let plugProcess = path.join(dir, pluginId, 'process')
     let plugRoutes = path.join(dir, pluginId, 'routes')
+    let plugPublic = path.join(dir, pluginId, 'public')
     let plugin = {
+      id: pluginId,
+      root: path.join(dir, pluginId),
+      manifest: readManifest(path.join(dir, pluginId, 'abe.json')),
+      public: null,
       hooks: null,
       partials: null,
       templates: null,
@@ -84,16 +126,14 @@ class Plugins {
           var h = require(plugHook)
         } catch (e) {
           console.log(e.stack)
-          console.log(
-            clc.green('[ Hint ]'),
-            "It seems that you don't have the npm module @babel/preset-env installed on your project",
-          )
         }
         plugin.hooks = h.default
       }
     } catch (e) {
       plugin.hooks = null
     }
+
+    if (isDirectory(plugPublic)) plugin.public = plugPublic
 
     try {
       var directoryCustom = fse.lstatSync(plugCustom)
@@ -151,7 +191,7 @@ class Plugins {
                 route,
                 '.js',
               )}*`
-              let routeObject = {path: route, routePath: pathUrl}
+              let routeObject = {path: route, routePath: pathUrl, pluginId}
               routesGet.push(routeObject)
             })
             plugin.routes.get = routesGet
@@ -170,7 +210,7 @@ class Plugins {
                 route,
                 '.js',
               )}*`
-              let routeObject = {path: route, routePath: pathUrl}
+              let routeObject = {path: route, routePath: pathUrl, pluginId}
               routesPost.push(routeObject)
             })
             plugin.routes.post = routesPost
@@ -221,6 +261,41 @@ class Plugins {
     }
 
     return args[0]
+  }
+
+  /**
+   * The plugins' public folders, served at /abecms/plugins/<id>/:
+   * [{id, dir}].
+   */
+  getPublicDirs() {
+    return this._plugins
+      .filter((plugin) => plugin.public != null)
+      .map((plugin) => ({id: plugin.id, dir: plugin.public}))
+  }
+
+  /**
+   * The menu entries the plugins declare in their abe.json, grouped by
+   * section in the order they come: [{title, items: [{label, href, icon,
+   * plugin}]}]. An entry must point into the back office (/abe/...).
+   */
+  getMenu() {
+    const sections = []
+    this._plugins.forEach((plugin) => {
+      const entries = plugin.manifest && plugin.manifest.menu
+      if (!Array.isArray(entries)) return
+      entries.forEach((entry) => {
+        const item = menuItem(entry, plugin.id)
+        if (item == null) return
+        let section = sections.find((s) => s.title === item.section)
+        if (section == null) {
+          section = {title: item.section, items: []}
+          sections.push(section)
+        }
+        delete item.section
+        section.items.push(item)
+      })
+    })
+    return sections
   }
 
   getPartials() {

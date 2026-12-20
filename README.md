@@ -141,7 +141,7 @@ See the documentation below for details
 
 ## Template plugin developer
 
-- [abe plugin install](docs/abe-plugins.md)
+- [abe plugins](docs/plugins.md)
 - [abe plugin hook list](docs/abe-hooks.md)
 - [abe attributes](docs/abe-attributes.md)
 - [back office UI (shadcn/ui islands)](docs/back-office-ui.md)

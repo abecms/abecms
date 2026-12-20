@@ -14,6 +14,7 @@ import cookieParser from 'cookie-parser'
 import passport from 'passport'
 import layouts from 'handlebars-layouts'
 import {icon} from './helpers/icons.js'
+import {pluginMenu} from './helpers/plugin-menu.js'
 import {EventEmitter} from 'events'
 import {Server as SocketServer} from 'socket.io'
 
@@ -87,6 +88,7 @@ var html = createHandlebars({
     // a value as JSON, for a data-props attribute: {{json value}} escapes it
     json: (value) => JSON.stringify(value ?? null),
     icon: icon,
+    pluginMenu: pluginMenu,
   },
   partialsDir: partialsDir,
 })
@@ -99,6 +101,7 @@ handlebars.registerHelper(layouts(handlebars))
 handlebars.registerHelper('cspNonce', cspNonce)
 handlebars.registerHelper('json', (value) => JSON.stringify(value ?? null))
 handlebars.registerHelper('icon', icon)
+handlebars.registerHelper('pluginMenu', pluginMenu)
 
 // I load the partials in Handlebars for the layout plugin
 var partials = path.join(import.meta.dirname, 'views/partials/')
@@ -226,6 +229,15 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 app.use(express.static(import.meta.dirname + '/public'))
+
+// each plugin's public folder, at /abecms/plugins/<id>/: behind the login,
+// like the rest of /abecms
+abeExtend.plugins.instance.getPublicDirs().forEach((plugin) => {
+  app.use(
+    `/abecms/plugins/${plugin.id}`,
+    express.static(plugin.dir, {index: false, dotfiles: 'ignore'}),
+  )
+})
 
 app.use(function (req, res, next) {
   res.header('Access-Control-Allow-Origin', '*')

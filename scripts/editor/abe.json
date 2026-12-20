@@ -1,0 +1,10 @@
+{
+  "menu": [
+    {
+      "label": "Editor",
+      "icon": "code",
+      "href": "/abe/plugin/editor/editor",
+      "section": "Editor"
+    }
+  ]
+}

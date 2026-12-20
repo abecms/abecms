@@ -1,5 +1,5 @@
 {{!-- Each entry is an <a> in an <li>: the menu styles them, plugins' ones
-(menu-addons) included; aria-current or .active marks the open page --}}
+included; aria-current or .active marks the open page --}}
 <li class="abe-nav-title">Content</li>
 <li>
   <a href="/abe/editor" {{#if isHome}}aria-current="page"{{/if}}>{{icon "files"}}<span>Manager</span></a>
@@ -33,4 +33,15 @@
   {{/isAuthorized}}
 {{/if}}
 
+{{!-- the entries the plugins declare in their abe.json (docs/plugins.md) --}}
+{{#each (pluginMenu @root.user.role.workflow @root.currentPath)}}
+<li class="abe-nav-title">{{title}}</li>
+{{#each items}}
+<li>
+  <a href="{{href}}" {{#if current}}aria-current="page"{{/if}}>{{icon iconName}}<span>{{label}}</span></a>
+</li>
+{{/each}}
+{{/each}}
+
+{{!-- the older way, a custom/menu-addons.html partial of free HTML --}}
 {{abeImport 'menu-addons' manager.config this}}

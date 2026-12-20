@@ -1,0 +1,27 @@
+{{#extend "layout"}}
+  {{#content "head" mode="append"}}
+    {{#each page.styles}}
+    <link rel="stylesheet" href="{{this}}">
+    {{/each}}
+    {{#if page.module}}
+    <script nonce="{{cspNonce}}" type="module" src="/abecms/ui/plugin.js"></script>
+    {{/if}}
+  {{/content}}
+  {{#content "body"}}
+    <div class="{{#if page.full}}h-full{{else}}mx-auto max-w-6xl p-6{{/if}}">
+      {{#if page.title}}
+      <h1 class="mb-6 text-2xl font-semibold tracking-tight">{{page.title}}</h1>
+      {{/if}}
+      {{{page.html}}}
+      {{#if page.module}}
+      <div
+        class="{{#if page.full}}h-full{{/if}}"
+        data-abe-plugin
+        data-module="{{page.module}}"
+        data-props='{{json page.props}}'
+        data-context='{{json page.context}}'
+      ></div>
+      {{/if}}
+    </div>
+  {{/content}}
+{{/extend}}
