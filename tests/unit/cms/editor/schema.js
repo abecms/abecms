@@ -34,7 +34,7 @@ describe('Editor schema', function () {
 
   before(async function () {
     const result = await cmsEditor.editor.create(template, json)
-    schema = cmsEditor.schema.toSchema(result.form, {status: 'draft'})
+    schema = cmsEditor.schema.toSchema(result.form, {status: 'draft', json})
   })
 
   const sectionsOf = (name) =>
@@ -74,15 +74,66 @@ describe('Editor schema', function () {
     expect(grouped.fields.map((entry) => entry.key)).to.deep.equal(['g1', 'g2'])
   })
 
-  it('marks what the form does not edit yet', function () {
-    const sections = sectionsOf('default')
-    const list = sections.find((section) => section.kind === 'unsupported')
-    expect(list).to.include({title: 'links', reason: 'list'})
-    const color = sections
-      .flatMap((section) => section.unsupported ?? [])
-      .find((entry) => entry.key === 'color')
-    expect(color).to.include({reason: 'source'})
-    expect(field('color')).to.equal(undefined)
+  it('describes a list by the fields of one item and the item values', function () {
+    const list = sectionsOf('default').find(
+      (section) => section.kind === 'list',
+    )
+    expect(list).to.include({name: 'links', title: 'links'})
+    expect(list.fields.map((entry) => [entry.key, entry.label])).to.deep.equal([
+      ['label', 'Label'],
+    ])
+    expect(list.fields[0].value).to.equal('')
+    expect(list.items).to.deep.equal([{label: 'L1'}])
+  })
+
+  it('describes a source with its choices and how they are picked', function () {
+    const color = field('color')
+    expect(color.type).to.equal('source')
+    expect(color.value).to.deep.equal(['red'])
+    expect(color.source).to.deep.include({
+      mode: 'multiple',
+      remote: null,
+      refresh: null,
+    })
+    expect(color.source.choices).to.deep.equal([
+      {value: 'red', label: 'red'},
+      {value: 'green', label: 'green'},
+    ])
+  })
+
+  it('tells a select, a multiple pick and an autocomplete apart', function () {
+    const {sourceOf} = cmsEditor.schema
+    expect(sourceOf({source: ['a'], 'max-length': '1'}).mode).to.equal('select')
+    expect(sourceOf({source: ['a'], 'max-length': '3'}).mode).to.equal(
+      'multiple',
+    )
+    const remote = sourceOf({
+      source: 'https://example.com/search?q=',
+      autocomplete: 'true',
+    })
+    expect(remote).to.include({
+      mode: 'autocomplete',
+      remote: 'https://example.com/search?q=',
+    })
+    expect(remote.choices).to.deep.equal([])
+    expect(
+      sourceOf({
+        source: [{name: 'Ada', city: 'Paris'}],
+        display: '{{name}} ({{city}})',
+      }).choices[0].label,
+    ).to.equal('Ada (Paris)')
+    expect(
+      sourceOf({
+        source: [],
+        sourceString: 'select * from articles',
+        autocomplete: 'true',
+        prefill: 'true',
+        'prefill-quantity': '3',
+      }).refresh,
+    ).to.deep.equal({
+      sourceString: 'select * from articles',
+      prefillQuantity: '3',
+    })
   })
 
   it('keeps the tabs, with the path tab last', function () {

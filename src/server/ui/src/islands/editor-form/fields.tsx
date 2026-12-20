@@ -1,17 +1,28 @@
-import {useId} from 'react'
-import {CalendarDays, FileText, ImageIcon, Link2} from 'lucide-react'
+import {useId, useRef, useState} from 'react'
+import {
+  CalendarDays,
+  FileText,
+  ImageIcon,
+  Link2,
+  LoaderCircle,
+  Upload,
+} from 'lucide-react'
 
+import {Button} from '@/components/ui/button'
 import {Checkbox} from '@/components/ui/checkbox'
 import {Input} from '@/components/ui/input'
 import {Label} from '@/components/ui/label'
 import {RadioGroup, RadioGroupItem} from '@/components/ui/radio-group'
 import {Textarea} from '@/components/ui/textarea'
 import {cn} from '@/lib/utils'
-import type {Field} from './types'
+import {upload} from './requests'
+import {SourceField} from './source-field'
+import type {Field, Post} from './types'
 import {
   DEFAULT_DATE_FORMAT,
   choices,
   dateEditable,
+  type FieldValue,
   fromIsoDate,
   joinChoices,
   toIsoDate,
@@ -19,11 +30,15 @@ import {
 
 export type FieldProps = {
   field: Field
-  value: string
+  value: FieldValue
   invalid: boolean
-  onChange: (value: string) => void
+  onChange: (value: FieldValue) => void
   onFocus: () => void
   onBlur: () => void
+  // the post's URL, where uploads go
+  link: string
+  // the post with the form's values, for the sources that read it
+  post: () => Post
 }
 
 const ICONS = {
@@ -37,7 +52,11 @@ export function FormField(props: FieldProps) {
   const {field, value, invalid} = props
   const id = useId()
   const hintId = `${id}-hint`
-  const over = field.maxLength != null && value.length > field.maxLength
+  const text = typeof value === 'string' ? value : ''
+  const picked = Array.isArray(value) ? value : []
+  const isSource = field.type === 'source'
+  const count = isSource ? picked.length : text.length
+  const over = field.maxLength != null && count > field.maxLength
   const grouped = field.type === 'checkbox' || field.type === 'radio'
 
   return (
@@ -54,23 +73,33 @@ export function FormField(props: FieldProps) {
             {field.required && <Required />}
           </Label>
         )}
-        {field.maxLength != null && (
+        {field.maxLength != null && !(isSource && field.maxLength <= 1) && (
           <span
             className={cn(
               'text-xs tabular-nums',
               over ? 'text-destructive' : 'text-muted-foreground',
             )}
           >
-            {value.length}/{field.maxLength}
+            {count}/{field.maxLength}
           </span>
         )}
       </div>
-      <Control
-        {...props}
-        id={id}
-        describedBy={field.hint ? hintId : undefined}
-      />
-      {field.type === 'image' && value && <Thumbnail src={value} />}
+      {isSource ? (
+        <SourceField
+          {...props}
+          value={picked}
+          id={id}
+          describedBy={field.hint ? hintId : undefined}
+        />
+      ) : (
+        <Control
+          {...props}
+          value={text}
+          id={id}
+          describedBy={field.hint ? hintId : undefined}
+        />
+      )}
+      {field.type === 'image' && text && <Thumbnail src={text} />}
       {invalid && (
         <p className="text-xs text-destructive">This field is required.</p>
       )}
@@ -107,7 +136,11 @@ function Thumbnail({src}: {src: string}) {
   )
 }
 
-type ControlProps = FieldProps & {id: string; describedBy?: string}
+type ControlProps = Omit<FieldProps, 'value'> & {
+  value: string
+  id: string
+  describedBy?: string
+}
 
 function Control({
   field,
@@ -116,6 +149,7 @@ function Control({
   onChange,
   onFocus,
   onBlur,
+  link,
   id,
   describedBy,
 }: ControlProps) {
@@ -226,9 +260,27 @@ function Control({
       )
     }
 
-    case 'link':
     case 'image':
     case 'file':
+      return (
+        <div className="flex gap-2">
+          <div className="min-w-0 flex-1">
+            <WithIcon type={field.type}>
+              <Input
+                {...common}
+                value={value}
+                placeholder={field.placeholder}
+                onChange={(event) => onChange(event.target.value)}
+              />
+            </WithIcon>
+          </div>
+          {!field.readOnly && (
+            <UploadButton field={field} link={link} onUploaded={onChange} />
+          )}
+        </div>
+      )
+
+    case 'link':
       return (
         <WithIcon type={field.type}>
           <Input
@@ -267,6 +319,83 @@ function WithIcon({
         aria-hidden
       />
       <div className="[&_input]:pl-8">{children}</div>
+    </div>
+  )
+}
+
+// Uploads a file for an image or file field, and puts its path in the field
+function UploadButton({
+  field,
+  link,
+  onUploaded,
+}: {
+  field: Field
+  link: string
+  onUploaded: (path: string) => void
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  const [progress, setProgress] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const send = async (file: File) => {
+    setError(null)
+    setProgress(0)
+    try {
+      const result = await upload(file, {
+        link,
+        sizes: field.type === 'image' ? field.thumbs : [],
+        keepName: field.keepName,
+        onProgress: setProgress,
+      })
+      onUploaded(result.filePath)
+    } catch (failure) {
+      setError((failure as Error).message)
+    } finally {
+      setProgress(null)
+      if (input.current) input.current.value = ''
+    }
+  }
+
+  return (
+    <div className="flex shrink-0 flex-col items-end gap-1">
+      <input
+        ref={input}
+        type="file"
+        hidden
+        accept={field.type === 'image' ? 'image/*' : undefined}
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          if (file) void send(file)
+        }}
+      />
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        disabled={progress != null}
+        aria-label={`Upload ${field.type === 'image' ? 'an image' : 'a file'} for ${field.label}`}
+        title="Upload"
+        onClick={() => input.current?.click()}
+      >
+        {progress != null ? (
+          <LoaderCircle className="animate-spin" />
+        ) : (
+          <Upload />
+        )}
+      </Button>
+      {progress != null && (
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {progress}%
+        </span>
+      )}
+      {error && (
+        <span
+          role="alert"
+          className="max-w-40 text-right text-xs text-destructive"
+        >
+          {error}
+        </span>
+      )}
     </div>
   )
 }

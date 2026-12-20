@@ -63,10 +63,16 @@ function isEnd(node: Node) {
 
 /**
  * Writes the value of a field in the preview. Rich text is HTML; other
- * values are text.
+ * values are text. Returns false when the preview has no place for it (a
+ * new list item, a value in a <style>): it must be rendered again.
  */
-export function writePreview(key: string, value: string, html: boolean) {
-  for (const target of targets(key)) {
+export function writePreview(
+  key: string,
+  value: string,
+  html: boolean,
+): boolean {
+  const found = targets(key)
+  for (const target of found) {
     if (target.kind === 'element') {
       if (target.attribute) {
         target.element.setAttribute(target.attribute, value)
@@ -92,6 +98,7 @@ export function writePreview(key: string, value: string, html: boolean) {
       parent.insertBefore(doc.createTextNode(value), end)
     }
   }
+  return found.length > 0
 }
 
 function elementsOf(target: Target): Element[] {

@@ -176,14 +176,9 @@ export function saveFile(req) {
             : thumbResp.thumb
 
           resp = abeExtend.hooks.instance.trigger('afterSaveImage', resp, req)
-          if (
-            req &&
-            req.query &&
-            req.query.input &&
-            req.query.input.indexOf('data-size') > -1
-          ) {
-            var thumbsSizes = cmsData.regex
-              .getAttr(req.query.input, 'data-size')
+          var sizes = thumbSizesOf(req)
+          if (sizes) {
+            var thumbsSizes = sizes
               .replace(/\s/g, '')
               .split(',')
               .filter(isValidThumbSize)
@@ -206,6 +201,22 @@ export function saveFile(req) {
   })
 
   return p
+}
+
+/**
+ * The thumbnail sizes asked with an upload: `sizes=300x200,100` (the React
+ * form), or the data-size of the field's HTML in `input` (the classic form).
+ */
+export function thumbSizesOf(req) {
+  var query = (req && req.query) || {}
+  if (typeof query.sizes === 'string' && query.sizes !== '') return query.sizes
+  if (
+    typeof query.input === 'string' &&
+    query.input.indexOf('data-size') > -1
+  ) {
+    return cmsData.regex.getAttr(query.input, 'data-size')
+  }
+  return null
 }
 
 const MAX_THUMBS = 10
