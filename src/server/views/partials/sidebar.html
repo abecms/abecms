@@ -1,25 +1,21 @@
-<div
-  class="c-sidebar c-sidebar-dark c-sidebar-fixed c-sidebar-lg-show{{#if isEditor}} c-sidebar-minimized{{/if}}"
+{{!-- The menu. On a wide screen it narrows to its icons (data-collapsed,
+the editor starts so); on a narrow one it opens over the page (data-open).
+The sidebar-toggle button switches it, see scripts/modules/Shell.js --}}
+<aside
   id="sidebar"
+  class="abe-sidebar"
+  {{#if isEditor}}data-collapsed{{/if}}
 >
-  <div class="c-sidebar-brand d-md-down-none">
-    <img
-      class="c-sidebar-brand-full"
-      height="40"
-      alt="AbeCMS Logo"
-      src="/abecms/image/brand/white-logo.png"
-    />
-    <img
-      class="c-sidebar-brand-minimized"
-      height="40"
-      alt="AbeCMS logo"
-      src="/abecms/image/brand/white-logo.png"
-    />
+  <a href="/abe/editor" class="flex h-14 shrink-0 items-center px-4">
+    <img class="abe-sidebar-logo h-8 w-auto" alt="AbeCMS" src="/abecms/image/white_logo.png" />
+  </a>
+  <nav class="abe-nav flex-1 overflow-y-auto px-2 pb-2">
+    <ul>
+      {{#> main-menu}}{{/main-menu}}
+    </ul>
+  </nav>
+  <div class="abe-nav border-t border-white/10 p-2">
+    <a href="https://abecms.io" target="_top">{{icon "download"}}<span>Download AbeCMS</span></a>
   </div>
-  <ul class="c-sidebar-nav ps ps--active-y">
-    {{#> main-menu}}{{/main-menu}}
-    <li class="c-sidebar-nav-item mt-auto"><a class="c-sidebar-nav-link c-sidebar-nav-link-success" href="https://abecms.io" target="_top">
-      <i class="c-sidebar-nav-icon icon-cloud-download"></i> Download AbeCMS</a></li>
-  </ul>
-  <button class="c-sidebar-minimizer c-class-toggler" type="button" data-target="_parent" data-class="c-sidebar-minimized"></button>
-</div>
+</aside>
+<div class="abe-sidebar-backdrop" data-sidebar-backdrop></div>

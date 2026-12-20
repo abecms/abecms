@@ -10,29 +10,17 @@
       {{#>head}}{{/head}}
     {{/block}}
   </head>
-  <body class="c-app header-fixed sidebar-fixed aside-menu-fixed sidebar-lg-show{{#block "body-class"}}{{/block}}">
+  <body class="bg-muted/40 text-foreground flex h-dvh overflow-hidden{{#block "body-class"}}{{/block}}">
     {{#block "sidebar"}}
       {{#> sidebar}}{{/sidebar}}
     {{/block}}
-    <div class="c-wrapper">
+    <div class="flex min-w-0 flex-1 flex-col">
       {{#block "header"}}
         {{#>header}}{{/header}}
       {{/block}}
-      <div class="c-body" style="overflow: hidden;">
-        <main class="c-main" style="height:100%">
-          {{#block "breadcrumbs"}}
-            {{#> breadcrumbs}}{{/breadcrumbs}}
-          {{/block}}
-          <div class="container-fluid">
-            <div id="ui-view">
-              {{#block "body"}}{{/block}}
-            </div>
-          </div>
-        </main>
-      </div>
-      {{#block "footer"}}
-        {{#>footer}}{{/footer}}
-      {{/block}}
+      <main id="ui-view" class="min-h-0 flex-1 overflow-auto">
+        {{#block "body"}}{{/block}}
+      </main>
     </div>
     <input type="hidden" id="globalCsrfToken" value="{{csrfToken}}" />
     {{#block "bottom-scripts"}}

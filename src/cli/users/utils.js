@@ -303,10 +303,18 @@ const PUBLIC_ABE_ROUTES = new Set([
   '/abe/rest/authenticate',
 ])
 
+// What the login pages load from /abecms: their styles and the logos
+const PUBLIC_ASSETS = ['/abecms/ui/ui.css', '/abecms/image/brand/']
+
 export function isPublicAbeRoute(route) {
   var p = normalizeRoute(route).replace(/\/$/, '')
   // a single post (its published version) is public, not the list of posts
-  return PUBLIC_ABE_ROUTES.has(p) || p.startsWith('/abe/rest/post/')
+  if (PUBLIC_ABE_ROUTES.has(p) || p.startsWith('/abe/rest/post/')) return true
+  // no dot segment: /abecms/image/brand/../../scripts would leave the folder
+  if (/(^|\/)\.\.?(\/|$)/.test(p)) return false
+  return PUBLIC_ASSETS.some((asset) =>
+    asset.endsWith('/') ? p.startsWith(asset) : p === asset,
+  )
 }
 
 /**

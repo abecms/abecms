@@ -1,13 +1,10 @@
-<div class="animated fadeIn">
-  <div class="row">
-    <div class="col-md-4 col-xl-3">
-      {{#if createForm.path.canCreate}}
-      <div data-abe-island="create-post" data-props='{{json createForm}}'></div>
-      {{/if}}
-    </div>
-    <div class="col-md-8 col-xl-9">
-      {{#> right-file-list}}{{/right-file-list}}
-      {{#> right-revisions}}{{/right-revisions}}
-    </div>
+<div class="grid items-start gap-6 p-6 lg:grid-cols-[minmax(18rem,1fr)_3fr]">
+  <div>
+    {{#if createForm.path.canCreate}}
+    <div data-abe-island="create-post" data-props='{{json createForm}}'></div>
+    {{/if}}
+  </div>
+  <div class="min-w-0">
+    {{#> right-file-list}}{{/right-file-list}}
   </div>
 </div>

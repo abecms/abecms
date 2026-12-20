@@ -48,7 +48,15 @@ const SCHEMA = `
 `
 
 function toUser(row) {
-  return Object.assign(JSON.parse(row.data), {id: row.id})
+  const user = Object.assign(JSON.parse(row.data), {id: row.id})
+  // avatars saved before the back office's CSP start with //www.gravatar.com:
+  // http on an http page, which the policy (img-src https:) blocks
+  if (typeof user.avatar === 'string')
+    user.avatar = user.avatar.replace(
+      /^(http:)?\/\/((www|secure)\.)?gravatar\.com\//,
+      'https://www.gravatar.com/',
+    )
+  return user
 }
 
 /**

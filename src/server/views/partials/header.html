@@ -1,73 +1,28 @@
-<header class="c-header c-header-light c-header-fixed">
-  <button
-    class="c-header-toggler c-class-toggler d-lg-none mfe-auto"
-    type="button"
-    data-target="#sidebar"
-    data-class="c-sidebar-show"
-  >
-    <span class="c-header-toggler-icon"></span>
-  </button>
-  <button
-    class="c-header-toggler c-class-toggler mfs-3 d-md-down-none"
-    type="button"
-    data-target="#sidebar"
-    data-class="c-sidebar-lg-show"
-    responsive="true"
-  >
-    <span class="c-header-toggler-icon"></span>
-  </button>
-  <ul class="c-header-nav navbar-nav ml-auto">
-    {{#if @root.config.users.enable}}
-    <li class="c-header-nav-item dropdown">
-      <a
-        class="c-header-nav-link"
-        data-toggle="dropdown"
-        href="#"
-        role="button"
-        aria-haspopup="true"
-        aria-expanded="false"
-      >
-        {{#if @root.user.avatar}}
-        <img
-          src="{{@root.user.avatar}}"
-          width="45"
-          alt="{{@root.user.role.name}}"
-          style="border-radius: 50%;"
-        />
-        {{else}}
-        <img
-          class="img-avatar"
-          src="/abecms/image/avatars/6.jpg"
-          alt="{{@root.user.role.name}}"
-        />
-        {{/if}}
-      </a>
-      <div class="dropdown-menu dropdown-menu-right">
-        <!--div class="dropdown-header text-center">
-                        <strong>Account</strong>
-                    </div-->
-        <!--a class="dropdown-item" href="#">
-                    <i class="fa fa-tasks"></i> Tasks
-                    <span class="badge badge-danger">42</span>
-                    </a>
-                    <a class="dropdown-item" href="#">
-                    <i class="fa fa-comments"></i> Comments
-                    <span class="badge badge-warning">42</span>
-                    </a-->
-        <div class="dropdown-header text-center">
-          <strong>Settings</strong>
-        </div>
-        <a class="dropdown-item" href="/abe/users/profile"
-          ><i class="fa fa-user"></i> Profile</a
-        >
-        <!--a class="dropdown-item" href="#"><i class="fa fa-wrench"></i> Settings</a-->
-        <div class="divider"></div>
-        <!--a class="dropdown-item" href="#"><i class="fa fa-shield"></i> Lock Account</a-->
-        <a class="dropdown-item" href="/abe/users/logout"
-          ><i class="fa fa-lock"></i> Logout</a
-        >
+<header class="bg-background flex h-14 shrink-0 items-center gap-2 border-b px-3">
+  {{#> sidebar-toggle}}{{/sidebar-toggle}}
+  {{#if @root.config.users.enable}}
+  {{!-- a <details> opens and closes without script; Shell.js closes it on
+  a click elsewhere --}}
+  <details class="relative ml-auto" data-user-menu>
+    <summary
+      class="hover:ring-ring/40 flex cursor-pointer list-none items-center rounded-full hover:ring-2 [&::-webkit-details-marker]:hidden"
+      aria-label="Account"
+    >
+      {{#if @root.user.avatar}}
+      <img src="{{@root.user.avatar}}" alt="" class="size-9 rounded-full object-cover" />
+      {{else}}
+      <span class="bg-muted text-muted-foreground flex size-9 items-center justify-center rounded-full">{{icon "user"}}</span>
+      {{/if}}
+    </summary>
+    <div class="bg-popover text-popover-foreground absolute right-0 z-50 mt-2 w-56 rounded-md border p-1 text-sm shadow-md">
+      <div class="px-2 py-1.5">
+        <div class="truncate font-medium">{{@root.user.name}}</div>
+        <div class="text-muted-foreground truncate text-xs">{{@root.user.role.name}}</div>
       </div>
-    </li>
-    {{/if}}
-  </ul>
+      <div class="bg-border -mx-1 my-1 h-px"></div>
+      <a href="/abe/users/profile" class="hover:bg-accent hover:text-accent-foreground flex items-center gap-2 rounded-sm px-2 py-1.5">{{icon "user"}} Profile</a>
+      <a href="/abe/users/logout" class="hover:bg-accent hover:text-accent-foreground flex items-center gap-2 rounded-sm px-2 py-1.5">{{icon "log-out"}} Log out</a>
+    </div>
+  </details>
+  {{/if}}
 </header>

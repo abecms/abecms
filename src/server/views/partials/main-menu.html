@@ -1,61 +1,34 @@
-<li class="c-sidebar-nav-title">Content</li>
-<!-- <li class="c-sidebar-nav-item">
-  <a class="c-sidebar-nav-link{{#if isDashboard}} active{{/if}}" href="/abe">
-    <i class="c-sidebar-nav-icon icon-graph"></i> Dashboard</a>
-</li> -->
-<li class="c-sidebar-nav-item">
-  <a class="c-sidebar-nav-link{{#if isHome}} active{{/if}}" href="/abe/editor">
-    <i class="c-sidebar-nav-icon icon-list"></i> Manager</a>
+{{!-- Each entry is an <a> in an <li>: the menu styles them, plugins' ones
+(menu-addons) included; aria-current or .active marks the open page --}}
+<li class="abe-nav-title">Content</li>
+<li>
+  <a href="/abe/editor" {{#if isHome}}aria-current="page"{{/if}}>{{icon "files"}}<span>Manager</span></a>
 </li>
 {{#isAuthorized '/abe/structure' @root.user.role.workflow}}
-<li class="c-sidebar-nav-item">
-  <a class="c-sidebar-nav-link{{#if isStructure}} active{{/if}}" href="/abe/structure">
-      <i class="c-sidebar-nav-icon icon-docs"></i> Structure</a>
+<li>
+  <a href="/abe/structure" {{#if isStructure}}aria-current="page"{{/if}}>{{icon "folder-tree"}}<span>Structure</span></a>
 </li>
 {{/isAuthorized}}
-{{#isAuthorized '/abe/references' @root.user.role.workflow}}
-<!-- <li class="c-sidebar-nav-item">
-  <a class="c-sidebar-nav-link{{#if isReference}} active{{/if}}" href="/abe/reference">
-    <i class="c-sidebar-nav-icon icon-note"></i> References</a>
-</li> -->
-{{/isAuthorized}}
-{{#isAuthorized '/abe/themes' @root.user.role.workflow}}
-  {{#if config.themes.repository.active}}
-    <!-- <li class="c-sidebar-nav-item">
-      <a class="c-sidebar-nav-link{{#if isThemes}} active{{/if}}" href="/abe/themes">
-        <i class="c-sidebar-nav-icon icon-layers"></i> Themes</a>
-    </li> -->
-  {{/if}}
-{{/isAuthorized}}
+{{!-- /abe/reference and /abe/themes are reachable by their address only --}}
 {{#isAuthorized '/abe/themes' @root.user.role.workflow}}
 {{#if config.themes.repository.active}}
-  <li class="c-sidebar-nav-item">
-    <a class="c-sidebar-nav-link{{#if isBuildTemplate}} active{{/if}}" href="/abe/build-template">
-      <i class="c-sidebar-nav-icon icon-puzzle"></i> Design a template</a>
-    </a>
-  </li>
+<li>
+  <a href="/abe/build-template" {{#if isBuildTemplate}}aria-current="page"{{/if}}>{{icon "layout-template"}}<span>Design a template</span></a>
+</li>
 {{/if}}
 {{/isAuthorized}}
-<li class="divider"></li>
 
 {{#if @root.config.users.enable}}
-  <li class="c-sidebar-nav-title">Team</li>
   {{#isAuthorized '/abe/users/list' @root.user.role.workflow}}
-  <li class="c-sidebar-nav-item">
-    <a class="c-sidebar-nav-link{{#if isMembers}} active{{/if}}" href="/abe/users/list">
-      <i class="c-sidebar-nav-icon icon-people"></i> Members</a>
+  <li class="abe-nav-title">Team</li>
+  <li>
+    <a href="/abe/users/list" {{#if isMembers}}aria-current="page"{{/if}}>{{icon "users"}}<span>Members</span></a>
   </li>
-  {{/isAuthorized}}
-  {{#isAuthorized '/abe/users/list' @root.user.role.workflow}}
-  <li class="c-sidebar-nav-item">
-    <a class="c-sidebar-nav-link{{#if isRoles}} active{{/if}}" href="/abe/list-url">
-      <i class="c-sidebar-nav-icon icon-graduation"></i> Roles</a>
+  <li>
+    <a href="/abe/list-url" {{#if isRoles}}aria-current="page"{{/if}}>{{icon "shield-check"}}<span>Roles</span></a>
   </li>
-  {{/isAuthorized}}
-  {{#isAuthorized '/abe/users/list' @root.user.role.workflow}}
-  <li class="c-sidebar-nav-item">
-    <a class="c-sidebar-nav-link{{#if isWorkflow}} active{{/if}}" href="/abe/list-workflow">
-      <i class="c-sidebar-nav-icon icon-directions"></i> Workflow</a>
+  <li>
+    <a href="/abe/list-workflow" {{#if isWorkflow}}aria-current="page"{{/if}}>{{icon "workflow"}}<span>Workflow</span></a>
   </li>
   {{/isAuthorized}}
 {{/if}}

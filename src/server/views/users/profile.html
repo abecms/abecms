@@ -1,79 +1,48 @@
 {{#extend "layout"}}
-
-  {{#content "head" mode="append"}}
-    <link rel="stylesheet" href="/abecms/style-login.css">
-  {{/content}}
-
-  {{#content "breadcrumbs"}}
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item">Admin</li>
-        <li class="breadcrumb-item active">Manager</li>
-        <!-- Breadcrumb Menu-->
-        <li class="breadcrumb-menu d-md-down-none">
-            <div class="btn-group" role="group" aria-label="Button group">
-            <a class="btn" href="#">
-                <i class="icon-speech"></i>
-            </a>
-            <a class="btn" href="./">
-                <i class="icon-graph"></i>  Dashboard</a>
-            <a class="btn" href="#">
-                <i class="icon-settings"></i>  Settings</a>
-            </div>
-        </li>
-    </ol>
-  {{/content}}
-
   {{#content "body"}}
-  <div class="manager-right tab">
-    <div class="manager-tab">
-      <div class="text-uppercase">
-        Profile
-      </div>
-      <div class="manager-tab-content" >
-        <div class="alert alert-info {{#unless info}}hidden{{/unless}}" data-info-msg="true" role="alert">
-          {{#each info}}
-            {{this}}
-          {{/each}}
-        </div>
-        <div class="alert alert-danger {{#unless error}}hidden{{/unless}}" data-info-msg="true" role="alert">
-          {{#each error}}
-            {{this}}
-          {{/each}}
-        </div>
+  <div class="mx-auto max-w-xl p-6 text-sm">
+    <h1 class="text-2xl font-semibold tracking-tight">Profile</h1>
+    <p class="text-muted-foreground mt-1 mb-6">Your details and your password.</p>
 
-        <div class="">
-          <form action="/abe/users/profile" method="post">
-            <input type="hidden" name="_csrf" value="{{@root.csrfToken}}" />
-            {{#each userEditable}}
-              {{#ifCond @key 'password'}}
-              {{else}}
-                <div class="form-group">
-                  <label for="{{@key}}">{{@key}}</label>
-                  <input type="input" required="true" class="form-control" name="{{@key}}" placeholder="" value="{{this}}">
-                </div>
-              {{/ifCond}}
-            {{/each}}
-
-            <hr>
-
-            <div class="form-group">
-              <label for="oldpassword">Old password</label>
-              <input type="password" class="form-control" name="oldpassword" placeholder="">
-            </div>
-            <div class="form-group">
-              <label for="password">New Password</label>
-              <input type="password" class="form-control" name="password" placeholder="">
-            </div>
-            <div class="form-group">
-              <label for="repeat-password">Repeat password</label>
-              <input type="password" class="form-control" name="repeat-password" placeholder="">
-            </div>
-            <button type="submit" class="btn btn-default">Submit</button>
-          </form>
-        </div>
-      </div>
+    {{#if info}}
+    <div class="border-success/30 bg-success/10 mb-4 rounded-md border px-3 py-2" role="status">
+      {{#each info}}<p>{{this}}</p>{{/each}}
     </div>
+    {{/if}}
+    {{#if error}}
+    <div class="border-destructive/30 bg-destructive/10 text-destructive mb-4 rounded-md border px-3 py-2" role="alert">
+      {{#each error}}<p>{{this}}</p>{{/each}}
+    </div>
+    {{/if}}
+
+    <form action="/abe/users/profile" method="post" class="abe-card flex flex-col gap-4">
+      <input type="hidden" name="_csrf" value="{{@root.csrfToken}}" />
+      {{#each userEditable}}
+        {{#ifCond @key 'password'}}
+        {{else}}
+        <div class="flex flex-col gap-2">
+          <label for="profile-{{@key}}" class="abe-label capitalize">{{@key}}</label>
+          <input id="profile-{{@key}}" type="text" required class="abe-input" name="{{@key}}" value="{{this}}">
+        </div>
+        {{/ifCond}}
+      {{/each}}
+
+      <div class="bg-border -mx-6 my-2 h-px"></div>
+
+      <div class="flex flex-col gap-2">
+        <label for="oldpassword" class="abe-label">Current password</label>
+        <input id="oldpassword" type="password" class="abe-input" name="oldpassword" autocomplete="current-password">
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="password" class="abe-label">New password</label>
+        <input id="password" type="password" class="abe-input" name="password" autocomplete="new-password">
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="repeat-password" class="abe-label">Repeat the new password</label>
+        <input id="repeat-password" type="password" class="abe-input" name="repeat-password" autocomplete="new-password">
+      </div>
+      <button type="submit" class="abe-button self-start">Save</button>
+    </form>
   </div>
   {{/content}}
-
 {{/extend}}

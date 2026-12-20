@@ -1,12 +1,7 @@
-<header class="c-header c-header-light c-header-fixed">
-  <button class="c-header-toggler c-class-toggler d-lg-none mfe-auto" type="button" data-target="#sidebar" data-class="c-sidebar-show">
-    <span class="c-header-toggler-icon"></span>
-  </button>
-  <button class="c-header-toggler c-class-toggler mfs-3 d-md-down-none" type="button" data-target="#sidebar" data-class="c-sidebar-lg-show" responsive="true">
-    <span class="c-header-toggler-icon"></span>
-  </button>
+<header class="bg-background flex h-14 shrink-0 items-center gap-2 border-b px-3">
+  {{#> sidebar-toggle}}{{/sidebar-toggle}}
   <div
-    class="d-flex flex-grow-1 align-items-center"
+    class="flex min-w-0 flex-1 items-center"
     data-abe-island="editor-header"
     data-props='{"link": {{json @root.json.abe_meta.link}}, "status": {{json @root.json.abe_meta.status}} }'
   ></div>

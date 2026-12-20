@@ -1,10 +1,7 @@
 {{#extend "layout"}}
   {{#content "head" mode="append"}}
-  <link rel="stylesheet" href="/abecms/ui/ui.css" />
   <script nonce="{{cspNonce}}" type="module" src="/abecms/ui/structure.js"></script>
   {{/content}}
-
-  {{#content "breadcrumbs"}} {{/content}}
 
   {{#content "body"}}
     <div data-abe-island="structure" data-props='{"folders": {{json folders}} }'></div>

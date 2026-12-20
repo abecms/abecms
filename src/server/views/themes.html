@@ -1,136 +1,38 @@
 {{#extend "layout"}}
-{{#content "breadcrumbs"}}
-<ol class="breadcrumb">
-    <li class="breadcrumb-item">Admin</li>
-    <li class="breadcrumb-item active">Themes</li>
-    <!-- Breadcrumb Menu-->
-    <li class="breadcrumb-menu d-md-down-none">
-        <div class="btn-group" role="group" aria-label="Button group">
-        <a class="btn" href="#">
-            <i class="icon-speech"></i>
-        </a>
-        <a class="btn" href="./">
-            <i class="icon-graph"></i>  Dashboard</a>
-        <a class="btn" href="#">
-            <i class="icon-settings"></i>  Settings</a>
-        </div>
-    </li>
-</ol>
-{{/content}}
-
   {{#content "body"}}
-  <div class="manager-tab theme-editor">
-    <div class="text-uppercase">
-      Themes
-    </div>
-    <div class="manager-tab-content">
+  <div class="mx-auto max-w-6xl p-6 text-sm" data-themes data-repository="{{config.themes.repository.url}}">
+    <h1 class="text-2xl font-semibold tracking-tight">Themes</h1>
+    <p class="text-muted-foreground mt-1 mb-6">
+      The theme of the site, downloaded from the address of its zip file.
+    </p>
 
-      <div class="current-theme {{#if @root.theme.name}}{{else}}hidden{{/if}}">
-        <div class="effect">
-          <h3 class="">
-            Current theme
-          </h3>
-          <div>
-            <a class="image-theme" target="_blank">
-              <img src="{{@root.theme.thumb}}" alt="">
-            </a>
-          </div>
-          <div class="name-theme">
-            {{@root.theme.name}}
-          </div>
-          <div class="name-author">
-            <a href="{{@root.theme.author_website}}" target="_blank">
-              {{@root.theme.author}}
-            </a>
-          </div>
-
-          <div>
-            <button class="btn btn-danger delete-theme">
-              Delete
-            </button>
-          </div>
+    <div class="grid items-start gap-6 md:grid-cols-2">
+      <section class="abe-card {{#unless @root.theme.name}}hidden{{/unless}}" data-current-theme>
+        <h2 class="mb-4 font-medium">Current theme</h2>
+        <img src="{{@root.theme.thumb}}" alt="" class="bg-muted mb-4 aspect-video w-full rounded-md border object-cover" data-theme-thumb>
+        <div class="font-medium" data-theme-name>{{@root.theme.name}}</div>
+        <a href="{{@root.theme.author_website}}" target="_blank" rel="noopener" class="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline" data-theme-author>{{@root.theme.author}}</a>
+        <div class="mt-4">
+          <button type="button" class="abe-button-destructive" data-delete-theme>Delete</button>
         </div>
-      </div>
+      </section>
 
-      <div class="upload-theme-wrapper">
-        <p>
-          <div class="error error-upload hidden">
-            
-          </div>
-        </p>
-
-        <p>
-          <input type="text" class="form-control upload-theme" value="" placeholder="url of the themes">
-        </p>
-        <p class="">
-          <button type="submit" class="btn btn-primary btn-upload-theme" >
-            Download
-            <div class="reload-loader-wrapper">
-              <div class="sk-fading-circle">
-                <div class="sk-circle1 sk-circle"></div>
-                <div class="sk-circle2 sk-circle"></div>
-                <div class="sk-circle3 sk-circle"></div>
-                <div class="sk-circle4 sk-circle"></div>
-                <div class="sk-circle5 sk-circle"></div>
-                <div class="sk-circle6 sk-circle"></div>
-                <div class="sk-circle7 sk-circle"></div>
-                <div class="sk-circle8 sk-circle"></div>
-                <div class="sk-circle9 sk-circle"></div>
-                <div class="sk-circle10 sk-circle"></div>
-                <div class="sk-circle11 sk-circle"></div>
-                <div class="sk-circle12 sk-circle"></div>
-              </div>
-            </div>
-          </button>
-        </p>
-      </div>
+      <form class="abe-card flex flex-col gap-3" data-download-theme>
+        <h2 class="font-medium">Download a theme</h2>
+        <label for="theme-url" class="abe-label">Address of the zip file</label>
+        <input id="theme-url" type="url" class="abe-input" placeholder="https://..." required data-theme-url>
+        <p class="text-destructive hidden text-xs" role="alert" data-theme-error></p>
+        <button type="submit" class="abe-button group/download self-start" data-theme-submit>
+          {{icon "loader-circle" class="hidden size-4 animate-spin group-data-[busy]/download:block"}}
+          {{icon "download" class="size-4 group-data-[busy]/download:hidden"}} Download
+        </button>
+      </form>
     </div>
+
+    {{#if config.themes.repository.url}}
+    <h2 class="mt-10 mb-4 text-lg font-semibold tracking-tight">Available themes</h2>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-theme-gallery></div>
+    {{/if}}
   </div>
-  <div class="grid"></div>
-  {{/content}}
-
-  {{#content "bottom-scripts" mode="append"}}
-    <script nonce="{{cspNonce}}" src="https://cdnjs.cloudflare.com/ajax/libs/masonry/3.3.1/masonry.pkgd.min.js"></script>
-    <script nonce="{{cspNonce}}" src="https://cdnjs.cloudflare.com/ajax/libs/jquery.imagesloaded/3.2.0/imagesloaded.pkgd.min.js"></script>
-    <script nonce="{{cspNonce}}">
-      function getImages(arg1, arg2) {
-        var elems = $('.grid').masonry('getItemElements');
-        $.each(elems, function(index,elem) {
-          $('.grid').masonry('remove', elem ).masonry('layout');
-        });
-
-        $.ajax ({
-          url:'{{{config.themes.repository.url}}}/abe/rest/posts?start=0&length=50&search%5Bvalue%5D=theme',
-          type:'GET',
-          dataType:'json',
-          success: function(data) {
-            var html = "";
-            $.each(data.data, function(index,item) {
-              html += "<div class='image grid-item'><img width=400 style='z-index:100;' src='" + item.publish.thumbnail + "' alt='' /><h3>"+item.publish.title+"  <a href='"+item.publish.demo +"' target='_blank'>Live demo</a> <a href='"+item.publish.download +"' target='_blank'>Install</a></h3></div>";
-            });
-
-            var $moreBlocks = jQuery( html ).filter('div.grid-item');
-
-            jQuery('.grid').append( $moreBlocks );
-
-            $('.grid').imagesLoaded( function() {
-              jQuery('.grid').masonry( 'appended', $moreBlocks );
-            });
-          }
-        })
-      }
-
-      $(document).ready(function(){
-        var $grid = $('.grid').masonry({
-          itemSelector: '.grid-item',
-          gutter: 30,
-          columnWidth: 200
-        });
-        getImages()
-        $grid.imagesLoaded().progress( function() {
-          $grid.masonry('layout')
-        });
-      })
-    </script>
   {{/content}}
 {{/extend}}

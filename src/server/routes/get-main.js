@@ -52,21 +52,11 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
       .replace(/-->/g, '--ABE>')
   }
 
+  // the width of the form, which the editor's ruler keeps in a cookie
   var editorWidth = '25%'
-  EditorVariables.express.req.headers &&
-    EditorVariables.express.req.headers.cookie &&
-    EditorVariables.express.req.headers.cookie
-      .split(';')
-      .forEach(function (cookie) {
-        var parts = cookie.match(/(.*?)=(.*)$/)
-        if (
-          typeof parts !== 'undefined' &&
-          parts !== null &&
-          parts.length > 2 &&
-          parts[1] === 'editorWidth'
-        )
-          editorWidth = parts[2]
-      })
+  var savedWidth = EditorVariables.express.req.cookies?.editorWidth
+  if (typeof savedWidth === 'string' && /^\d{1,3}(\.\d+)?%$/.test(savedWidth))
+    editorWidth = savedWidth
 
   EditorVariables.pageHtml = pageHtml
   EditorVariables.test = JSON.stringify(locale)

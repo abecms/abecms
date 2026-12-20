@@ -1,29 +1,8 @@
 {{#extend "layout"}}
 
   {{#content "head" mode="append"}}
-    <link rel="stylesheet" href="/abecms/css/styles.css">
-    <link rel="stylesheet" href="/abecms/ui/ui.css">
     <script nonce="{{cspNonce}}" type="module" src="/abecms/ui/editor-header.js"></script>
     <script nonce="{{cspNonce}}" type="module" src="/abecms/ui/editor-form.js"></script>
-    <style>
-      .engine-open .container-main {
-        height: 100%;
-      }
-      .main .container-fluid {
-        padding: 0;
-        height: 100%;
-      }
-      #ui-view {
-        height: 100%;
-      }
-      .c-main {
-        padding-top: 0;
-      }
-      .c-main .container-fluid {
-        padding: 0;
-        height: 100%;
-      }
-    </style>
   {{/content}}
 
   {{#content "body-class"}} engine-open{{/content}}
@@ -32,19 +11,11 @@
     {{#>header-editor}}{{/header-editor}}
   {{/content}}
 
-  {{#content "breadcrumbs"}}
-  {{/content}}
-
   {{#content "body"}}
-    <div class="container-main">
-      <div class="container-table">
-        {{#> engine}}{{/engine}}
-        {{#> page}}{{/page}}
-      </div>
+    <div class="flex h-full">
+      {{#> engine}}{{/engine}}
+      {{#> page}}{{/page}}
     </div>
-  {{/content}}
-
-  {{#content "footer"}}
   {{/content}}
 
   {{#content "bottom-scripts" mode="append"}}

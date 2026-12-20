@@ -16,18 +16,6 @@ import {config} from '../../cli/index.js'
 
 const request = new AsyncLocalStorage()
 
-// third-party hosts the back office pages load scripts, styles and fonts from
-const CDN = [
-  'https://cdn.jsdelivr.net',
-  'https://cdnjs.cloudflare.com',
-  'https://unpkg.com',
-  'https://use.fontawesome.com',
-]
-const TWITTER = [
-  'https://platform.twitter.com',
-  'https://syndication.twitter.com',
-]
-
 // pages that show the edited page in a srcdoc iframe
 const PREVIEW = [/^\/abe\/editor(\/|$)/, /^\/abe\/page\//]
 
@@ -59,22 +47,16 @@ export function backOfficePolicy(nonce) {
   const themes = origin(config.themes?.repository?.url)
   return serialize({
     'default-src': ["'self'"],
-    'script-src': [
-      "'self'",
-      `'nonce-${nonce}'`,
-      ...CDN,
-      ...TWITTER,
-      ...extra('scriptSrc'),
-    ],
-    'style-src': ["'self'", "'unsafe-inline'", ...CDN, ...extra('styleSrc')],
+    'script-src': ["'self'", `'nonce-${nonce}'`, ...extra('scriptSrc')],
+    'style-src': ["'self'", "'unsafe-inline'", ...extra('styleSrc')],
     'img-src': ["'self'", 'data:', 'blob:', 'https:', ...extra('imgSrc')],
-    'font-src': ["'self'", 'data:', ...CDN, ...extra('fontSrc')],
+    'font-src': ["'self'", 'data:', ...extra('fontSrc')],
     'connect-src': [
       "'self'",
       ...(themes ? [themes] : []),
       ...extra('connectSrc'),
     ],
-    'frame-src': ["'self'", ...TWITTER, ...extra('childSrc')],
+    'frame-src': ["'self'", ...extra('childSrc')],
     'media-src': ["'self'", ...extra('mediaSrc')],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],

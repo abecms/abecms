@@ -35,13 +35,17 @@ var usersList = {
       }
     })
 
+    var status = this._formUserRole.querySelector('[data-save-status]')
     this._ajax(
       {
         url: '/abe/list-url/save',
         body: qs.stringify(data),
         method: 'post',
       },
-      () => {},
+      (code) => {
+        if (status != null)
+          status.textContent = code === 200 ? 'Saved' : 'Not saved'
+      },
     )
   },
 }

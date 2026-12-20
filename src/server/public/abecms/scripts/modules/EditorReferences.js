@@ -1,159 +1,121 @@
-/*global document */
+// The references page (/abe/reference): picks a JSON file of the reference
+// folder, edits it in a textarea and saves it when the textarea loses the
+// focus. A new file is saved when its textarea first loses the focus.
 
 import Nanoajax from '../utils/ajax.js'
 import qs from 'qs'
 
+const VALID_NAME = /^[A-Za-z0-9-.]+(?:-[A-Za-z0-9-.]+)*$/
+
 export default class EditorReferences {
   constructor() {
+    this.scope = document.querySelector('[data-references]')
+    if (this.scope == null) return
     this._ajax = Nanoajax.ajax
-    this.filenameInput = document.querySelector('.filename-input')
-    if (
-      typeof this.filenameInput === 'undefined' ||
-      this.filenameInput === null
-    )
-      return
-    this.referenceLinks = document.querySelectorAll('[data-ref-json]')
-    this.textArea = document.querySelector('.display-json')
-    this.jsonError = document.querySelector('.json-error')
-    this.addReference = document.querySelector('.btn-add-reference')
-    this.addReferenceInput = document.querySelector('.btn-add-reference input')
-    this.nameError = this.addReference.querySelector('.error-display')
-    this.rebind()
-  }
+    this.list = this.scope.querySelector('[data-reference-list]')
+    this.addForm = this.scope.querySelector('[data-reference-add]')
+    this.nameInput = this.scope.querySelector('[data-reference-name]')
+    this.nameError = this.scope.querySelector('[data-reference-name-error]')
+    this.fileName = this.scope.querySelector('[data-reference-file]')
+    this.saved = this.scope.querySelector('[data-reference-saved]')
+    this.textArea = this.scope.querySelector('[data-reference-json]')
+    this.jsonError = this.scope.querySelector('[data-reference-json-error]')
+    this.selected = null
 
-  bindReference(referenceLink) {
-    referenceLink.setAttribute('data-init', 1)
-    referenceLink.addEventListener('click', (e) => {
+    this.list.addEventListener('click', (e) => {
+      var file = e.target.closest('[data-ref-json]')
+      if (file != null) this.select(file)
+    })
+    this.textArea.addEventListener('blur', () => this.save())
+    this.nameInput.addEventListener('input', () => {
+      this.nameError.textContent = this.nameProblem(this.nameInput.value, false)
+    })
+    this.addForm.addEventListener('submit', (e) => {
       e.preventDefault()
-      this.textArea.style.opacity = 1
-      Array.prototype.forEach.call(this.referenceLinks, (referenceLink) => {
-        this.textArea.classList.remove('error')
-        this.jsonError.style.opacity = 0
-        referenceLink.classList.remove('active')
-      })
-      e.target.classList.add('active')
-      if (parseInt(e.target.getAttribute('data-error')) === 1) {
-        this.textArea.classList.add('error')
-        this.jsonError.style.opacity = 1
-      }
-      this.displayReference(e.target)
-    })
-  }
-
-  nameAlreadyExist(name) {
-    var res = false
-    Array.prototype.forEach.call(this.referenceLinks, (referenceLink) => {
-      if (referenceLink.getAttribute('data-href') == name) res = true
-    })
-    return res
-  }
-
-  addError(val, fullTest = true) {
-    var message = ''
-    if (val.trim() === '') {
-      message = 'filename is empty'
-    } else if (!/^[A-Za-z0-9-\.]+(?:-[A-Za-z0-9-\.]+)*$/.test(val)) {
-      message = 'filename must not contains special characteres'
-    } else if (val.indexOf('.json') < 0 && fullTest) {
-      message = 'missing .json extension'
-    } else if (this.nameAlreadyExist(val)) {
-      message = 'json reference with this name already exist'
-    }
-    this.nameError.textContent = message
-  }
-
-  rebind() {
-    Array.prototype.forEach.call(this.referenceLinks, (referenceLink) => {
-      if (parseInt(referenceLink.getAttribute('data-init')) !== 0) return
-      this.bindReference(referenceLink)
-    })
-    this.textArea.addEventListener('blur', () => {
-      this.save()
-    })
-    this.addReference.querySelector('span').addEventListener('click', () => {
       this.add()
     })
-    this.addReferenceInput.addEventListener('keyup', () => {
-      var val = this.addReferenceInput.value
-      if (
-        !/^[A-Za-z0-9-\.]+(?:-[A-Za-z0-9-\.]+)*$/.test(val) ||
-        this.nameAlreadyExist(val)
-      )
-        this.addReference.classList.add('error')
-      else this.addReference.classList.remove('error')
-      this.addError(val, false)
-    })
   }
 
-  add() {
-    var val = this.addReferenceInput.value
-    if (
-      val.trim() !== '' &&
-      /^[A-Za-z0-9-\.]+(?:-[A-Za-z0-9-\.]+)*$/.test(val) &&
-      val.indexOf('.json') > -1 &&
-      !this.nameAlreadyExist(val)
-    ) {
-      this.addReference.classList.remove('error')
-      var li = document.createElement('li')
-      li.classList.add('list-group-item')
-      li.setAttribute('data-error', '0')
-      li.setAttribute('data-href', val)
-      li.setAttribute('data-ref-json', '[]')
-      li.textContent = val
-      this.addReference.parentNode.insertBefore(li, this.addReference)
-      this.referenceLinks = document.querySelectorAll('[data-ref-json]')
-      this.bindReference(li)
-    } else this.addReference.classList.remove('error')
-    this.addError(val)
+  files() {
+    return Array.from(this.list.querySelectorAll('[data-ref-json]'))
   }
 
-  save() {
-    var selectedElement = document.querySelector(
-      '.references-files-wrapper .list-group-item.active',
-    )
-    var isValidJson = true
-    this.textArea.classList.remove('error')
-    this.jsonError.style.opacity = 0
-    try {
-      typeof JSON.parse(this.textArea.value) // validate json
-      var data = qs.stringify({
-        json: this.textArea.value,
-        url: this.textArea.getAttribute('data-file'),
-      })
-      selectedElement.setAttribute('data-ref-json', this.textArea.value)
-      selectedElement.setAttribute('data-error', 0)
-    } catch (e) {
-      this.jsonError.textContent = e
-      isValidJson = false
-      selectedElement.setAttribute('data-error', 1)
-    }
-    if (isValidJson) {
-      this._ajax(
-        {
-          url: '/abe/reference/',
-          body: data,
-          cors: true,
-          method: 'post',
-        },
-        () => {
-          this.textArea.classList.add('saved')
-          setTimeout(() => {
-            this.textArea.classList.remove('saved')
-          }, 400)
-        },
-      )
-    } else {
-      this.textArea.classList.add('error')
-      this.jsonError.style.opacity = 1
-    }
+  nameProblem(name, complete = true) {
+    if (name.trim() === '') return complete ? 'The file name is empty' : ''
+    if (!VALID_NAME.test(name))
+      return 'Use letters, digits, dots and dashes only'
+    if (complete && !name.endsWith('.json')) return 'The name must end in .json'
+    if (this.files().some((file) => file.dataset.href === name))
+      return 'This file already exists'
+    return ''
   }
 
-  displayReference(element) {
+  select(file) {
+    this.files().forEach((other) => other.removeAttribute('aria-current'))
+    file.setAttribute('aria-current', 'true')
+    this.selected = file
+    this.fileName.textContent = file.dataset.href
+    this.textArea.disabled = false
     this.textArea.value = JSON.stringify(
-      JSON.parse(element.getAttribute('data-ref-json')),
+      JSON.parse(file.dataset.refJson),
       null,
       '\t',
     )
-    this.textArea.setAttribute('data-file', element.getAttribute('data-href'))
+    this.showError('')
+  }
+
+  add() {
+    var name = this.nameInput.value
+    var problem = this.nameProblem(name)
+    this.nameError.textContent = problem
+    if (problem !== '') return
+    var item = document.createElement('li')
+    var file = document.createElement('button')
+    file.type = 'button'
+    file.className = 'abe-reference'
+    file.dataset.href = name
+    file.dataset.refJson = '[]'
+    file.textContent = name
+    item.appendChild(file)
+    this.list.appendChild(item)
+    this.nameInput.value = ''
+    this.select(file)
+    this.textArea.focus()
+  }
+
+  showError(message) {
+    this.jsonError.textContent = message
+    if (message === '') this.textArea.removeAttribute('aria-invalid')
+    else this.textArea.setAttribute('aria-invalid', 'true')
+  }
+
+  save() {
+    if (this.selected == null) return
+    try {
+      JSON.parse(this.textArea.value)
+    } catch (e) {
+      this.showError(String(e))
+      return
+    }
+    this.showError('')
+    this.selected.dataset.refJson = this.textArea.value
+    this._ajax(
+      {
+        url: '/abe/reference/',
+        body: qs.stringify({
+          json: this.textArea.value,
+          url: this.selected.dataset.href,
+        }),
+        method: 'post',
+      },
+      (code) => {
+        if (code !== 200) {
+          this.showError('The file could not be saved')
+          return
+        }
+        this.saved.classList.remove('hidden')
+        setTimeout(() => this.saved.classList.add('hidden'), 1500)
+      },
+    )
   }
 }

@@ -5,13 +5,11 @@
       {{#>head}}{{/head}}
     {{/block}}
   </head>
-  <body class="app flex-row align-items-center">
-    <div class="container">
-        {{#block "body"}}{{/block}}
-    </div>
-    {{#block "bottom-scripts"}}
-      {{#>bottom-scripts}}{{/bottom-scripts}}
-    {{/block}}
+  <body class="bg-muted/40 text-foreground flex min-h-dvh flex-col items-center justify-center gap-6 p-6">
+    <img src="/abecms/image/brand/logo.svg" alt="AbeCMS" class="h-12" />
+    {{#block "body"}}{{/block}}
+    {{!-- the login pages run no script: before logging in, /abecms serves
+    only their styles and logos (User.utils.isPublicAbeRoute) --}}
+    {{#block "bottom-scripts"}}{{/block}}
   </body>
 </html>
-

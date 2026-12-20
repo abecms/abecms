@@ -1,7 +1,7 @@
 {{#if form}}
-<div class="no-gutter half-view abeform-wrapper form-wrapper status-{{@root.json.abe_meta.status}}" data-width="{{editorWidth}}" style="width:{{editorWidth}}">
+<div class="abeform-wrapper form-wrapper relative h-full w-1/4 shrink-0 status-{{@root.json.abe_meta.status}}" data-width="{{editorWidth}}" {{#if editorWidth}}style="width:{{editorWidth}}"{{/if}}>
   <div
-    style="position: absolute; inset: 0"
+    class="absolute inset-0"
     data-abe-island="editor-form"
     data-props='{{json editorForm}}'
   ></div>

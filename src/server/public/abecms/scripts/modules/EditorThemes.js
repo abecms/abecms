@@ -1,93 +1,129 @@
-/*global document */
+// The themes page (/abe/themes): downloads a theme from the address of its
+// zip file, deletes the current one, and lists the themes of the repository
+// set in config.themes.repository.url.
 
 import Nanoajax from '../utils/ajax.js'
 import qs from 'qs'
 
-const regexUrl =
-  /^(?:(?:(?:https?|ftp):)?\/\/)(?:\S+(?::\S*)?@)?(?:(?!(?:10|127)(?:\.\d{1,3}){3})(?!(?:169\.254|192\.168)(?:\.\d{1,3}){2})(?!172\.(?:1[6-9]|2\d|3[0-1])(?:\.\d{1,3}){2})(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5])){2}(?:\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4]))|(?:(?:[a-z\u00a1-\uffff0-9]-*)*[a-z\u00a1-\uffff0-9]+)(?:\.(?:[a-z\u00a1-\uffff0-9]-*)*[a-z\u00a1-\uffff0-9]+)*(?:\.(?:[a-z\u00a1-\uffff]{2,})))(?::\d{2,5})?(?:[/?#]\S*)?$/i
-
-export default class EditorReferences {
+export default class EditorThemes {
   constructor() {
-    this.inputTheme = document.querySelector('.upload-theme')
-    this.btnTheme = document.querySelector('.btn-upload-theme')
-    this.btnDeleteTheme = document.querySelector('.delete-theme')
-    this.error = document.querySelector('.error')
-    if (this.inputTheme != null) {
-      this._ajax = Nanoajax.ajax
-      this.rebind()
-    }
+    this.scope = document.querySelector('[data-themes]')
+    if (this.scope == null) return
+    this._ajax = Nanoajax.ajax
+    this.current = this.scope.querySelector('[data-current-theme]')
+    this.form = this.scope.querySelector('[data-download-theme]')
+    this.input = this.scope.querySelector('[data-theme-url]')
+    this.submit = this.scope.querySelector('[data-theme-submit]')
+    this.error = this.scope.querySelector('[data-theme-error]')
+
+    this.form.addEventListener('submit', (e) => {
+      e.preventDefault()
+      if (!this.submit.hasAttribute('data-busy')) this.download()
+    })
+    this.scope
+      .querySelector('[data-delete-theme]')
+      .addEventListener('click', () => this.remove())
+
+    var gallery = this.scope.querySelector('[data-theme-gallery]')
+    if (gallery != null) this.gallery(gallery, this.scope.dataset.repository)
   }
 
-  validate(val) {
-    var res = 'OK'
-    if (val.trim().length === 0) res = 'empty field'
-    else if (!regexUrl.test(val)) res = 'invalid url format'
-    return res
-  }
-
-  addError(message) {
-    this.error.classList.remove('hidden')
+  showError(message) {
     this.error.textContent = message
+    this.error.classList.toggle('hidden', message === '')
   }
 
-  removeError(message) {
-    this.error.classList.add('hidden')
-    this.error.textContent = ''
-  }
-
-  rebind() {
-    this.btnTheme.addEventListener('click', () => {
-      if (this.btnTheme.classList.contains('active')) return
-      var val = this.inputTheme.value
-      var message = this.validate(val)
-      if (message === 'OK') this.upload(val)
-      else this.addError(message)
-    })
-    this.btnDeleteTheme.addEventListener('click', () => {
-      this._ajax(
-        {
-          url: '/abe/themes/',
-          body: qs.stringify({delete: 1}),
-          cors: true,
-          method: 'post',
-        },
-        (e, responseText) => {
-          document.querySelector('.current-theme').classList.add('hidden')
-        },
-      )
-    })
-  }
-
-  upload(val) {
-    this.btnTheme.classList.add('active')
-    this.removeError()
+  download() {
+    this.showError('')
+    this.submit.setAttribute('data-busy', '')
     this._ajax(
       {
         url: '/abe/themes/',
-        body: qs.stringify({zipUrl: val}),
-        cors: true,
+        body: qs.stringify({zipUrl: this.input.value}),
         method: 'post',
       },
-      (e, responseText) => {
-        var res = JSON.parse(responseText)
-        if (res.success != null) this.success(res.theme)
-        if (res.error != null)
-          this.addError(
-            'error: something went wrong while uploading your theme',
-          )
-        this.btnTheme.classList.remove('active')
+      (code, responseText) => {
+        this.submit.removeAttribute('data-busy')
+        var res = {}
+        try {
+          res = JSON.parse(responseText)
+        } catch {
+          res = {}
+        }
+        if (res.success != null) this.show(res.theme || {})
+        else this.showError('The theme could not be downloaded')
       },
     )
   }
 
-  success(infos) {
-    var image = document.querySelector('.image-theme img')
-    var theme = document.querySelector('.name-theme')
-    var author = document.querySelector('.name-author a')
-    image.src = infos.thumb != null ? infos.thumb : ''
-    theme.textContent = infos.name != null ? infos.name : ''
-    author.textContent = infos.author != null ? infos.author : ''
-    author.href = infos.author_website != null ? infos.author_website : ''
-    document.querySelector('.current-theme').classList.remove('hidden')
+  remove() {
+    this._ajax(
+      {
+        url: '/abe/themes/',
+        body: qs.stringify({delete: 1}),
+        method: 'post',
+      },
+      () => this.current.classList.add('hidden'),
+    )
+  }
+
+  show(theme) {
+    this.current.querySelector('[data-theme-thumb]').src = theme.thumb || ''
+    this.current.querySelector('[data-theme-name]').textContent =
+      theme.name || ''
+    var author = this.current.querySelector('[data-theme-author]')
+    author.textContent = theme.author || ''
+    author.href = theme.author_website || ''
+    this.current.classList.remove('hidden')
+  }
+
+  // the repository is an AbeCMS site: its REST API lists its posts about
+  // themes. What it returns is written as text and attributes, never HTML.
+  gallery(element, repository) {
+    var url =
+      repository.replace(/\/$/, '') +
+      '/abe/rest/posts?start=0&length=50&search%5Bvalue%5D=theme'
+    fetch(url)
+      .then((response) => response.json())
+      .then((data) => {
+        ;(data.data || []).forEach((item) => {
+          var post = item.publish || {}
+          var card = document.createElement('div')
+          card.className = 'abe-card flex flex-col gap-3 p-4'
+          if (post.thumbnail) {
+            var image = document.createElement('img')
+            image.src = post.thumbnail
+            image.alt = ''
+            image.className = 'w-full rounded-md border'
+            card.appendChild(image)
+          }
+          var title = document.createElement('div')
+          title.className = 'font-medium'
+          title.textContent = post.title || ''
+          card.appendChild(title)
+          var links = document.createElement('div')
+          links.className = 'flex gap-4'
+          ;[
+            {label: 'Live demo', href: post.demo},
+            {label: 'Install', href: post.download},
+          ].forEach((target) => {
+            var href = target.href
+            if (!/^https?:\/\//i.test(href || '')) return
+            var link = document.createElement('a')
+            link.href = href
+            link.target = '_blank'
+            link.rel = 'noopener'
+            link.className = 'text-primary underline-offset-4 hover:underline'
+            link.textContent = target.label
+            links.appendChild(link)
+          })
+          card.appendChild(links)
+          element.appendChild(card)
+        })
+      })
+      .catch(() => {
+        element.textContent = 'The themes of the repository could not be read.'
+        element.className = 'text-muted-foreground'
+      })
   }
 }
