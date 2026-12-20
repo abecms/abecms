@@ -80,9 +80,10 @@ The plugin's `abe.json` declares them:
 - `section` is the menu's title above the entry (`Plugins` by default);
   entries of the same section are grouped, in the plugins' order.
 
-The older `custom/menu-addons.html` partial still works: free HTML put at
-the end of the menu, `<li><a>` entries styled like the others. It will be
-removed: move its entries to `abe.json`.
+The older `menu-addons.html` partial (in the plugin's `custom/` or
+`partials/`, or the site's custom folder) still works but is deprecated:
+the server warns about it at start, and the next major version removes it.
+See [Migrating an older plugin](#migrating-an-older-plugin).
 
 ## Pages
 
@@ -221,6 +222,39 @@ into its `public/` folder.
 
 The `afterEditorInput` hook, which changed a field's HTML in the older form,
 is gone with that form.
+
+## Migrating an older plugin
+
+Hooks, routes, processes, templates and partials work as before. The back
+office's screens changed: jQuery, CoreUI, Bootstrap and the icon fonts are
+gone, and so is the browser API older plugins used.
+
+| Before | Now |
+|---|---|
+| `custom/menu-addons.html` | `menu` in `abe.json` |
+| A route that sends a whole HTML page, styled by CoreUI | `res.adminPage({title, module, props})` |
+| Scripts and styles from a CDN | files of `public/`, at `/abecms/plugins/<id>/` |
+| `afterEditorInput`, which rewrote a field's HTML | `fields` in `abe.json` and a `mount` module |
+| jQuery, `$.ajax` | `abe.api()` |
+| `alert()` | `abe.toast` |
+| Bootstrap or CoreUI classes, `<i class="fa ...">` | the `abe-*` classes, the menu's `icon` |
+
+The browser globals that the back office's scripts set are gone too:
+
+- `window.abe` (`json`, `manager`, `editorReload`) and `window.formJson`;
+  `abe.json.save()` posted to a route that no longer existed;
+- `window.CONFIG`, `window.json`, `window.slugs` and `window.Locales`, with
+  the `data-config`, `data-slugs` and `data-Locales` attributes of the page's
+  `<html>`;
+- the `abeReady` event.
+
+A page module or a field module gets what it needs in `abe` and in its
+`props` or `context`: a route passes the data its page shows through
+`props`.
+
+The `engine-more` and `toolbar-more` partials still add HTML to the post
+editor (below the form and next to the workflow buttons); their scripts run
+once, under the back office's Content Security Policy.
 
 ## The examples
 

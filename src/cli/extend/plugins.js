@@ -366,6 +366,29 @@ class Plugins {
     return types
   }
 
+  /**
+   * The menu-addons.html partials the menu still prints (deprecated: a
+   * plugin declares its entries in its abe.json): the site's, in
+   * config.custom, and the plugins', in custom/ or partials/.
+   */
+  getMenuAddons() {
+    const dirs = []
+    if (config.custom) dirs.push(path.join(config.root, config.custom))
+    this._plugins.forEach((plugin) => {
+      if (plugin.custom != null) dirs.push(plugin.custom)
+      if (plugin.partials != null) dirs.push(plugin.partials)
+    })
+    return dirs
+      .map((dir) => path.join(dir, 'menu-addons.html'))
+      .filter((file) => {
+        try {
+          return fse.statSync(file).isFile()
+        } catch {
+          return false
+        }
+      })
+  }
+
   getPartials() {
     var partials = []
     Array.prototype.forEach.call(this._plugins, (plugin) => {
