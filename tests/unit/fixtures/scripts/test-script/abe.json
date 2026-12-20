@@ -1,0 +1,5 @@
+{
+  "menu": [
+    {"label": "Test page", "icon": "code", "href": "/abe/plugin/test-script/test"}
+  ]
+}

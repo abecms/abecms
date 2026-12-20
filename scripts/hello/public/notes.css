@@ -1,0 +1,24 @@
+.hello-notes {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 40rem;
+}
+
+.hello-notes form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.hello-notes ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hello-notes small {
+  display: block;
+  margin-top: 0.25rem;
+  opacity: 0.6;
+}

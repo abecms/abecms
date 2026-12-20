@@ -145,10 +145,10 @@ Icons are lucide's, as in the islands: `{{icon "users"}}` prints one as an
 inline SVG (`src/server/helpers/icons.js` lists the few the pages use;
 `class="size-5"` changes its classes).
 
-The menu's entries, plugins' `menu-addons` included, are `<li><a>` in
-`partials/main-menu.html`; `aria-current="page"` (or the class `active`) marks
-the open page. A narrowed menu shows only the entries' icons, so a plugin's
-entry should start with an `<svg>`.
+The menu's entries are `<li><a>` in `partials/main-menu.html`;
+`aria-current="page"` (or the class `active`) marks the open page. Plugins
+declare theirs in their `abe.json`, and draw their pages with
+`res.adminPage()`: see [plugins.md](plugins.md).
 
 Before logging in, `/abecms` serves only `ui/ui.css` and `image/brand/`
 (`User.utils.isPublicAbeRoute`): the login pages run no script.

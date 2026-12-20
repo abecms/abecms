@@ -25,6 +25,7 @@ import * as operations from './operations/index.js'
 import * as rest from './rest/index.js'
 
 import express from 'express'
+import {adminPage} from '../helpers/admin-page.js'
 import * as abe from '../../cli/index.js'
 
 import {abeExtend, Handlebars, config, User} from '../../cli/index.js'
@@ -124,79 +125,33 @@ Array.prototype.forEach.call(workflows, (workflow) => {
   router.post(`/abe/operations/edit/${workflow}*`, operations.postEdit)
 })
 
-var routes = abeExtend.plugins.instance.getRoutes()
-Array.prototype.forEach.call(routes, (route) => {
-  if (typeof route.get !== 'undefined' && route.get !== null) {
-    Array.prototype.forEach.call(route.get, (routeGet) => {
-      try {
-        var pluginRoot = require(routeGet.path)
-        if (typeof pluginRoot.default === 'object') {
-          if (typeof pluginRoot.middleware === 'function') {
-            router.get(
-              routeGet.routePath,
-              pluginRoot.middleware,
-              pluginRoot.default,
-            )
-          } else {
-            router.get(routeGet.routePath, pluginRoot.default)
-          }
-        } else {
-          if (typeof pluginRoot.middleware === 'function') {
-            router.get(
-              routeGet.routePath,
-              pluginRoot.middleware,
-              (req, res, next) => {
-                pluginRoot.default(req, res, next, abe)
-              },
-            )
-          } else {
-            router.get(routeGet.routePath, (req, res, next) => {
-              pluginRoot.default(req, res, next, abe)
-            })
-          }
-        }
-      } catch (e) {
-        // statements
-        console.log(e)
-      }
-    })
+// The plugins' routes: routes/get/<name>.js and routes/post/<name>.js answer
+// /abe/plugin/<id>/<name>. A module exports its handler as default, called
+// with abe as its fourth argument unless it is an object (a router), and may
+// export a middleware run before it. res.adminPage() draws a back office page.
+function addPluginRoute(method, route) {
+  try {
+    var pluginRoot = require(route.path)
+    var handler = pluginRoot.default
+    var handlers = [adminPage(route.pluginId)]
+    if (typeof pluginRoot.middleware === 'function')
+      handlers.push(pluginRoot.middleware)
+    handlers.push(
+      typeof handler === 'object'
+        ? handler
+        : (req, res, next) => handler(req, res, next, abe),
+    )
+    router[method](route.routePath, ...handlers)
+  } catch (e) {
+    console.log(e)
   }
-  if (typeof route.post !== 'undefined' && route.post !== null) {
-    Array.prototype.forEach.call(route.post, (routePost) => {
-      //console.log(routePost.path)
-      try {
-        var pluginRoot = require(routePost.path)
-        if (typeof pluginRoot.default === 'object') {
-          if (typeof pluginRoot.middleware === 'function') {
-            router.post(
-              routePost.routePath,
-              pluginRoot.middleware,
-              pluginRoot.default,
-            )
-          } else {
-            router.post(routePost.routePath, pluginRoot.default)
-          }
-        } else {
-          if (typeof pluginRoot.middleware === 'function') {
-            router.post(
-              routePost.routePath,
-              pluginRoot.middleware,
-              (req, res, next) => {
-                pluginRoot.default(req, res, next, abe)
-              },
-            )
-          } else {
-            router.post(routePost.routePath, (req, res, next) => {
-              pluginRoot.default(req, res, next, abe)
-            })
-          }
-        }
-      } catch (e) {
-        // statements
-        console.log(e)
-      }
-    })
-  }
+}
+
+abeExtend.plugins.instance.getRoutes().forEach((route) => {
+  if (Array.isArray(route.get))
+    route.get.forEach((routeGet) => addPluginRoute('get', routeGet))
+  if (Array.isArray(route.post))
+    route.post.forEach((routePost) => addPluginRoute('post', routePost))
 })
 
 abeExtend.hooks.instance.trigger('afterAddRoute', router)

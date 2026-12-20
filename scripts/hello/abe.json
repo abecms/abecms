@@ -1,0 +1,10 @@
+{
+  "menu": [
+    {
+      "label": "Notes",
+      "icon": "message-square",
+      "href": "/abe/plugin/hello/notes",
+      "section": "Example"
+    }
+  ]
+}
