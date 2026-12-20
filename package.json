@@ -108,7 +108,6 @@
     "csrf-csrf": "^4.0.3",
     "debug": "^4.4.0",
     "dir-compare": "^5.0.0",
-    "dragula": "^3.7.3",
     "express": "^4.21.2",
     "express-handlebars": "^9.0.6",
     "express-session": "^1.18.1",

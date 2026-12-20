@@ -2,13 +2,9 @@
 
   {{#content "head" mode="append"}}
     <link rel="stylesheet" href="/abecms/css/styles.css">
-    <link rel="stylesheet" href="/abecms/css/wysiwyg-editor.min.css">
     <link rel="stylesheet" href="/abecms/ui/ui.css">
     <script nonce="{{cspNonce}}" type="module" src="/abecms/ui/editor-header.js"></script>
-    {{#if nextForm}}
     <script nonce="{{cspNonce}}" type="module" src="/abecms/ui/editor-form.js"></script>
-    {{/if}}
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/pikaday/css/pikaday.css">
     <style>
       .engine-open .container-main {
         height: 100%;
@@ -28,7 +24,6 @@
         height: 100%;
       }
     </style>
-    <script nonce="{{cspNonce}}" type="text/javascript" src="https://cdn.jsdelivr.net/npm/pikaday/pikaday.js"></script>
   {{/content}}
 
   {{#content "body-class"}} engine-open{{/content}}
@@ -46,10 +41,6 @@
         {{#> engine}}{{/engine}}
         {{#> page}}{{/page}}
       </div>
-      <div class="wysiwyg-popup color"></div>
-      <div class="wysiwyg-popup link"></div>
-      <div class="wysiwyg-popup image"></div>
-      <div class="wysiwyg-popup smiley"></div>
     </div>
   {{/content}}
 

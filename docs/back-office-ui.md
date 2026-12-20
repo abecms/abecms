@@ -9,16 +9,14 @@ component takes over one element of it.
 Migrated so far: the post list of the manager (`/abe/editor`) and the members
 (`/abe/users/list`), which both used DataTables, the structure editor
 (`/abe/structure`), which used fancytree, and the template builder
-(`/abe/build-template`), which used jQuery UI. The post editor is moved in
-three steps: its header (`editor-header`) first, then the form, then the
-rich text editor.
+(`/abe/build-template`), which used jQuery UI, and the post editor: its
+header (`editor-header`) and its form (`editor-form`).
 
 ### The post editor's form
 
-The form is being rewritten as the `editor-form` island, which the editor
-shows instead of the classic form when the user opts in: open a post with
-`?ui=next` (`?ui=classic` goes back; the choice is kept in the `abe-ui`
-cookie). The server describes the form as data
+The editor's form is the `editor-form` island. It replaced the classic form,
+which the server printed as HTML with the `printBlock` and `printInput`
+helpers and which jQuery modules ran. The server describes the form as data
 (`src/cli/cms/editor/schema.js`, from `Form.orderBlock()`): tabs, sections
 (a block, a group, a single field or a list) and fields with their type,
 options and value.
@@ -28,35 +26,32 @@ image and file paths, with an upload that makes the
 field's thumbnails (`/abe/upload/?sizes=300x200`); fields with a `source`, as
 a select (`max-length="1"`), a multiple pick, or an autocomplete over the
 source's entries or a URL; and `{{#each}}` lists, whose items can be added,
-moved and removed. It writes each change in the preview as the classic form
-did, renders the preview again on the server when the preview has no place
+moved and removed. It writes each change in the preview, renders the preview again on the server when the preview has no place
 for a change (`reload` fields, sources, new list items), checks the required
 fields and saves with the workflow buttons.
 
 The path tab picks the post's template and folders and fills the fields of
 its name (the template's tags with `tab="slug"`). It shows the URL these
-make, from the template's slug pattern, as the classic form did, and
+make, from the template's slug pattern, and
 duplicates the post there or moves it (`/abe/operations/duplicate|update`).
 Both start from the saved post, so the tab asks to save other changes
 first.
 
-Plugins extend the classic form with HTML (the `engine-more` and
-`toolbar-more` partials) and with the `afterEditorInput` hook, which
-changes the HTML of a field. The island shows the partials below the form
-and next to the workflow buttons; their scripts run once, but scripts
-written for the classic form's markup will not find it. In place of
-`afterEditorInput`, the `afterEditorSchema(schema, json, user)` hook
-changes the form's description before the island gets it.
+Plugins add HTML with the `engine-more` and `toolbar-more` partials, which
+the island shows below the form and next to the workflow buttons; their
+scripts run once. They change the form with the
+`afterEditorSchema(schema, json, user)` hook, which gets its description
+before the island does. The `afterEditorInput` hook, which changed the
+HTML of a classic field, now only applies to the fields of the manager's
+"create a post" form, the last page printed with `printInput`.
 
 Rich text is edited with Tiptap (`rich-editor.tsx`). The field's `toolbar`
-attribute picks the tools by the classic form's names (`bold,italic,
+attribute picks the tools by the classic editor's names (`bold,italic,
 insertLink,...`; `*` or none for all); `smiley` has no tool any more. The
 editor writes `<strong>`, `<i>` and `<strike>`, as the classic one did, so
 that the `htmlWhiteList` a site keeps on save has them. A text with markup
 the editor does not keep (a `<div>`, a class, a video) opens as HTML, with a
 warning, rather than lose it on the first change.
-
-The classic form stays the default until the island replaces it.
 
 ## Layout
 

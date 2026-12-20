@@ -83,18 +83,8 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
     )
   }
 
-  // the React form, opted into with ?ui=next (remembered in a cookie) until
-  // it edits everything the classic form does
-  const req = EditorVariables.express.req
-  const res = EditorVariables.express.res
-  const choice = req.query?.ui
-  if (choice === 'next' || choice === 'classic') {
-    res.cookie('abe-ui', choice, {sameSite: 'lax', httpOnly: true})
-  }
-  const nextForm =
-    choice === 'next' ||
-    (choice == null && /(^|;\s*)abe-ui=next/.test(req.headers?.cookie ?? ''))
-  if (nextForm && _form && _json?.abe_meta) {
+  // the post's form, as data for the editor-form island
+  if (_form && _json?.abe_meta) {
     const user = EditorVariables.user
     const schema = cmsEditor.schema.toSchema(_form, {
       user,
@@ -110,7 +100,7 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
         user,
       }),
     })
-    EditorVariables.nextForm = {
+    EditorVariables.editorForm = {
       // plugins change the React form here, as they change the classic
       // form's HTML with afterEditorInput
       schema: abeExtend.hooks.instance.trigger(

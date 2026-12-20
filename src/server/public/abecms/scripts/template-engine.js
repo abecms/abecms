@@ -2,13 +2,8 @@
 
 import {Devtool} from './devtool/Devtool.js'
 
-import EditorInputs from './modules/EditorInputs.js'
-import EditorBlock from './modules/EditorBlock.js'
-import EditorFiles from './modules/EditorFiles.js'
-import EditorSave from './modules/EditorSave.js'
 import EditorJson from './modules/EditorJson.js'
 import EditorManager from './modules/EditorManager.js'
-import EditorAutocomplete from './modules/EditorAutocomplete.js'
 import EditorReload from './modules/EditorReload.js'
 import EditorReferences from './modules/EditorReferences.js'
 import TaskRepublish from './modules/TaskRepublish.js'
@@ -39,22 +34,18 @@ if (s != null) {
   window.slugs = {}
 }
 
+// The editor page's form is the editor-form island; this script fills the
+// preview on load, and runs the manager, references, themes and republish
+// screens
 class Engine {
   constructor() {
-    this._blocks = new EditorBlock()
-    this._inputs = new EditorInputs()
-    this._files = new EditorFiles()
-    this._save = new EditorSave()
     this._manager = new EditorManager()
-    this._autocomplete = new EditorAutocomplete()
     this._dev = new Devtool()
     this.reference = new EditorReferences()
     this.republish = new TaskRepublish()
     this.themes = new EditorThemes()
 
     this.json = EditorJson.instance
-
-    this._bindEvents()
 
     var abeReady = new Event('abeReady')
     document.dispatchEvent(abeReady)
@@ -91,52 +82,12 @@ class Engine {
       }
     })
   }
-
-  _bindEvents() {
-    this._blocks.onNewBlock(() => {
-      this._files.rebind()
-      this._inputs.rebind()
-      this._autocomplete.rebind()
-    })
-
-    this._blocks.onMoveBlock(() => {
-      this._files.rebind()
-      this._inputs.rebind()
-      this._autocomplete.rebind()
-      this._save.serializeForm()
-      EditorReload.instance.reload()
-    })
-
-    this._inputs.onReload(() => {
-      this._save.serializeForm()
-      EditorReload.instance.reload()
-    })
-
-    this._autocomplete.onReload(() => {
-      EditorReload.instance.reload()
-    })
-
-    this._inputs.onBlur(() => {
-      this._save.serializeForm()
-    })
-
-    this._blocks.onRemoveBlock(() => {
-      this._inputs.rebind()
-      this._autocomplete.rebind()
-      this._save.serializeForm() ///**************************************** HOOLA
-    })
-  }
 }
 
 var engine = new Engine()
 window.abe = {
-  save: engine._save,
   json: engine.json,
-  inputs: engine._inputs,
-  files: engine._files,
   manager: engine._manager,
-  blocks: engine._blocks,
-  autocomplete: engine._autocomplete,
   editorReload: EditorReload,
 }
 
