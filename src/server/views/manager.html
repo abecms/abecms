@@ -1,20 +1,12 @@
 {{#extend "layout"}}
 
   {{#content "head" mode="append"}}
-    <link rel="stylesheet" href="/abecms/ui/ui.css">
     <script nonce="{{cspNonce}}" type="module" src="/abecms/ui/post-list.js"></script>
     <script nonce="{{cspNonce}}" type="module" src="/abecms/ui/create-post.js"></script>
   {{/content}}
 
-  {{#content "breadcrumbs"}}
-  {{/content}}
-
   {{#content "body"}}
-  <div class="container-main">
-    <div class="container-table">
-      {{#> manager}}{{/manager}}
-    </div>
-  </div>
+    {{#> manager}}{{/manager}}
   {{/content}}
 
   {{#content "bottom-scripts" mode="append"}}

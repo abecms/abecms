@@ -1,56 +1,55 @@
 {{#extend "layout"}}
-  {{#content "breadcrumbs"}} {{/content}}
   {{#content "body"}}
-  <div class="manager-right tab">
-    <div class="manager-tab">
-      <div class="pricing-header px-3 py-3 pb-md-4 mx-auto text-center">
-        <h1 class="display-4">User roles</h1>
-        <p class="lead">Create new roles and give permissions to these roles</p>
+  <div class="mx-auto max-w-6xl p-6 text-sm">
+    <form action="/abe/list-url/save" data-user-role="true" method="post" id="filtered-list-url">
+      <input type="hidden" name="_csrf" value="{{@root.csrfToken}}" />
+      <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight">Roles</h1>
+          <p class="text-muted-foreground mt-1">
+            The routes each role may use. Administrators may use them all.
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-muted-foreground" data-save-status aria-live="polite"></span>
+          <button type="submit" class="abe-button" data-save-user-role="true">{{icon "check"}} Save</button>
+        </div>
       </div>
-      <div class="manager-tab-content">
-        <form classs="form-inline" action="/abe/list-url/save" data-user-role="true" method="post" id="filtered-list-url">
-          <input type="hidden" name="_csrf" value="{{@root.csrfToken}}" />
-          <div class="form-group">
-            <input class='btn btn-info btn-save pull-right' type="submit" value="save" data-save-user-role="true" />
-            <br />
-            <br />
-          </div>
-          <table class="table table-condensed table-striped table-bordered table-responsive">
-            <thead>
-              <tr>
-                <th>method</th>
-                <th>link</th>
-                {{#each @root.roles}}
-                <th align="center" class="text-center">{{this.name}}</th>
-                {{/each}}
-              </tr>
-            </thead>
-            <tbody>
-              {{#each urls}}
-              <tr>
-                <td>{{method}}</td>
-                <td>{{url}}</td>
-                {{#each @root.roles}}
-                <td align="center" class="text-center">
-                  {{#ifCond this.workflow "admin"}}
-                  <input type="checkbox" checked="checked" name="{{this.workflow}}" value="{{../regex}}" disabled="disabled" />
-                  {{else}}
-                    {{#isAuthorized ../url this.workflow}}
-                      <input type="checkbox" checked="checked" name="{{this.workflow}}" value="{{../regex}}" />
-                    {{else}}
-                      <input type="checkbox" name="{{this.workflow}}" value="{{../regex}}" />
-                    {{/isAuthorized}}
-                  {{/ifCond}}
-                </td>
-                {{/each}}
-              </tr>
+      <div class="bg-card overflow-x-auto rounded-lg border shadow-xs">
+        <table class="w-full text-left">
+          <thead class="bg-muted/50 text-muted-foreground border-b">
+            <tr>
+              <th class="px-3 py-2 font-medium">Method</th>
+              <th class="px-3 py-2 font-medium">Route</th>
+              {{#each @root.roles}}
+              <th class="px-3 py-2 text-center font-medium">{{this.name}}</th>
               {{/each}}
-            </tbody>
-          </table>
-        </form>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each urls}}
+            <tr class="hover:bg-muted/40 border-b last:border-0">
+              <td class="text-muted-foreground px-3 py-2 font-mono text-xs uppercase">{{method}}</td>
+              <td class="px-3 py-2 font-mono text-xs">{{url}}</td>
+              {{#each @root.roles}}
+              <td class="px-3 py-2 text-center">
+                {{#ifCond this.workflow "admin"}}
+                <input type="checkbox" class="abe-checkbox" checked="checked" name="{{this.workflow}}" value="{{../regex}}" disabled="disabled" aria-label="{{../url}}, {{this.name}}" />
+                {{else}}
+                  {{#isAuthorized ../url this.workflow}}
+                    <input type="checkbox" class="abe-checkbox" checked="checked" name="{{this.workflow}}" value="{{../regex}}" aria-label="{{../url}}, {{this.name}}" />
+                  {{else}}
+                    <input type="checkbox" class="abe-checkbox" name="{{this.workflow}}" value="{{../regex}}" aria-label="{{../url}}, {{this.name}}" />
+                  {{/isAuthorized}}
+                {{/ifCond}}
+              </td>
+              {{/each}}
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
       </div>
-    </div>
+    </form>
   </div>
   {{/content}}
-
 {{/extend}}

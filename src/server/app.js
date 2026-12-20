@@ -13,6 +13,7 @@ import flash from 'connect-flash'
 import cookieParser from 'cookie-parser'
 import passport from 'passport'
 import layouts from 'handlebars-layouts'
+import {icon} from './helpers/icons.js'
 import {EventEmitter} from 'events'
 import {Server as SocketServer} from 'socket.io'
 
@@ -85,6 +86,7 @@ var html = createHandlebars({
     cspNonce: cspNonce,
     // a value as JSON, for a data-props attribute: {{json value}} escapes it
     json: (value) => JSON.stringify(value ?? null),
+    icon: icon,
   },
   partialsDir: partialsDir,
 })
@@ -96,6 +98,7 @@ handlebars.registerHelper(layouts(handlebars))
 // for the templates the routes compile themselves
 handlebars.registerHelper('cspNonce', cspNonce)
 handlebars.registerHelper('json', (value) => JSON.stringify(value ?? null))
+handlebars.registerHelper('icon', icon)
 
 // I load the partials in Handlebars for the layout plugin
 var partials = path.join(import.meta.dirname, 'views/partials/')

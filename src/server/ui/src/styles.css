@@ -1,27 +1,19 @@
 /*
- * Styles of the back office islands (shadcn/ui on Tailwind CSS v4).
- *
- * The islands live in pages still styled by CoreUI and Bootstrap. Tailwind's
- * global reset (preflight) would restyle those pages, so it is left out: the
- * same reset is applied below only inside an island ([data-abe-ui]) and inside
- * the popups Radix renders at the end of <body> ([data-slot]).
- *
- * CoreUI also ships utility classes marked !important whose names Tailwind
- * uses too (p-3, border, rounded, w-100...). The utilities are therefore
- * generated as !important: an !important rule in a cascade layer beats an
- * unlayered one, so Tailwind's p-3 wins over Bootstrap's inside the islands.
- * Once the last CoreUI page is gone, this file can import 'tailwindcss' whole.
+ * Styles of the back office (shadcn/ui on Tailwind CSS v4): the islands, and
+ * the pages and partials of src/server/views, whose classes are read from
+ * there (@source below). Plugins' partials are not read: they can use the
+ * abe-* classes below, or their own styles.
  *
  * The popups of components/ui (dialogs, menus, popovers, tooltips) use
- * z-[1100] instead of shadcn's z-50, to cover CoreUI's fixed header and
- * sidebar (z-index 1029 to 1031). Keep it when adding a component.
+ * z-[1100] instead of shadcn's z-50, to cover the editor's preview and the
+ * menu opened over the page. Keep it when adding a component.
  */
-@layer theme, base, components, utilities;
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities) important;
+@import 'tailwindcss';
 @import 'tw-animate-css';
 
 @source './';
+@source '../../views';
+@source '../../public/abecms/scripts/modules';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -99,79 +91,120 @@
   --color-success: var(--success);
 }
 
-/* Tailwind's preflight, limited to the islands and their popups */
 @layer base {
-  :where([data-abe-ui], [data-slot], [data-sonner-toaster]),
-  :where([data-abe-ui], [data-slot], [data-sonner-toaster]) *,
-  :where([data-abe-ui], [data-slot], [data-sonner-toaster]) ::before,
-  :where([data-abe-ui], [data-slot], [data-sonner-toaster]) ::after {
-    box-sizing: border-box;
-    border: 0 solid var(--color-border);
-    outline-color: color-mix(in oklab, var(--color-ring) 50%, transparent);
+  * {
+    @apply border-border outline-ring/50;
   }
-  :where([data-abe-ui]) {
-    font-family: var(--font-sans);
-    color: var(--color-foreground);
-    line-height: 1.5;
+  html {
+    @apply bg-background text-foreground;
   }
-  :where([data-abe-ui], [data-slot]) :is(button, input, select, textarea) {
-    font: inherit;
-    color: inherit;
-    background-color: transparent;
-    margin: 0;
-  }
-  :where([data-abe-ui], [data-slot]) :is(button, [role='button']) {
-    cursor: pointer;
-  }
-  :where([data-abe-ui], [data-slot]) table {
-    border-collapse: collapse;
-    text-indent: 0;
-  }
-  :where([data-abe-ui], [data-slot]) svg {
-    display: block;
-    vertical-align: middle;
+  body {
+    @apply font-sans antialiased;
   }
 }
 
-/*
- * CoreUI styles a few elements directly (a, p, headings) with unlayered rules,
- * which beat anything in a layer. These resets are !important to win, and sit
- * in the utilities layer with no specificity, so that any utility class set
- * on the element (text-primary, hover:underline, mb-2...) still wins.
- */
-@layer utilities {
-  :where([data-abe-ui], [data-slot]) :where(a) {
-    color: inherit !important;
-    text-decoration: inherit !important;
+/* The parts of the server-rendered pages, as the islands' components draw
+   them: abe-card, abe-label, abe-input, abe-checkbox and the abe-button
+   family */
+@layer components {
+  .abe-card {
+    @apply bg-card text-card-foreground rounded-xl border p-6 shadow-sm;
   }
-  :where([data-abe-ui], [data-slot])
-    :where(h1, h2, h3, h4, p, ul, ol, table, label) {
-    margin: 0 !important;
+  .abe-label {
+    @apply text-sm leading-none font-medium;
   }
-  /* CoreUI writes in white on anything whose first class starts with bg- */
-  :where([data-abe-ui], [data-slot]) :where([class^='bg-']) {
-    color: inherit !important;
+  .abe-input {
+    @apply border-input bg-background placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-full min-w-0 rounded-md border px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50;
   }
-  :where([data-abe-ui], [data-slot]) :where(ul, ol) {
-    padding: 0 !important;
-    list-style: none !important;
+  .abe-input[aria-invalid='true'] {
+    @apply border-destructive ring-destructive/20;
+  }
+  .abe-checkbox {
+    @apply accent-primary size-4 cursor-pointer align-middle disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .abe-button,
+  .abe-button-outline,
+  .abe-button-destructive {
+    @apply focus-visible:ring-ring/50 inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap shadow-xs transition-all outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .abe-button {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+  .abe-button-outline {
+    @apply bg-background hover:bg-accent hover:text-accent-foreground border;
+  }
+  .abe-button-destructive {
+    @apply bg-destructive hover:bg-destructive/90 text-white;
+  }
+  .abe-reference {
+    @apply hover:bg-accent w-full cursor-pointer truncate rounded-md px-2 py-1.5 text-left font-mono text-xs;
+  }
+  .abe-reference[aria-current] {
+    @apply bg-accent text-accent-foreground font-medium;
   }
 }
 
-/* The text of a rich field, as the page would show it: the resets above
-   drop the margins and markers of lists and headings */
+/* The menu (views/partials/sidebar.html). Wide screen: narrowed to its icons
+   with data-collapsed. Narrow screen: hidden, opened over the page with
+   data-open. Plugins' entries (menu-addons) are <li><a> too. */
+@layer components {
+  .abe-sidebar {
+    @apply flex w-60 shrink-0 flex-col bg-zinc-900 text-zinc-300 transition-[width] duration-200;
+  }
+  .abe-sidebar-backdrop {
+    display: none;
+  }
+  @media (width < 64rem) {
+    .abe-sidebar {
+      @apply fixed inset-y-0 left-0 z-50 hidden shadow-xl;
+    }
+    .abe-sidebar[data-open] {
+      display: flex;
+    }
+    .abe-sidebar[data-open] + .abe-sidebar-backdrop {
+      @apply fixed inset-0 z-40 block bg-black/50;
+    }
+  }
+  @media (width >= 64rem) {
+    .abe-sidebar[data-collapsed] {
+      @apply w-14;
+    }
+    .abe-sidebar[data-collapsed]
+      :is(.abe-nav-title, .abe-sidebar-logo, .abe-nav a > :not(svg)) {
+      display: none;
+    }
+    .abe-sidebar[data-collapsed] .abe-nav a {
+      @apply justify-center px-0;
+    }
+  }
+  .abe-nav ul {
+    @apply flex flex-col gap-0.5;
+  }
+  .abe-nav-title {
+    @apply px-3 pt-4 pb-1 text-xs font-medium tracking-wide text-zinc-500 uppercase;
+  }
+  .abe-nav a {
+    @apply flex items-center gap-3 rounded-md px-3 py-2 text-sm whitespace-nowrap text-zinc-300 hover:bg-white/10 hover:text-white;
+  }
+  .abe-nav a:is([aria-current='page'], .active) {
+    @apply bg-white/10 font-medium text-white;
+  }
+}
+
+/* The text of a rich field, as the page would show it: Tailwind's reset
+   drops the margins and markers of lists and headings */
 @layer utilities {
   .abe-rich :is(p, ul, ol, h1, h2, h3, h4, h5, h6, blockquote) {
-    margin: 0 0 0.5em !important;
+    margin: 0 0 0.5em;
   }
   .abe-rich :is(ul, ol) {
-    padding-left: 1.5em !important;
+    padding-left: 1.5em;
   }
   .abe-rich ul {
-    list-style: disc !important;
+    list-style: disc;
   }
   .abe-rich ol {
-    list-style: decimal !important;
+    list-style: decimal;
   }
   .abe-rich :is(h1, h2, h3, h4, h5, h6) {
     font-weight: 600;
@@ -187,8 +220,8 @@
     font-size: 1.2em;
   }
   .abe-rich a {
-    color: var(--color-primary) !important;
-    text-decoration: underline !important;
+    color: var(--color-primary);
+    text-decoration: underline;
   }
   .abe-rich blockquote {
     border-left: 3px solid var(--color-border);

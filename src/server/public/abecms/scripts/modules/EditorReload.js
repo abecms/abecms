@@ -57,6 +57,7 @@ export default class Reload {
     parent.classList.add('reloading')
 
     iframe.id = 'page-template'
+    iframe.className = currentIframe.className
     iframe.srcdoc = str.replace(/<\/head>/, '<base href="/" /></head>')
     iframe.sandbox =
       'allow-presentation allow-modals allow-pointer-lock allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-top-navigation'

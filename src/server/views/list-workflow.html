@@ -1,82 +1,64 @@
 {{#extend "layout"}}
-
-  {{#content "breadcrumbs"}}{{/content}}
-
   {{#content "body"}}
-  <div class="manager-tab">
-    <div class="pricing-header px-3 py-3 pb-md-4 mx-auto text-center">
-      <h1 class="display-4">Workflow</h1>
-      <p class="lead">Display the workflow of validation based on statuses and steps</p>
-    </div>
-    <div class="manager-tab-content user-list row" style="justify-content: center;">
-      <div class="workflow-users">
-        {{#each @root.roles}}
-          <div class="role-wrapper">
-            <div class="role-name">{{this.name}}</div>
-            <div class="workflow-flex">
-            {{&setVariable "previousWorkflow" 'draft'}}
-            {{#each @root.workflowUrl}}
+  <div class="mx-auto max-w-6xl p-6 text-sm">
+    <h1 class="text-2xl font-semibold tracking-tight">Workflow</h1>
+    <p class="text-muted-foreground mt-1 mb-6">
+      What each role may do at each status of a post. Faded actions are
+      not allowed.
+    </p>
+    <div class="flex flex-col gap-6">
+      {{#each @root.roles}}
+      <section class="bg-card rounded-lg border p-4 shadow-xs">
+        <h2 class="mb-3 font-medium">{{this.name}}</h2>
+        <div class="flex flex-wrap items-stretch gap-2">
+          {{#each @root.workflowUrl}}
+          <div class="flex items-center gap-2">
+            {{#ifCond @key 'draft'}}
+            {{else}}
+              {{#isAuthorized (concat '/abe/operations/reject/' @key) ../workflow}}
+                <span class="text-primary" title="{{@key}}: reject">{{icon "arrow-left"}}</span>
+              {{else}}
+                <span class="text-muted-foreground/50" title="{{@key}}: may not reject">{{icon "x"}}</span>
+              {{/isAuthorized}}
+            {{/ifCond}}
 
-                <div class="workflow-wrapper">
-                  <div class="workflow-box">
-                  {{#ifCond @key 'draft'}}
-                  {{else}}
-                    {{#isAuthorized (concat '/abe/operations/reject/' @key) ../workflow}}
-                      <span class="fa fa-arrow-left icon-allowed icon-reject"
-                      title="{{@key}} - reject" aria-hidden="true"></span>
-                    {{else}}
-                      <span class="fa fa-remove icon-not-allowed icon-reject"
-                      title="{{@key}} - reject" aria-hidden="true"></span>
-                    {{/isAuthorized}}
-                  {{/ifCond}}
-
-                  <div class="workflow-title">{{@key}} :</div>
-                  {{#each this}}
-                    {{#isAuthorized this.url ../../workflow}}
-                    <div class="workflow-actif">
-                      {{this.action}}
-                      {{#ifCond this.action "edit"}} in <b>{{this.workflow}}</b>{{/ifCond}}
-                      {{#ifCond this.action "reject"}} to <b>{{this.previous}}</b> status{{/ifCond}}
-                      {{#ifCond this.action "submit"}} to <b>{{next}}</b> status{{/ifCond}}
-                    </div>
-                    {{else}}
-                    <div class="workflow-inactif">
-                      {{this.action}}
-                      {{#ifCond this.action "edit"}} in <b>{{this.workflow}}</b>{{/ifCond}}
-                      {{#ifCond this.action "reject"}} to <b>{{this.previous}}</b> status{{/ifCond}}
-                      {{#ifCond this.action "submit"}} to <b>{{next}}</b> status{{/ifCond}}
-                    </div>
-                    {{/isAuthorized}}
-                  {{/each}}
-
-                  {{#ifCond @key 'publish'}}
-                    {{#isAuthorized '/abe/operations/unpublish' ../workflow}}
-                      <div class="workflow-actif">unpublish</div>
-                    {{else}}
-                      <div class="workflow-inactif">unpublish</div>
-                    {{/isAuthorized}}
-                  {{else}}
-
-                    {{#isAuthorized (concat '/abe/operations/submit/' @key) ../workflow}}
-                      <span class="fa fa-arrow-right icon-allowed icon-submit"
-                        title="{{@key}} - submit" aria-hidden="true"></span>
-                    {{else}}
-                      <span class="fa fa-remove icon-not-allowed icon-submit"
-                      title="{{@key}} - submit" aria-hidden="true"></span>
-                    {{/isAuthorized}}
-
-                  {{/ifCond}}
-                  </div>
+            <div class="bg-muted/40 min-w-36 rounded-md border px-3 py-2">
+              <div class="mb-1 font-medium capitalize">{{@key}}</div>
+              {{#each this}}
+                {{#isAuthorized this.url ../../workflow}}
+                <div>
+                {{else}}
+                <div class="text-muted-foreground/50 line-through">
+                {{/isAuthorized}}
+                  {{this.action}}
+                  {{#ifCond this.action "edit"}} in <b>{{this.workflow}}</b>{{/ifCond}}
+                  {{#ifCond this.action "reject"}} to <b>{{this.previous}}</b>{{/ifCond}}
+                  {{#ifCond this.action "submit"}} to <b>{{next}}</b>{{/ifCond}}
                 </div>
-
-              {{&setVariable "previousWorkflow" @key}}
-            {{/each}}
+              {{/each}}
+              {{#ifCond @key 'publish'}}
+                {{#isAuthorized '/abe/operations/unpublish' ../workflow}}
+                <div>unpublish</div>
+                {{else}}
+                <div class="text-muted-foreground/50 line-through">unpublish</div>
+                {{/isAuthorized}}
+              {{/ifCond}}
             </div>
+
+            {{#ifCond @key 'publish'}}
+            {{else}}
+              {{#isAuthorized (concat '/abe/operations/submit/' @key) ../workflow}}
+                <span class="text-primary" title="{{@key}}: submit">{{icon "arrow-right"}}</span>
+              {{else}}
+                <span class="text-muted-foreground/50" title="{{@key}}: may not submit">{{icon "x"}}</span>
+              {{/isAuthorized}}
+            {{/ifCond}}
           </div>
-        {{/each}}
-      </div>
+          {{/each}}
+        </div>
+      </section>
+      {{/each}}
     </div>
   </div>
   {{/content}}
-
 {{/extend}}

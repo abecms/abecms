@@ -1,32 +1,26 @@
 {{#extend "layout-login"}}
-  {{#content "head" mode="append"}}
-  <link rel="stylesheet" href="/abecms/style-login.css">
-  {{/content}}
   {{#content "body"}}
-  <div class="row justify-content-center">
-    <div class="col-md-8">
-      <div class="card-group">
-        <div class="card p-4">
-          {{#if info}}
-            <span class="text-danger">{{@root.info}}</span>
-            <br />
-          {{/if}}
-          <form action="/abe/users/reset" method="post">
-            <div class="form-group">
-              <label for="password">Reset Password</label>
-              <input type="password" class="form-control" name="password" placeholder="">
-            </div>
-            <div class="form-group">
-              <label for="repeat-password">Repeat password</label>
-              <input type="password" class="form-control" name="repeat-password" placeholder="">
-            </div>
-            <input type="hidden" class="form-control" name="token" value="{{@root.token}}">
-            <button type="submit" class="btn btn-primary px-4">Submit</button>
-          </form>
-          {{#> login-more}}{{/login-more}}
+  <div class="abe-card w-full max-w-sm">
+    <form action="/abe/users/reset" method="post">
+      <input type="hidden" name="token" value="{{@root.token}}">
+      <h1 class="text-xl font-semibold tracking-tight">New password</h1>
+      <p class="text-muted-foreground mt-1 mb-5 text-sm">Choose the password of your account.</p>
+      {{#if info}}
+      <p class="text-destructive mb-4 text-sm" role="alert">{{@root.info}}</p>
+      {{/if}}
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+          <label for="password" class="abe-label">Password</label>
+          <input id="password" type="password" class="abe-input" name="password" autocomplete="new-password" required autofocus>
         </div>
+        <div class="flex flex-col gap-2">
+          <label for="repeat-password" class="abe-label">Repeat the password</label>
+          <input id="repeat-password" type="password" class="abe-input" name="repeat-password" autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="abe-button w-full">Save the password</button>
       </div>
-    </div>
+    </form>
+    {{#> login-more}}{{/login-more}}
   </div>
   {{/content}}
 {{/extend}}

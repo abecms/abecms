@@ -1,6 +1,7 @@
 /*global document, window, Event */
 
 import {Devtool} from './devtool/Devtool.js'
+import shell from './modules/Shell.js'
 
 import EditorJson from './modules/EditorJson.js'
 import EditorManager from './modules/EditorManager.js'
@@ -34,9 +35,10 @@ if (s != null) {
   window.slugs = {}
 }
 
-// The editor page's form is the editor-form island; this script fills the
-// preview on load, and runs the manager, references, themes and republish
-// screens
+// Loaded by every back office page: it runs the frame (menu and account
+// menu), fills the editor's preview on load, and runs the manager,
+// references, themes and republish screens. The editor's form is the
+// editor-form island
 class Engine {
   constructor() {
     this._manager = new EditorManager()
@@ -92,5 +94,6 @@ window.abe = {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
+  shell()
   if (document.querySelector('#page-template')) engine.inject()
 })

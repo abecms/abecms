@@ -1,37 +1,35 @@
 {{#extend "layout"}}
-  {{#content "breadcrumbs"}} {{/content}}
   {{#content "body"}}
-  <div class="references-list row">
-    <div class="manager-tab references-files">
-      <div class="text-uppercase">
-        Reference editor
-      </div>
-      <div class="manager-tab-content references-files-wrapper">
-        <ul class="list-group">
+  <div class="mx-auto max-w-6xl p-6 text-sm" data-references>
+    <h1 class="text-2xl font-semibold tracking-tight">References</h1>
+    <p class="text-muted-foreground mt-1 mb-6">
+      The JSON files of the reference folder, which templates can read. A
+      file is saved when its editor loses the focus.
+    </p>
+    <div class="grid items-start gap-4 md:grid-cols-[16rem_1fr]">
+      <div class="flex flex-col gap-3">
+        <ul class="bg-card flex flex-col overflow-hidden rounded-lg border p-1 shadow-xs" data-reference-list>
           {{#each reference}}
-          <li class="list-group-item" data-error="0" data-href='{{@key}}' data-ref-json='{{printJson this}}' data-init='0'>
-            {{@key}}
+          <li>
+            <button type="button" class="abe-reference" data-href="{{@key}}" data-ref-json="{{printJson this}}">{{@key}}</button>
           </li>
           {{/each}}
-          <li class="list-group-item last btn-add-reference">
-            <div class="input-group">
-              <div class="input-group-addon">
-                <span class="">
-                  Add +
-                </span>
-              </div>
-              <input class="form-control filename-input" type="text" placeholder="filename.json">
-            </div>
-            <div class="error-display"></div>
-          </li>
-          </ul>
-          <div class="display-json-wrapper">
-            <textarea class="form-control display-json"></textarea>
-            <div class="text-saved">✔ saved</div>
-            <div class="json-error">
-              &nbsp;
-            </div>
+        </ul>
+        <form class="flex flex-col gap-1" data-reference-add>
+          <div class="flex gap-2">
+            <input class="abe-input" type="text" placeholder="filename.json" aria-label="New file name" data-reference-name>
+            <button type="submit" class="abe-button-outline">{{icon "plus"}} Add</button>
           </div>
+          <p class="text-destructive text-xs" data-reference-name-error aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="flex flex-col gap-2">
+        <div class="flex h-5 items-center justify-between">
+          <span class="font-mono text-xs" data-reference-file></span>
+          <span class="text-success hidden text-xs" data-reference-saved>{{icon "check" class="inline size-3.5"}} saved</span>
+        </div>
+        <textarea class="abe-input h-[65vh] resize-y py-2 font-mono text-xs aria-invalid:border-destructive" disabled placeholder="Choose a file" aria-label="File content" data-reference-json></textarea>
+        <p class="text-destructive text-xs" data-reference-json-error aria-live="polite"></p>
       </div>
     </div>
   </div>

@@ -133,6 +133,33 @@ describe('User.manager', function () {
       chai.expect(manager.read()[0].name).to.equal('Renamed')
     })
 
+    it('reads an http or protocol-relative Gravatar address as https', function () {
+      var gravatar = Object.assign({}, fixture.users[0], {
+        avatar: 'http://www.gravatar.com/avatar/abc.jpg?s=200',
+      })
+      var relative = Object.assign({}, fixture.users[0], {
+        id: 3,
+        username: 'relative-avatar',
+        email: 'relative-avatar@example.test',
+        avatar: '//www.gravatar.com/avatar/def.jpg?s=200',
+      })
+      var own = Object.assign({}, fixture.users[0], {
+        id: 2,
+        username: 'own-avatar',
+        email: 'own-avatar@example.test',
+        avatar: '/my/own/avatar.png',
+      })
+      fs.writeJsonSync(manager._legacyFile, [gravatar, own, relative])
+      var read = manager.read()
+      chai
+        .expect(read[0].avatar)
+        .to.equal('https://www.gravatar.com/avatar/abc.jpg?s=200')
+      chai.expect(read[1].avatar).to.equal('/my/own/avatar.png')
+      chai
+        .expect(read[2].avatar)
+        .to.equal('https://www.gravatar.com/avatar/def.jpg?s=200')
+    })
+
     it('revokes single tokens', function () {
       fs.writeJsonSync(manager._legacyFile, fixture.users)
       chai.expect(manager.isTokenRevoked('abc')).to.equal(false)

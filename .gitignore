@@ -10,8 +10,6 @@ draft/
 
 # admin compiled
 src/server/public/abecms/scripts/*-compiled.js
-src/server/public/abecms/css/styles.css
-src/server/public/abecms/css/styles.css.map
 # back office islands, built by Vite (npm run build:ui)
 src/server/public/abecms/ui/
 

@@ -1,16 +1,21 @@
 {{#if manager.home}}
-  <div class="manager-tab manager-files visible">
+<div class="flex flex-col gap-3">
   {{#isAuthorized '/abe/generate-posts' @root.user.role.workflow}}
     {{#unless (isTrue (isTrue @root.config.publish.auto-republish.limit '>=' @root.manager.nbPosts) '&&' (isTrue @root.config.publish.auto-republish.active '==' 1))}}
-    <a href="#" class="btn-generate-posts pull-right btn btn-info btn-xs" data-generate-posts="true">
-        <span data-not-clicked>Republish site</span>
-        <span class="hidden" data-clicked>publishing...</span>
+    <a
+      href="#"
+      class="bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-8 items-center gap-2 self-end rounded-md border px-3 text-sm font-medium shadow-xs [&.disabled]:pointer-events-none [&.disabled]:opacity-50"
+      data-generate-posts="true"
+    >
+      {{icon "refresh-cw"}}
+      <span data-not-clicked>Republish site</span>
+      <span class="hidden" data-clicked>publishing...</span>
     </a>
     {{/unless}}
   {{/isAuthorized}}
   <div
-    class="mt-3"
     data-abe-island="post-list"
     data-props='{"workflow":{{json @root.config.users.workflow}},"userId":{{json @root.user.id}},"savedSearches":{{json @root.user.savedSearches}} }'
   ></div>
+</div>
 {{/if}}

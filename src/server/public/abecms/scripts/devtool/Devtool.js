@@ -1,74 +1,62 @@
-/*global document, $, window */
+// The editor's ruler, between the form and the preview: dragging it sets the
+// width of the form, kept in the editorWidth cookie (read back by get-main).
+// While it moves, <body> gets "resizing", which shows the preview's size.
 
 export class Devtool {
   constructor() {
-    this.body = $('body')
-    this.form = $('.abeform-wrapper.form-wrapper')
-    this.ruler = $('.iframe-wrapper')
+    this.form = document.querySelector('.abeform-wrapper.form-wrapper')
+    this.ruler = document.querySelector('.iframe-wrapper .ruler')
+    this.size = document.querySelector('.browser-size')
+    if (this.form == null || this.ruler == null) return
     this.initDevtool()
     this.updateBrowserSize()
   }
 
-  getCookie(cname) {
-    var name = cname + '='
-    var ca = document.cookie.split(';')
-    for (var i = 0; i < ca.length; i++) {
-      var c = ca[i]
-      while (c.charAt(0) == ' ') {
-        c = c.substring(1)
-      }
-      if (c.indexOf(name) == 0) {
-        return c.substring(name.length, c.length)
-      }
-    }
-    return ''
+  setCookie(name, value, days) {
+    var expires = new Date(Date.now() + days * 24 * 60 * 60 * 1000)
+    document.cookie = `${name}=${value}; expires=${expires.toUTCString()}; path=/`
   }
 
-  setCookie(cname, cvalue, exdays) {
-    var d = new Date()
-    d.setTime(d.getTime() + exdays * 24 * 60 * 60 * 1000)
-    var expires = 'expires=' + d.toUTCString()
-    document.cookie = cname + '=' + cvalue + '; ' + expires
+  setWidth(width) {
+    this.form.style.width = width
+    this.form.setAttribute('data-width', width)
+    this.updateBrowserSize()
   }
 
-  // ABE devtool
   initDevtool() {
-    var baseWidth = this.getCookie('editorWidth')
-    if (
-      typeof baseWidth !== 'undefined' &&
-      baseWidth !== null &&
-      baseWidth !== ''
-    ) {
-      this.form.width(baseWidth)
-      this.form.attr('data-width', baseWidth)
-      this.updateBrowserSize()
-    }
-    this.ruler.on('mousedown', () => {
-      this.body.addClass('resizing')
-      var newWidth
-      this.body.on('mousemove', (e) => {
-        newWidth = (e.clientX / window.innerWidth) * 100 + '%'
-        this.form.width(newWidth)
-        this.form.attr('data-width', newWidth)
-        this.updateBrowserSize()
-      })
-      this.body.one('mouseup mouseleave', () => {
-        this.body.off('mousemove')
-        this.body.removeClass('resizing')
-        this.setCookie('editorWidth', newWidth, 365)
-      })
+    var body = document.body
+    this.ruler.addEventListener('mousedown', (e) => {
+      e.preventDefault()
+      body.classList.add('resizing')
+      var width = null
+      var move = (event) => {
+        width = (event.clientX / window.innerWidth) * 100 + '%'
+        this.setWidth(width)
+      }
+      var stop = () => {
+        document.removeEventListener('mousemove', move)
+        document.removeEventListener('mouseup', stop)
+        document.removeEventListener('mouseleave', stop)
+        body.classList.remove('resizing')
+        if (width != null) this.setCookie('editorWidth', width, 365)
+      }
+      document.addEventListener('mousemove', move)
+      document.addEventListener('mouseup', stop)
+      document.addEventListener('mouseleave', stop)
     })
-    $(window).on('resize', () => {
+
+    var timer = null
+    window.addEventListener('resize', () => {
       this.updateBrowserSize()
-      this.body.addClass('resizing')
-      setTimeout(() => {
-        this.body.removeClass('resizing')
-      }, 1000)
+      body.classList.add('resizing')
+      clearTimeout(timer)
+      timer = setTimeout(() => body.classList.remove('resizing'), 1000)
     })
   }
 
   updateBrowserSize() {
-    var $iframe = $('.iframe-wrapper iframe')
-    $('.browser-size').text($iframe.width() + 'px x ' + $iframe.height() + 'px')
+    var iframe = document.querySelector('.iframe-wrapper iframe')
+    if (iframe == null || this.size == null) return
+    this.size.textContent = `${iframe.offsetWidth}px x ${iframe.offsetHeight}px`
   }
 }

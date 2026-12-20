@@ -1,16 +1,21 @@
 # Back office UI: shadcn/ui islands
 
-The back office is being moved off CoreUI, Bootstrap 3 and jQuery, one screen
-at a time. The new screens are written in React with
-[shadcn/ui](https://ui.shadcn.com) components and Tailwind CSS v4, and mounted
-as *islands*: the page is still rendered by Express and Handlebars, and a React
-component takes over one element of it.
+The back office no longer uses CoreUI, Bootstrap or jQuery. Its pages are
+rendered by Express and Handlebars and styled with Tailwind CSS v4; the
+screens that need more than a form are written in React with
+[shadcn/ui](https://ui.shadcn.com) components and mounted as *islands*: a
+React component takes over one element of the page.
 
-Migrated so far: the post list of the manager (`/abe/editor`) and the members
-(`/abe/users/list`), which both used DataTables, the structure editor
-(`/abe/structure`), which used fancytree, and the template builder
-(`/abe/build-template`), which used jQuery UI, and the post editor: its
-header (`editor-header`) and its form (`editor-form`).
+The islands: the post list of the manager (`/abe/editor`) and its "new
+content" form, the members (`/abe/users/list`), the structure editor
+(`/abe/structure`), the template builder (`/abe/build-template`), and the
+post editor: its header (`editor-header`) and its form (`editor-form`).
+
+The other pages are Handlebars with Tailwind classes and a little plain
+script (`src/server/public/abecms/scripts`): the frame (menu and account
+menu, `modules/Shell.js`), the roles (`/abe/list-url`), the workflow, the
+hooks, the profile, the login pages, and the references (`/abe/reference`)
+and themes (`/abe/themes`), which the menu does not show.
 
 ### The post editor's form
 
@@ -64,7 +69,7 @@ src/server/ui/
   components.json        shadcn CLI configuration
   tsconfig.json          type checking (npm run typecheck)
   src/
-    styles.css           Tailwind, the theme and the scoped reset
+    styles.css           Tailwind, the theme and the abe-* classes
     components/ui/       shadcn components, owned by this repository
     lib/                 api (fetch + CSRF), mount, formatting, helpers
     islands/<name>/
@@ -72,10 +77,10 @@ src/server/ui/
 ```
 
 The build writes `src/server/public/abecms/ui/<name>.js` for each island,
-`ui.css` for the styles they all share (`src/styles.css`, which the islands do
-not import) and `chunks/` for the code they share (React, Radix...). The
-folder is ignored by git and built by `npm run build:front` and by
-`postinstall`.
+`ui.css` for the styles of every page (`src/styles.css`, which the islands do
+not import; `partials/head.html` loads it) and `chunks/` for the code the
+islands share (React, Radix...). The folder is ignored by git and built by
+`npm run build:front` and by `postinstall`.
 
 ## Adding an island
 
@@ -94,7 +99,6 @@ folder is ignored by git and built by `npm run build:front` and by
 
    ```hbs
    {{#content "head" mode="append"}}
-     <link rel="stylesheet" href="/abecms/ui/ui.css">
      <script nonce="{{cspNonce}}" type="module" src="/abecms/ui/<name>.js"></script>
    {{/content}}
 
@@ -122,31 +126,32 @@ Then check the new file:
 
 - the CLI may import `cn` from `"cn"`: it must be `@/lib/utils`;
 - popups (dialog, menu, popover, tooltip, select...) use `z-[1100]` instead of
-  `z-50`, so that they cover CoreUI's fixed header and sidebar;
+  `z-50`, so that they cover the editor's preview and the menu opened over
+  the page;
 - the CLI may add dependencies to a `package.json` in `src/server/ui`: delete
   it and add the packages to the root `package.json` (devDependencies);
 - `sonner.tsx` does not use `next-themes`.
 
-## Living next to CoreUI
+## Pages without an island
 
-Tailwind's global reset (preflight) would restyle the CoreUI pages, so
-`styles.css` applies it only inside an island (`[data-abe-ui]`) and inside the
-popups Radix renders at the end of `<body>` (`[data-slot]`).
+`ui.css` holds every Tailwind class used in `src/server/views` (Tailwind
+reads them there, see `@source` in `styles.css`). Plugins' partials are not
+read: a class they use alone may be missing. They can use the `abe-*`
+classes of `styles.css`, which draw the islands' components in plain HTML:
+`abe-card`, `abe-label`, `abe-input`, `abe-checkbox`, `abe-button`,
+`abe-button-outline` and `abe-button-destructive`.
 
-CoreUI ships utility classes marked `!important` with the same names as
-Tailwind's (`p-3`, `border`, `rounded`...). Tailwind's utilities are therefore
-generated `!important` too: in a cascade layer, they win over CoreUI's. Use
-Tailwind classes only inside islands, and no Bootstrap classes.
+Icons are lucide's, as in the islands: `{{icon "users"}}` prints one as an
+inline SVG (`src/server/helpers/icons.js` lists the few the pages use;
+`class="size-5"` changes its classes).
 
-CoreUI also styles some elements directly with unlayered rules: links,
-heading and paragraph margins, list padding, and the text of any element
-whose first class starts with `bg-`, which it turns white. `styles.css`
-resets those inside islands, `!important` and with no specificity, so that a
-Tailwind class on the element still wins. When an element in an island looks
-wrong only on the back office, look for such a rule first.
+The menu's entries, plugins' `menu-addons` included, are `<li><a>` in
+`partials/main-menu.html`; `aria-current="page"` (or the class `active`) marks
+the open page. A narrowed menu shows only the entries' icons, so a plugin's
+entry should start with an `<svg>`.
 
-When the last CoreUI screen is migrated, `styles.css` can import `tailwindcss`
-whole and drop the scoped reset, the `important` flag and the `z-[1100]`.
+Before logging in, `/abecms` serves only `ui/ui.css` and `image/brand/`
+(`User.utils.isPublicAbeRoute`): the login pages run no script.
 
 ## Security
 

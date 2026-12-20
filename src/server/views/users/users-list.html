@@ -1,14 +1,10 @@
 {{#extend "layout"}}
   {{#content "head" mode="append"}}
-    <link rel="stylesheet" href="/abecms/ui/ui.css">
     <script nonce="{{cspNonce}}" type="module" src="/abecms/ui/members.js"></script>
   {{/content}}
-  {{#content "breadcrumbs"}} {{/content}}
   {{#content "body"}}
-    <div class="container-main">
-      <div class="container-table">
-        <div data-abe-island="members" data-props='{{json members}}'></div>
-      </div>
+    <div class="mx-auto max-w-6xl p-6">
+      <div data-abe-island="members" data-props='{{json members}}'></div>
     </div>
   {{/content}}
 {{/extend}}

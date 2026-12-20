@@ -214,6 +214,27 @@ describe('User.utils', function () {
       .expect(User.utils.isAbeRestrictedUrl('/abe/rest/post/index.html'))
       .to.equal(false)
     chai.expect(User.utils.isAbeRestrictedUrl('/index.html')).to.equal(false)
+
+    // the login pages' styles and logos, and nothing else of /abecms
+    chai
+      .expect(User.utils.isAbeRestrictedUrl('/abecms/ui/ui.css'))
+      .to.equal(false)
+    chai
+      .expect(User.utils.isAbeRestrictedUrl('/abecms/image/brand/logo.svg'))
+      .to.equal(false)
+    chai
+      .expect(User.utils.isAbeRestrictedUrl('/abecms/ui/post-list.js'))
+      .to.equal(true)
+    chai
+      .expect(
+        User.utils.isAbeRestrictedUrl('/abecms/image/brand/../../ui/x.js'),
+      )
+      .to.equal(true)
+    chai
+      .expect(
+        User.utils.isAbeRestrictedUrl('/abecms/image/brand/%2e%2e/secret'),
+      )
+      .to.equal(true)
   })
 
   it('User.utils.getAll', function () {
