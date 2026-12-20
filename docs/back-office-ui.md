@@ -33,9 +33,22 @@ did, renders the preview again on the server when the preview has no place
 for a change (`reload` fields, sources, new list items), checks the required
 fields and saves with the workflow buttons.
 
-The path tab (duplicate, move, change the template) is still edited in the
-classic form: the island says so. The classic form is removed once the
-island edits everything it does.
+The path tab picks the post's template and folders and fills the fields of
+its name (the template's tags with `tab="slug"`). It shows the URL these
+make, from the template's slug pattern, as the classic form did, and
+duplicates the post there or moves it (`/abe/operations/duplicate|update`).
+Both start from the saved post, so the tab asks to save other changes
+first.
+
+Plugins extend the classic form with HTML (the `engine-more` and
+`toolbar-more` partials) and with the `afterEditorInput` hook, which
+changes the HTML of a field. The island shows the partials below the form
+and next to the workflow buttons; their scripts run once, but scripts
+written for the classic form's markup will not find it. In place of
+`afterEditorInput`, the `afterEditorSchema(schema, json, user)` hook
+changes the form's description before the island gets it.
+
+The classic form stays the default until the island replaces it.
 
 ## Layout
 

@@ -151,6 +151,9 @@ var hooks = {
   afterEditorInput: (htmlString, params, abe) => {
     return htmlString
   },
+  afterEditorSchema: (schema, json, user, abe) => {
+    return schema
+  },
 
   beforeAbeAttributes: (str, json, abe) => {
     return str

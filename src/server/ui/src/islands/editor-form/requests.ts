@@ -1,4 +1,5 @@
 import {csrfToken} from '@/lib/api'
+import {plainMessage} from '@/lib/messages'
 import type {Post} from './types'
 
 // The editor's requests besides saving: uploads, remote sources
@@ -127,4 +128,45 @@ export async function refreshSource({
   if (!response.ok) throw new Error(`${response.status}`)
   const result: unknown = await response.json()
   return Array.isArray(result) ? result : result == null ? [] : [result]
+}
+
+/**
+ * Duplicates the post to a new path, or moves it there
+ * (/abe/operations/duplicate|update/<path>): the new post is made from the
+ * saved version, with the changes given. Resolves to the new post's URL.
+ */
+export async function movePost(
+  operation: 'duplicate' | 'update',
+  path: string,
+  changes: Post,
+): Promise<string> {
+  const response = await fetch(`/abe/operations/${operation}/${path}`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': csrfToken(),
+    },
+    credentials: 'same-origin',
+    body: JSON.stringify(changes),
+  })
+  let result: {
+    success?: number
+    message?: string
+    json?: {abe_meta?: {link?: string}}
+  } | null = null
+  try {
+    result = await response.json()
+  } catch {
+    result = null
+  }
+  const link = result?.json?.abe_meta?.link
+  if (!response.ok || result?.success != 1 || !link) {
+    throw new Error(
+      plainMessage(
+        result?.message || `${response.status} ${response.statusText}`,
+      ),
+    )
+  }
+  return link
 }

@@ -187,4 +187,55 @@ describe('Editor form values', function () {
     ])
     expect(values.moveRow(rows, 0, -1)).to.equal(rows)
   })
+
+  describe('path', function () {
+    let path
+
+    before(async function () {
+      if (!process.features.typescript) this.skip()
+      path =
+        await import('../../../src/server/ui/src/islands/editor-form/path.ts')
+    })
+
+    it('fills the name pattern, reading into source entries', function () {
+      const values = {
+        title: 'Hello <World> & co',
+        year: [{short: 19}],
+        month: {short: '03'},
+      }
+      expect(path.renderSlug('{{title}}', values)).to.equal('Hello World  co')
+      expect(
+        path.renderSlug('acl-{{year[0].short}}{{month[0].short}}', values),
+      ).to.equal('acl-1903')
+      expect(path.renderSlug('{{missing}}-{{slugify title}}', values)).to.equal(
+        '-',
+      )
+      expect(path.lookup({a: 1}, '__proto__')).to.equal(undefined)
+    })
+
+    it('makes the path and the URL of a post', function () {
+      expect(
+        path.postPath(['articles', ''], '{{name}}', {name: 'My Post!'}),
+      ).to.equal('articles/My-Post')
+      expect(path.postPath(['articles'], '{{name}}', {name: ''})).to.equal('')
+      expect(path.linkOf('articles/My-Post', '.html')).to.equal(
+        '/articles/my-post.html',
+      )
+      expect(path.extensionOf('/a/b.htm')).to.equal('.htm')
+    })
+
+    it('lists the folders of each level picked', function () {
+      const tree = [
+        {name: 'a', folders: [{name: 'b', folders: []}]},
+        {name: 'c', folders: []},
+      ]
+      const {levels, picked} = path.folderLevels(tree, ['a', 'x', 'y'])
+      expect(levels.map((level) => level.map((f) => f.name))).to.deep.equal([
+        ['a', 'c'],
+        ['b'],
+      ])
+      expect(picked).to.deep.equal(['a'])
+      expect(path.folderLevels(tree, []).levels).to.have.length(1)
+    })
+  })
 })

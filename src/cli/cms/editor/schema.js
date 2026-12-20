@@ -1,3 +1,5 @@
+import path from 'path'
+
 import {abeExtend, cmsData, User} from '../../index.js'
 import {prepareDisplay} from './handlebars/sourceAttr.js'
 
@@ -7,9 +9,9 @@ import {prepareDisplay} from './handlebars/sourceAttr.js'
  * replaces the HTML printBlock/printInput write for the classic form.
  *
  * A section is a block of fields, a group, a single field, or a list (the
- * fields of an {{#each}}, once per item). The path tab is not edited by the
- * React form yet: it is described as unsupported, and its values stay in
- * the post as they are.
+ * fields of an {{#each}}, once per item). The path tab is described by
+ * toPath(): the folders, the templates and the fields a post's path is made
+ * of.
  */
 
 // The field types the React form edits, from the abe tag's type
@@ -191,7 +193,7 @@ function toList(items, json, canEdit) {
  *   returns: tab name, then block name, then the fields of the block
  * @param {{user?: any, status?: string, json?: any}} context
  */
-export function toSchema(form, {user, status, json} = {}) {
+export function toSchema(form, {user, status, json, path} = {}) {
   const workflow = user?.role?.workflow ?? ''
   const canEdit = User.utils.isUserAllowedOnRoute(
     workflow,
@@ -202,10 +204,12 @@ export function toSchema(form, {user, status, json} = {}) {
   for (const [tab, blocks] of Object.entries(form ?? {})) {
     if (blocks == null) continue
     if (tab === 'slug') {
+      // without a description of the path, the tab sends the user to the
+      // classic form
       tabs.push({
         name: tab,
         sections: [
-          {
+          path ?? {
             kind: 'unsupported',
             title: 'Path and template',
             reason: 'slug',
@@ -260,5 +264,78 @@ function section(title, items, canEdit) {
     kind: 'fields',
     title: title ?? null,
     fields: items.map((item) => toField(item, canEdit)),
+  }
+}
+
+function folderTree(structure) {
+  return (structure ?? []).map((folder) => ({
+    name: path.basename(folder.path),
+    folders: folderTree(folder.folders),
+  }))
+}
+
+/**
+ * The path tab: the folders of the site's structure, the post's folders and
+ * template, and for each template the pattern of its post names (its slug
+ * tag's source, as "{{name}}") and the fields that fill it (its tags with
+ * tab="slug"). The React form makes the new path from them, as the classic
+ * form did, and duplicates or moves the post through
+ * /abe/operations/duplicate|update.
+ *
+ * @param {object} context
+ * @param {string} context.link the post's URL, as /articles/my-post.html
+ * @param {string} context.template the post's template
+ * @param {{path: string, folders: any[]}[]} context.structure the folders,
+ *   from getStructureAndTemplates()
+ * @param {{name: string}[]} context.templates the templates, from the same
+ * @param {Record<string, string>} context.slugs the slug source of each
+ *   template, from Manager.getSlugs()
+ * @param {{form: Record<string, Record<string, any[]>>}[]} context.precontribs
+ *   what editor.create() returns for each template's precontribution
+ * @param {any} [context.user]
+ */
+export function toPath({
+  link,
+  template,
+  structure,
+  templates,
+  slugs,
+  precontribs,
+  user,
+}) {
+  const workflow = user?.role?.workflow ?? ''
+  const fieldsOf = new Map()
+  for (const result of precontribs ?? []) {
+    for (const items of Object.values(result?.form?.slug ?? {})) {
+      for (const item of items) {
+        if (item.key.indexOf('[') > -1 || item.editable === false) continue
+        const name = item.precontribTemplate
+        if (!fieldsOf.has(name)) fieldsOf.set(name, [])
+        fieldsOf.get(name).push(toField({...item}, true))
+      }
+    }
+  }
+  const folders = link.replace(/^\/+/, '').split('/')
+  folders.pop()
+  return {
+    kind: 'path',
+    title: 'Path and template',
+    link,
+    template,
+    folders,
+    tree: folderTree(structure),
+    templates: (templates ?? []).map(({name}) => ({
+      name,
+      slug: slugs?.[name] ?? '{{name}}',
+      fields: fieldsOf.get(name) ?? [],
+    })),
+    canDuplicate: User.utils.isUserAllowedOnRoute(
+      workflow,
+      `/abe/operations/duplicate${link}`,
+    ),
+    canUpdate: User.utils.isUserAllowedOnRoute(
+      workflow,
+      `/abe/operations/update${link}`,
+    ),
   }
 }
