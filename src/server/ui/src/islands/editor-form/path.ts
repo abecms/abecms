@@ -2,9 +2,8 @@ import slugify from 'slugify'
 
 import type {Folder} from './types'
 
-// The path of a post, as the classic form made it (FormCreate.js): the
-// folders picked, then the template's slug pattern filled with the path
-// fields and slugified
+// The path of a post: the folders picked, then the template's slug pattern
+// filled with the path fields and slugified
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return value != null && typeof value === 'object' && !Array.isArray(value)
@@ -67,10 +66,6 @@ export function linkOf(path: string, extension: string): string {
   const segments = path.split('/')
   segments.push(`${segments.pop()?.toLowerCase() ?? ''}${extension}`)
   return `/${segments.join('/')}`
-}
-
-export function extensionOf(link: string): string {
-  return /\.[^./]+$/.exec(link)?.[0] ?? '.html'
 }
 
 // The folders of each level, from the top: the first level, then the

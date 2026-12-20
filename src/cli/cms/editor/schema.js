@@ -5,8 +5,7 @@ import {prepareDisplay} from './handlebars/sourceAttr.js'
 
 /**
  * The post editor's form as data, for the back office's React form: the
- * tabs, and in each tab its sections, in the order of Form.orderBlock(). It
- * replaces the HTML printBlock/printInput write for the classic form.
+ * tabs, and in each tab its sections, in the order of Form.orderBlock().
  *
  * A section is a block of fields, a group, a single field, or a list (the
  * fields of an {{#each}}, once per item). The path tab is described by
@@ -272,8 +271,10 @@ function folderTree(structure) {
  * /abe/operations/duplicate|update.
  *
  * @param {object} context
- * @param {string} context.link the post's URL, as /articles/my-post.html
- * @param {string} context.template the post's template
+ * @param {string | null} [context.link] the post's URL, as
+ *   /articles/my-post.html; none for a post to create
+ * @param {string | null} [context.template] the post's template
+ * @param {string} [context.extension] the posts' extension, without the dot
  * @param {{path: string, folders: any[]}[]} context.structure the folders,
  *   from getStructureAndTemplates()
  * @param {{name: string}[]} context.templates the templates, from the same
@@ -284,8 +285,9 @@ function folderTree(structure) {
  * @param {any} [context.user]
  */
 export function toPath({
-  link,
-  template,
+  link = null,
+  template = null,
+  extension = 'html',
   structure,
   templates,
   slugs,
@@ -304,13 +306,20 @@ export function toPath({
       }
     }
   }
-  const folders = link.replace(/^\/+/, '').split('/')
+  // a post to create (the manager's form) has no link yet
+  const folders = link == null ? [] : link.replace(/^\/+/, '').split('/')
   folders.pop()
+  const allowed = (operation) =>
+    User.utils.isUserAllowedOnRoute(
+      workflow,
+      `/abe/operations/${operation}${link ?? '/'}`,
+    )
   return {
     kind: 'path',
-    title: 'Path and template',
+    title: link == null ? 'New content' : 'Path and template',
     link,
     template,
+    extension: `.${extension}`,
     folders,
     tree: folderTree(structure),
     templates: (templates ?? []).map(({name}) => ({
@@ -318,13 +327,8 @@ export function toPath({
       slug: slugs?.[name] ?? '{{name}}',
       fields: fieldsOf.get(name) ?? [],
     })),
-    canDuplicate: User.utils.isUserAllowedOnRoute(
-      workflow,
-      `/abe/operations/duplicate${link}`,
-    ),
-    canUpdate: User.utils.isUserAllowedOnRoute(
-      workflow,
-      `/abe/operations/update${link}`,
-    ),
+    canCreate: link == null && allowed('create'),
+    canDuplicate: link != null && allowed('duplicate'),
+    canUpdate: link != null && allowed('update'),
   }
 }

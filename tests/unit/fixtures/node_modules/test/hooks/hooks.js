@@ -1,7 +1,7 @@
 'use strict';
 
 var hooks = {
-  afterEditorInput: function() {
+  afterEditorSchema: function() {
     return 'test';
   }
 };

@@ -205,4 +205,25 @@ describe('Editor schema', function () {
     const slug = withPath.tabs.find((tab) => tab.name === 'slug')
     expect(slug.sections).to.deep.equal([path])
   })
+
+  it('describes a post to create: no link, no folder, only create', function () {
+    const path = cmsEditor.schema.toPath({
+      extension: 'htm',
+      structure: [{path: '/site/structure/articles', folders: []}],
+      templates: [{name: 'news'}],
+      slugs: {news: '{{name}}'},
+      precontribs: [],
+    })
+    expect(path).to.include({
+      kind: 'path',
+      title: 'New content',
+      link: null,
+      template: null,
+      extension: '.htm',
+      canDuplicate: false,
+      canUpdate: false,
+    })
+    expect(path.folders).to.deep.equal([])
+    expect(path.canCreate).to.be.a('boolean')
+  })
 })

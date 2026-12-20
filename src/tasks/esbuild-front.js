@@ -4,10 +4,6 @@ const shim = path.join(import.meta.dirname, 'esbuild-shim.js')
 
 const bundles = [
   {
-    in: 'src/server/public/abecms/scripts/admin.js',
-    out: 'src/server/public/abecms/scripts/admin-compiled.js',
-  },
-  {
     in: 'src/server/public/abecms/scripts/user-login.js',
     out: 'src/server/public/abecms/scripts/user-login-compiled.js',
   },

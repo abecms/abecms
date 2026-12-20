@@ -33,7 +33,7 @@ describe('Plugin', function () {
       abeExtend.plugins.instance.pluginsDir,
       fixture.testPlugin,
     )
-    chai.expect(plugin.hooks).to.have.property('afterEditorInput')
+    chai.expect(plugin.hooks).to.have.property('afterEditorSchema')
     chai.expect(plugin.routes.get[0]).to.have.property('path')
   })
 
@@ -42,7 +42,7 @@ describe('Plugin', function () {
       abeExtend.plugins.instance.scriptsDir,
       fixture.testScript,
     )
-    chai.expect(plugin.hooks).to.have.property('afterEditorInput')
+    chai.expect(plugin.hooks).to.have.property('afterEditorSchema')
   })
 
   it('abeExtend.hooks.instance.getProcess', function () {
@@ -65,7 +65,7 @@ describe('Plugin', function () {
   })
 
   it('abeExtend.hooks.instance.trigger', function () {
-    var res = abeExtend.hooks.instance.trigger('afterEditorInput')
+    var res = abeExtend.hooks.instance.trigger('afterEditorSchema')
     chai.assert.equal(res, 'test', 'Hook test failed !')
   })
 

@@ -89,13 +89,17 @@ export type PathTemplate = {
 export type PathSection = {
   kind: 'path'
   title: string
-  link: string
-  template: string
+  // none for a post to create
+  link: string | null
+  template: string | null
+  // the posts' extension, with the dot
+  extension: string
   // the folders of the post's link, from the top
   folders: string[]
   // the folders of the site
   tree: Folder[]
   templates: PathTemplate[]
+  canCreate: boolean
   canDuplicate: boolean
   canUpdate: boolean
 }
