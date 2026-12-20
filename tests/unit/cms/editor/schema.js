@@ -136,15 +136,11 @@ describe('Editor schema', function () {
     })
   })
 
-  it('keeps the tabs, with the path tab last', function () {
+  it('keeps the tabs, and the path tab only with a path to describe', function () {
     const names = schema.tabs.map((tab) => tab.name)
     expect(names[0]).to.equal('default')
     expect(names).to.include('seo')
-    expect(names[names.length - 1]).to.equal('slug')
-    expect(sectionsOf('slug')[0]).to.include({
-      kind: 'unsupported',
-      reason: 'slug',
-    })
+    expect(names).not.to.include('slug')
   })
 
   it('reads a field type from the abe tag type', function () {

@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
-import {Info, Pencil, Save, Send, Undo2} from 'lucide-react'
+import {Pencil, Save, Send, Undo2} from 'lucide-react'
 import {toast} from 'sonner'
 
 import {Button} from '@/components/ui/button'
@@ -52,12 +52,6 @@ function readPost(): Post {
   } catch {
     return {}
   }
-}
-
-function classicUrl() {
-  const url = new URL(window.location.href)
-  url.searchParams.set('ui', 'classic')
-  return url.pathname + url.search
 }
 
 const WORKFLOW_ICONS: Record<string, typeof Save> = {
@@ -444,13 +438,6 @@ function SectionCard({
   section: Section
   children: React.ReactNode
 }) {
-  if (section.kind === 'unsupported') {
-    return (
-      <Notice title={section.title}>
-        The post’s path and template are changed in the classic form.
-      </Notice>
-    )
-  }
   const content = <div className="flex flex-col gap-4">{children}</div>
   if (section.kind !== 'fields' || !section.title) return content
   return (
@@ -458,20 +445,5 @@ function SectionCard({
       <h3 className="text-sm font-semibold">{section.title}</h3>
       {content}
     </section>
-  )
-}
-
-function Notice({title, children}: {title: string; children: React.ReactNode}) {
-  return (
-    <div className="flex gap-2 rounded-lg border border-dashed bg-muted/40 p-3 text-sm">
-      <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <div className="flex flex-col gap-1">
-        <span className="font-medium">{title}</span>
-        <span className="text-muted-foreground">{children}</span>
-        <a href={classicUrl()} className="w-fit text-primary underline">
-          Open the classic form
-        </a>
-      </div>
-    </div>
   )
 }

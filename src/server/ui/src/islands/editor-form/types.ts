@@ -100,11 +100,7 @@ export type PathSection = {
   canUpdate: boolean
 }
 
-export type Section =
-  | FieldsSection
-  | ListSection
-  | PathSection
-  | {kind: 'unsupported'; title: string; reason: 'slug'; keys: string[]}
+export type Section = FieldsSection | ListSection | PathSection
 
 export type Tab = {name: string; sections: Section[]}
 

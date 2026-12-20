@@ -204,19 +204,8 @@ export function toSchema(form, {user, status, json, path} = {}) {
   for (const [tab, blocks] of Object.entries(form ?? {})) {
     if (blocks == null) continue
     if (tab === 'slug') {
-      // without a description of the path, the tab sends the user to the
-      // classic form
-      tabs.push({
-        name: tab,
-        sections: [
-          path ?? {
-            kind: 'unsupported',
-            title: 'Path and template',
-            reason: 'slug',
-            keys: [],
-          },
-        ],
-      })
+      // the path tab: where the post is and what it is named (toPath)
+      if (path != null) tabs.push({name: tab, sections: [path]})
       continue
     }
 
