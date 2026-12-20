@@ -83,6 +83,32 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
     )
   }
 
+  // the React form, opted into with ?ui=next (remembered in a cookie) until
+  // it edits everything the classic form does
+  const req = EditorVariables.express.req
+  const res = EditorVariables.express.res
+  const choice = req.query?.ui
+  if (choice === 'next' || choice === 'classic') {
+    res.cookie('abe-ui', choice, {sameSite: 'lax', httpOnly: true})
+  }
+  const nextForm =
+    choice === 'next' ||
+    (choice == null && /(^|;\s*)abe-ui=next/.test(req.headers?.cookie ?? ''))
+  if (nextForm && _form && _json?.abe_meta) {
+    const user = EditorVariables.user
+    EditorVariables.nextForm = {
+      schema: cmsEditor.schema.toSchema(_form, {
+        user,
+        status: _json.abe_meta.status,
+      }),
+      link: _json.abe_meta.link,
+      status: _json.abe_meta.status,
+      workflows: (EditorVariables.workflows ?? []).filter((flow) =>
+        User.utils.isUserAllowedOnRoute(user?.role?.workflow, flow.url),
+      ),
+    }
+  }
+
   EditorVariables = abeExtend.hooks.instance.trigger(
     'afterVariables',
     EditorVariables,
@@ -106,7 +132,8 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
  * @return {[type]}        [description]
  */
 var route = async function (req, res, next) {
-  var filePath = req.originalUrl.replace('/abe/editor/', '')
+  // the query (?ui=next) is not part of the post's path
+  var filePath = req.originalUrl.split('?')[0].replace('/abe/editor/', '')
   if (filePath === '/abe' || filePath === '/abe/') {
     filePath = filePath.replace('/abe', '')
   }

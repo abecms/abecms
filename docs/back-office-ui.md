@@ -13,6 +13,25 @@ Migrated so far: the post list of the manager (`/abe/editor`) and the members
 three steps: its header (`editor-header`) first, then the form, then the
 rich text editor.
 
+### The post editor's form
+
+The form is being rewritten as the `editor-form` island, which the editor
+shows instead of the classic form when the user opts in: open a post with
+`?ui=next` (`?ui=classic` goes back; the choice is kept in the `abe-ui`
+cookie). The server describes the form as data
+(`src/cli/cms/editor/schema.js`, from `Form.orderBlock()`): tabs, sections
+(a block, a group or a single field) and fields with their type, options and
+value. The island edits text, textarea, link, image and file paths, date,
+checkbox, radio and rich text (as HTML for now), writes each change in the
+preview as the classic form did, renders the preview again on the server for
+`reload` fields, checks the required fields and saves with the workflow
+buttons.
+
+Lists (`{{#each}}`), fields with a `source`, uploads and the path tab are
+still edited in the classic form: the island says so, and keeps their values
+as they are when it saves. They come next; the classic form is removed once
+the island edits everything it does.
+
 ## Layout
 
 ```
