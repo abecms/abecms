@@ -38,6 +38,18 @@ describe('cmsOperations', function () {
     sinon.restore()
   })
 
+  it('keeps the tags the rich text editor writes', async () => {
+    let saved = null
+    sinon.stub(fse, 'writeJsonSync').callsFake((_, json) => {
+      saved = json
+    })
+    const body =
+      '<p style="text-align:center;"><i>a</i> <em>b</em> <strike>c</strike> <s>d</s></p><h5>e</h5><h6>f</h6>'
+    await cmsOperations.save.saveJson('test.json', {body})
+    sinon.restore()
+    chai.expect(saved.body).to.equal(body)
+  })
+
   /**
    * cmsOperations.save.saveHtml
    *

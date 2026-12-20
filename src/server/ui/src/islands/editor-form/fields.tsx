@@ -16,6 +16,7 @@ import {RadioGroup, RadioGroupItem} from '@/components/ui/radio-group'
 import {Textarea} from '@/components/ui/textarea'
 import {cn} from '@/lib/utils'
 import {upload} from './requests'
+import {RichEditor} from './rich-editor'
 import {SourceField} from './source-field'
 import type {Field, Post} from './types'
 import {
@@ -164,15 +165,30 @@ function Control({
 
   switch (field.type) {
     case 'textarea':
-    case 'rich':
       return (
         <Textarea
           {...common}
           value={value}
           placeholder={field.placeholder}
-          rows={field.type === 'rich' ? 8 : 4}
-          className={cn(field.type === 'rich' && 'font-mono text-xs')}
+          rows={4}
           onChange={(event) => onChange(event.target.value)}
+        />
+      )
+
+    case 'rich':
+      return (
+        <RichEditor
+          id={id}
+          label={field.label}
+          value={value}
+          toolbar={field.toolbar}
+          readOnly={field.readOnly}
+          invalid={invalid}
+          describedBy={describedBy}
+          link={link}
+          onChange={onChange}
+          onFocus={onFocus}
+          onBlur={onBlur}
         />
       )
 

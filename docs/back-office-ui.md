@@ -23,8 +23,8 @@ cookie). The server describes the form as data
 (a block, a group, a single field or a list) and fields with their type,
 options and value.
 
-The island edits text, textarea, link, date, checkbox, radio and rich text
-(as HTML for now); image and file paths, with an upload that makes the
+The island edits text, textarea, link, date, checkbox, radio and rich text;
+image and file paths, with an upload that makes the
 field's thumbnails (`/abe/upload/?sizes=300x200`); fields with a `source`, as
 a select (`max-length="1"`), a multiple pick, or an autocomplete over the
 source's entries or a URL; and `{{#each}}` lists, whose items can be added,
@@ -47,6 +47,14 @@ and next to the workflow buttons; their scripts run once, but scripts
 written for the classic form's markup will not find it. In place of
 `afterEditorInput`, the `afterEditorSchema(schema, json, user)` hook
 changes the form's description before the island gets it.
+
+Rich text is edited with Tiptap (`rich-editor.tsx`). The field's `toolbar`
+attribute picks the tools by the classic form's names (`bold,italic,
+insertLink,...`; `*` or none for all); `smiley` has no tool any more. The
+editor writes `<strong>`, `<i>` and `<strike>`, as the classic one did, so
+that the `htmlWhiteList` a site keeps on save has them. A text with markup
+the editor does not keep (a `<div>`, a class, a video) opens as HTML, with a
+warning, rather than lose it on the first change.
 
 The classic form stays the default until the island replaces it.
 
