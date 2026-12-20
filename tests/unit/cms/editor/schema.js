@@ -155,4 +155,58 @@ describe('Editor schema', function () {
     )
     expect(cmsEditor.schema.fieldType({})).to.equal('text')
   })
+
+  it('describes the path tab: folders, templates and the fields of a name', async function () {
+    const precontrib = await cmsEditor.editor.create(
+      [
+        "{{abe type='text' key='name' desc='Name' required='true' tab='slug' precontribTemplate='news'}}",
+        "{{abe type='text' key='hidden' tab='slug' editable='false' precontribTemplate='news'}}",
+      ].join('\n'),
+      {name: 'my-news'},
+      true,
+    )
+    const path = cmsEditor.schema.toPath({
+      link: '/articles/2026/my-news.html',
+      template: 'news',
+      structure: [
+        {
+          path: '/site/structure/articles',
+          folders: [{path: '/site/structure/articles/2026', folders: []}],
+        },
+      ],
+      templates: [{name: 'news'}, {name: 'page'}],
+      slugs: {news: '{{name}}'},
+      precontribs: [precontrib],
+    })
+    expect(path).to.include({
+      kind: 'path',
+      link: '/articles/2026/my-news.html',
+      template: 'news',
+    })
+    expect(path.folders).to.deep.equal(['articles', '2026'])
+    expect(path.tree).to.deep.equal([
+      {name: 'articles', folders: [{name: '2026', folders: []}]},
+    ])
+    expect(
+      path.templates.map((entry) => [entry.name, entry.slug]),
+    ).to.deep.equal([
+      ['news', '{{name}}'],
+      ['page', '{{name}}'],
+    ])
+    expect(
+      path.templates[0].fields.map((field) => [field.key, field.value]),
+    ).to.deep.equal([['name', 'my-news']])
+    expect(path.templates[0].fields[0].required).to.equal(true)
+    expect(path.templates[1].fields).to.deep.equal([])
+    expect(path.canDuplicate).to.be.a('boolean')
+
+    const result = await cmsEditor.editor.create(template, json)
+    const withPath = cmsEditor.schema.toSchema(result.form, {
+      status: 'draft',
+      json,
+      path,
+    })
+    const slug = withPath.tabs.find((tab) => tab.name === 'slug')
+    expect(slug.sections).to.deep.equal([path])
+  })
 })

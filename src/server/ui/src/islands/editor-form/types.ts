@@ -75,9 +75,35 @@ export type ListSection = {
   items: Record<string, unknown>[]
 }
 
+export type Folder = {name: string; folders: Folder[]}
+
+export type PathTemplate = {
+  name: string
+  // the pattern of a post's name, as "{{name}}" or "{{date}}-{{title}}"
+  slug: string
+  // the fields that fill it (the template's tags with tab="slug")
+  fields: Field[]
+}
+
+// The post's place and template, changed by duplicating or moving the post
+export type PathSection = {
+  kind: 'path'
+  title: string
+  link: string
+  template: string
+  // the folders of the post's link, from the top
+  folders: string[]
+  // the folders of the site
+  tree: Folder[]
+  templates: PathTemplate[]
+  canDuplicate: boolean
+  canUpdate: boolean
+}
+
 export type Section =
   | FieldsSection
   | ListSection
+  | PathSection
   | {kind: 'unsupported'; title: string; reason: 'slug'; keys: string[]}
 
 export type Tab = {name: string; sections: Section[]}

@@ -8,6 +8,7 @@ import {csrfToken} from '@/lib/api'
 import {plainMessage} from '@/lib/messages'
 import {FormField} from './fields'
 import {ListSection} from './list-section'
+import {PathSection} from './path-section'
 import {highlight, reloadPreview, writePreview} from './preview'
 import type {
   EditorFormProps,
@@ -345,6 +346,13 @@ export function EditorForm({schema, link, workflows}: EditorFormProps) {
                       )
                     }}
                   />
+                ) : section.kind === 'path' ? (
+                  <PathSection
+                    key="path"
+                    section={section}
+                    post={current}
+                    dirty={() => changed.current.size > 0}
+                  />
                 ) : (
                   <SectionCard key={index} section={section}>
                     {section.kind === 'fields' &&
@@ -365,10 +373,12 @@ export function EditorForm({schema, link, workflows}: EditorFormProps) {
               )}
             </TabsContent>
           ))}
+          <Slot name="form" className="px-3 pb-3" />
         </div>
       </Tabs>
-      {workflows.length > 0 && (
+      {(workflows.length > 0 || hasSlot('toolbar')) && (
         <footer className="flex flex-wrap items-center justify-end gap-2 border-t bg-muted/40 px-3 py-2">
+          <Slot name="toolbar" className="contents" />
           {workflows.map((flow) => {
             const Icon = WORKFLOW_ICONS[flow.status] ?? Save
             const primary = flow.status !== 'reject' && flow.status !== 'save'
@@ -397,6 +407,34 @@ export function EditorForm({schema, link, workflows}: EditorFormProps) {
       )}
     </div>
   )
+}
+
+// What plugins add to the classic form with the engine-more and
+// toolbar-more partials: the editor view prints them in
+// <template data-abe-slot>, and the form shows them in its slots. Their
+// scripts run once, when the slot is mounted.
+function slotTemplate(name: string): HTMLTemplateElement | null {
+  const template = document.querySelector(`template[data-abe-slot="${name}"]`)
+  return template instanceof HTMLTemplateElement &&
+    template.innerHTML.trim() !== ''
+    ? template
+    : null
+}
+
+function hasSlot(name: string) {
+  return slotTemplate(name) != null
+}
+
+function Slot({name, className}: {name: string; className?: string}) {
+  const template = useMemo(() => slotTemplate(name), [name])
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const element = ref.current
+    if (!template || !element || element.childNodes.length > 0) return
+    element.append(document.importNode(template.content, true))
+  }, [template])
+  if (!template) return null
+  return <div ref={ref} className={className} data-abe-slot={name} />
 }
 
 function SectionCard({

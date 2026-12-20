@@ -6,6 +6,8 @@
     data-abe-island="editor-form"
     data-props='{{json nextForm}}'
   ></div>
+  <template data-abe-slot="form">{{#> engine-more}}{{/engine-more}}</template>
+  <template data-abe-slot="toolbar">{{#> toolbar-more}}{{/toolbar-more}}</template>
   {{else}}
   <div class="abeform-wrapper">
     <form class="text-i18n status-{{@root.json.abe_meta.status}}" id="abeForm">

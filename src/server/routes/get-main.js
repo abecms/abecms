@@ -96,12 +96,29 @@ function renderAbeAdmin(EditorVariables, obj, filePath) {
     (choice == null && /(^|;\s*)abe-ui=next/.test(req.headers?.cookie ?? ''))
   if (nextForm && _form && _json?.abe_meta) {
     const user = EditorVariables.user
-    EditorVariables.nextForm = {
-      schema: cmsEditor.schema.toSchema(_form, {
+    const schema = cmsEditor.schema.toSchema(_form, {
+      user,
+      status: _json.abe_meta.status,
+      json: _json,
+      path: cmsEditor.schema.toPath({
+        link: _json.abe_meta.link,
+        template: _json.abe_meta.template,
+        structure: manager.list.structure,
+        templates: manager.list.templates,
+        slugs: EditorVariables.slugs,
+        precontribs: EditorVariables.resultPrecontrib,
         user,
-        status: _json.abe_meta.status,
-        json: _json,
       }),
+    })
+    EditorVariables.nextForm = {
+      // plugins change the React form here, as they change the classic
+      // form's HTML with afterEditorInput
+      schema: abeExtend.hooks.instance.trigger(
+        'afterEditorSchema',
+        schema,
+        _json,
+        user,
+      ),
       link: _json.abe_meta.link,
       status: _json.abe_meta.status,
       workflows: (EditorVariables.workflows ?? []).filter((flow) =>
