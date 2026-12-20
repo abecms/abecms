@@ -30,10 +30,11 @@
     "preversion": "npm run distribute",
     "postversion": "git push origin master --follow-tags && npm publish",
     "watch": "concurrently \"node ./src/tasks/esbuild-front.js --watch\" \"npm run build:ui -- --watch\"",
-    "build:front": "node ./src/tasks/esbuild-front.js && npm run build:ui",
+    "build:front": "node ./src/tasks/esbuild-front.js && npm run build:ui && npm run build:examples",
     "distribute": "npm run build:front",
     "dev": "npm run build:front && concurrently -k \"node src/tasks/nodemon.js\" \"npm run watch\"",
-    "build:ui": "vite build -c src/server/ui/vite.config.js"
+    "build:ui": "vite build -c src/server/ui/vite.config.js",
+    "build:examples": "esbuild scripts/abe-type-code/src/code-field.js --bundle --format=esm --minify --log-level=warning --outfile=scripts/abe-type-code/public/code-field.js"
   },
   "author": "gregorybesson<bessong@gmail.com>",
   "license": "MIT",
@@ -146,6 +147,10 @@
     "yauzl": "^3.4.0"
   },
   "devDependencies": {
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/state": "^6.7.6",
     "@eslint/js": "^9.17.0",
     "@playwright/test": "^1.49.1",
     "@tailwindcss/vite": "^4.3.5",
@@ -168,6 +173,7 @@
     "chai": "^4.5.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "codemirror": "^6.0.2",
     "concurrently": "^9.1.2",
     "esbuild": "^0.28.2",
     "eslint": "^9.17.0",

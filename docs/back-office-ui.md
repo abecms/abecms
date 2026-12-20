@@ -51,7 +51,8 @@ the island shows below the form and next to the workflow buttons; their
 scripts run once. They change the form with the
 `afterEditorSchema(schema, json, user)` hook, which gets its description
 before the island does. The `afterEditorInput` hook, which changed the
-HTML of a classic field, is gone with `printInput`.
+HTML of a classic field, is gone with `printInput`: a plugin adds a type
+of field instead ([plugins.md](plugins.md#field-types)).
 
 Rich text is edited with Tiptap (`rich-editor.tsx`). The field's `toolbar`
 attribute picks the tools by the classic editor's names (`bold,italic,

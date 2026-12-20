@@ -1,5 +1,5 @@
 {
-  "abeTags":{
-    "code": "code"
+  "fields": {
+    "code": "code-field.js"
   }
 }

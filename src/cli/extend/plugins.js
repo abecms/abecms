@@ -28,6 +28,40 @@ function readManifest(file) {
   }
 }
 
+/**
+ * A file of a plugin's public folder, as its address under
+ * /abecms/plugins/<id>/; null when the path could leave the folder (..,
+ * an absolute path, an address, a backslash).
+ */
+export function publicUrl(pluginId, file) {
+  if (typeof file !== 'string' || file === '') return null
+  if (/^[a-z][a-z0-9+.-]*:|^\/|\\/i.test(file)) return null
+  if (file.split('/').some((segment) => segment === '..' || segment === '.'))
+    return null
+  return `/abecms/plugins/${encodeURIComponent(pluginId)}/${file
+    .split('/')
+    .map(encodeURIComponent)
+    .join('/')}`
+}
+
+// the field types of the post editor, which a plugin cannot take over
+const CORE_FIELD_TYPES = new Set([
+  'text',
+  'textarea',
+  'rich',
+  'link',
+  'image',
+  'file',
+  'date',
+  'checkbox',
+  'radio',
+  'source',
+  'plugin',
+  'import',
+  'data',
+  'each',
+])
+
 function menuItem(entry, pluginId) {
   if (entry == null || typeof entry !== 'object') return null
   const label = typeof entry.label === 'string' ? entry.label.trim() : ''
@@ -296,6 +330,40 @@ class Plugins {
       })
     })
     return sections
+  }
+
+  /**
+   * The field types the plugins add to the post editor, declared in their
+   * abe.json as {"fields": {"code": "code-field.js"}}: a tag of that type
+   * is edited by the module, a file of the plugin's public folder.
+   * Map of type => {plugin, module}; the first plugin to declare a type
+   * keeps it.
+   */
+  getFieldTypes() {
+    const types = new Map()
+    this._plugins.forEach((plugin) => {
+      const fields = plugin.manifest && plugin.manifest.fields
+      if (fields == null || typeof fields !== 'object') return
+      Object.entries(fields).forEach(([type, file]) => {
+        const module = plugin.public != null ? publicUrl(plugin.id, file) : null
+        let problem = null
+        if (!/^[a-z][a-z0-9-]*$/.test(type)) problem = 'is not a valid name'
+        else if (CORE_FIELD_TYPES.has(type)) problem = 'is a core type'
+        else if (types.has(type))
+          problem = `is already added by ${types.get(type).plugin}`
+        else if (module == null)
+          problem = "needs a module in the plugin's public folder"
+        if (problem != null) {
+          console.log(
+            clc.yellow('[ abe ]'),
+            `plugin ${plugin.id}: the field type "${type}" ${problem}`,
+          )
+          return
+        }
+        types.set(type, {plugin: plugin.id, module})
+      })
+    })
+    return types
   }
 
   getPartials() {

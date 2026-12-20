@@ -11,6 +11,8 @@ export type FieldType =
   | 'checkbox'
   | 'radio'
   | 'source'
+  // a type a plugin adds (docs/plugins.md)
+  | 'plugin'
 
 // An entry of a source (a string or an object) and its label
 export type Choice = {value: unknown; label: string}
@@ -56,6 +58,16 @@ export type Field = {
   // a string, or the picked entries of a source
   value: unknown
   source?: Source
+  plugin?: PluginFieldType
+}
+
+// A field of a type a plugin adds: the module that edits it, and the tag's
+// attributes as text
+export type PluginFieldType = {
+  type: string
+  id: string
+  module: string
+  params: Record<string, string>
 }
 
 export type FieldsSection = {
