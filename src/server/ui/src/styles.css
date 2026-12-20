@@ -144,7 +144,7 @@
     color: inherit !important;
     text-decoration: inherit !important;
   }
-  :where([data-abe-ui], [data-slot]) :where(h1, h2, h3, h4, p, ul, ol, table) {
+  :where([data-abe-ui], [data-slot]) :where(h1, h2, h3, h4, p, ul, ol, table, label) {
     margin: 0 !important;
   }
   /* CoreUI writes in white on anything whose first class starts with bg- */

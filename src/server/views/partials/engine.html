@@ -1,5 +1,12 @@
 {{#if form}}
 <div class="no-gutter half-view abeform-wrapper form-wrapper status-{{@root.json.abe_meta.status}}" data-width="{{editorWidth}}" style="width:{{editorWidth}}">
+  {{#if nextForm}}
+  <div
+    style="position: absolute; inset: 0"
+    data-abe-island="editor-form"
+    data-props='{{json nextForm}}'
+  ></div>
+  {{else}}
   <div class="abeform-wrapper">
     <form class="text-i18n status-{{@root.json.abe_meta.status}}" id="abeForm">
       <ul class="nav nav-tabs" role="tablist">
@@ -65,6 +72,7 @@
       </div><!-- *************** /end btn toolbar *************** -->
     </footer>
   </div>
+  {{/if}}
   <!--div class="close-engine">
     <i class="fa fa-expand"></i>
   </div>

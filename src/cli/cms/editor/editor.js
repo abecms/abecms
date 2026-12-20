@@ -98,6 +98,8 @@ export function addAbeTagToCollection(
 export function addSingleAbeTagsToForm(text, json, form) {
   var match
 
+  // the regex is global and shared: start from the beginning of the text
+  cmsData.regex.abeTag.lastIndex = 0
   while ((match = cmsData.regex.abeTag.exec(text))) {
     var matchText = match[0].replace(
       /value=([\'\"].*?[\'\"])/g,
@@ -166,6 +168,7 @@ export function addAbeTagCollectionToForm(text, json, form, arrayBlock) {
 
     arrayBlock[keyArray] = []
 
+    cmsData.regex.abeTag.lastIndex = 0
     while ((match = cmsData.regex.abeTag.exec(textEach[0]))) {
       if (json[keyArray]) {
         for (i = 0; i < json[keyArray].length; i++) {
