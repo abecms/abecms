@@ -98,6 +98,17 @@ class Manager {
     return this[singleton]
   }
 
+  /**
+   * Opens the store when the login is on. The server calls it at start, so
+   * that a first start imports users.json or creates the first admin, and
+   * prints its password, before anyone tries to log in.
+   */
+  open() {
+    if (!this.isActive()) return false
+    this.db()
+    return true
+  }
+
   db() {
     if (this._db != null) return this._db
     fs.mkdirSync(path.dirname(this._dbFile), {recursive: true})

@@ -36,6 +36,7 @@ import {
   printConfig,
   abeExtend,
   Manager,
+  User,
 } from '../cli/index.js'
 
 import {
@@ -143,6 +144,9 @@ if (!config.users.enable) {
     'users.enable is false: the back office has no login, anyone who reaches this server can edit and publish the site.',
   )
 }
+// a first start imports users.json or creates the first admin now, so that
+// its password is in the log before anyone tries to log in
+User.manager.instance.open()
 app.set('config', config.getConfigByWebsite())
 
 app.use(flash())

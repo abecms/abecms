@@ -126,6 +126,27 @@ describe('User.manager', function () {
       chai.expect(User.utils.isValid(users[0], 'Adm1n@test')).to.equal(false)
     })
 
+    it('open() creates the first admin and prints its password', function () {
+      var log = sinon.stub(console, 'log')
+      chai.expect(manager.open()).to.equal(true)
+      chai.expect(fs.existsSync(manager._dbFile)).to.equal(true)
+      chai.expect(manager.count(manager._db)).to.equal(1)
+      chai
+        .expect(log.args.flat().join(' '))
+        .to.match(/first admin created: username "[^"]+", password "[^"]+"/)
+    })
+
+    it('open() leaves the store closed when the login is off', function () {
+      config.users.enable = false
+      try {
+        chai.expect(manager.open()).to.equal(false)
+      } finally {
+        config.users.enable = true
+      }
+      chai.expect(manager._db).to.equal(null)
+      chai.expect(fs.existsSync(manager._dbFile)).to.equal(false)
+    })
+
     it('draws the first admin password again when the rules refuse it', function () {
       // 18 zero bytes give "AAAA...", three repeated characters and more
       var draw = sinon.stub(crypto, 'randomBytes')
