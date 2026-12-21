@@ -1,4 +1,5 @@
 import os from 'os'
+import crypto from 'crypto'
 import chai from 'chai'
 import sinonChai from 'sinon-chai'
 var expect = chai.expect
@@ -11,6 +12,7 @@ import {config} from '../../../src/cli/index.js'
 config.set({root: path.join(process.cwd(), 'tests', 'unit', 'fixtures')})
 
 import {User} from '../../../src/cli/index.js'
+import {randomPassword} from '../../../src/cli/users/manager.js'
 describe('User.manager', function () {
   let fixture
   before(function () {
@@ -122,6 +124,28 @@ describe('User.manager', function () {
       chai.expect(users[0].actif).to.equal(1)
       chai.expect(users[0].role.workflow).to.equal('admin')
       chai.expect(User.utils.isValid(users[0], 'Adm1n@test')).to.equal(false)
+    })
+
+    it('draws the first admin password again when the rules refuse it', function () {
+      // 18 zero bytes give "AAAA...", three repeated characters and more
+      var draw = sinon.stub(crypto, 'randomBytes')
+      draw.onFirstCall().returns(Buffer.alloc(18))
+      draw.callThrough()
+      var password = randomPassword('admin')
+      chai.expect(draw).to.have.been.calledTwice
+      chai.expect(password).to.not.match(/^AAA/)
+      chai
+        .expect(User.utils.commonPassword({password, username: 'admin'}))
+        .to.deep.equal({success: 1})
+    })
+
+    it('draws first admin passwords the rules accept', function () {
+      for (var i = 0; i < 500; i++) {
+        var password = randomPassword('admin')
+        chai
+          .expect(User.utils.commonPassword({password, username: 'admin'}))
+          .to.deep.equal({success: 1})
+      }
     })
 
     it('writes every change and is read back by another connection', function () {
