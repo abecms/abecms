@@ -11,6 +11,20 @@ let singletonEnforcer = Symbol()
 const LEGACY_DEFAULT_PASSWORD = 'Adm1n@test'
 
 /**
+ * A random password the password rules accept: 24 random characters
+ * (base64url) can break them, with three repeated characters in a row for
+ * instance, so another is drawn until one passes, as an account's password
+ * must on creation.
+ */
+export function randomPassword(username) {
+  for (var attempt = 0; attempt < 100; attempt++) {
+    var password = crypto.randomBytes(18).toString('base64url') + 'Aa1!'
+    if (User.utils.commonPassword({password, username}).success) return password
+  }
+  throw new Error('no random password passes the password rules')
+}
+
+/**
  * The first admin account, created when users.json does not exist yet. Its
  * password comes from the site config, or is random and printed once: the
  * old well-known default password is never used.
@@ -18,7 +32,7 @@ const LEGACY_DEFAULT_PASSWORD = 'Adm1n@test'
 function firstAdmin() {
   var admin = Object.assign({}, config.users.default)
   if (!admin.password || admin.password === LEGACY_DEFAULT_PASSWORD) {
-    admin.password = crypto.randomBytes(18).toString('base64url') + 'Aa1!'
+    admin.password = randomPassword(admin.username)
     console.log(
       clc.yellow(
         `[ abe ] first admin created: username "${admin.username}", ` +
