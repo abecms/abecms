@@ -20,7 +20,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY package.json package-lock.json ./
-# postinstall runs the front-end build, which needs the sources.
+# prepare runs the front-end build, which needs the sources.
 COPY src ./src
 
 RUN npm ci --no-audit --no-fund

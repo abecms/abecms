@@ -26,7 +26,7 @@
     "test-cov": "c8 mocha tests/unit tests/gateway",
     "test-e2e": "playwright test",
     "pretest-e2e": "npm run distribute",
-    "postinstall": "npm run build:front",
+    "prepare": "npm run build:front",
     "preversion": "npm run distribute",
     "postversion": "git push origin master --follow-tags && npm publish",
     "watch": "concurrently \"node ./src/tasks/esbuild-front.js --watch\" \"npm run build:ui -- --watch\"",
