@@ -122,7 +122,7 @@ describe('Plugin UI', function () {
     }
   })
 
-  it('lists the deprecated menu-addons.html partials', function () {
+  it('finds the menu-addons.html partials left from older versions', function () {
     const dir = fse.mkdtempSync(path.join(os.tmpdir(), 'abe-addons-'))
     const custom = path.join(dir, 'custom')
     fse.outputFileSync(path.join(custom, 'menu-addons.html'), '<li></li>')

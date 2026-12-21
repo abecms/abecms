@@ -80,10 +80,10 @@ The plugin's `abe.json` declares them:
 - `section` is the menu's title above the entry (`Plugins` by default);
   entries of the same section are grouped, in the plugins' order.
 
-The older `menu-addons.html` partial (in the plugin's `custom/` or
-`partials/`, or the site's custom folder) still works but is deprecated:
-the server warns about it at start, and the next major version removes it.
-See [Migrating an older plugin](#migrating-an-older-plugin).
+The menu no longer prints the older `menu-addons.html` partial (in the
+plugin's `custom/` or `partials/`, or the site's custom folder): the server
+warns at start about each one it finds. See
+[Migrating an older plugin](#migrating-an-older-plugin).
 
 ## Pages
 

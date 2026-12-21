@@ -367,8 +367,9 @@ class Plugins {
   }
 
   /**
-   * The menu-addons.html partials the menu still prints (deprecated: a
-   * plugin declares its entries in its abe.json): the site's, in
+   * The menu-addons.html partials left from older versions, which the
+   * menu no longer prints (a plugin declares its entries in its
+   * abe.json), for a warning at start: the site's, in
    * config.custom, and the plugins', in custom/ or partials/.
    */
   getMenuAddons() {
