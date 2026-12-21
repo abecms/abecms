@@ -1,4 +1,4 @@
-> **The version 5 is here ! See [The roadmap](./version5.md)**
+> **The version 6 is here! See [what changes and how to upgrade](./version6.md)**
 _______________
 
 [![Latest Stable Version](https://img.shields.io/npm/v/abecms.svg)](https://www.npmjs.com/package/abecms)

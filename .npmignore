@@ -4,3 +4,4 @@ plugins/
 docs/
 abe.json
 selenium-debug.log
+.claude/
