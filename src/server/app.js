@@ -230,11 +230,12 @@ if (process.env.NODE_ENV === 'development') {
 
 app.use(express.static(import.meta.dirname + '/public'))
 
-// menu-addons.html is deprecated: plugins declare their menu entries
+// menu-addons.html is no longer read: say so, plugins declare their menu
+// entries in their abe.json
 abeExtend.plugins.instance.getMenuAddons().forEach((file) => {
   console.log(
     clc.yellow('[ abe ]'),
-    `${file} is deprecated and will be removed in the next major version:`,
+    `${file} is no longer read:`,
     "declare the menu entries in the plugin's abe.json (docs/plugins.md)",
   )
 })
