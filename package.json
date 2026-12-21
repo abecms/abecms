@@ -1,6 +1,6 @@
 {
   "name": "abecms",
-  "version": "6.0.1",
+  "version": "6.0.2",
   "description": "Abe: The lightning fast CMS",
   "main": "src/server/app.js",
   "bugs": "https://github.com/abecms/abecms/issues",
