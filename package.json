@@ -103,7 +103,7 @@
     "connect-busboy": "^1.0.0",
     "connect-flash": "^0.1.1",
     "cookie-parser": "^1.4.7",
-    "cookies": "^0.9.1",
+    "cookies": "^0.9.2",
     "csrf-csrf": "^4.0.3",
     "debug": "^4.4.0",
     "dir-compare": "^5.0.0",
